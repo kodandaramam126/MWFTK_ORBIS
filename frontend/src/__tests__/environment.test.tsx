@@ -87,3 +87,11 @@ describe("environment data", () => {
     expect(nextEclipse([], 0)).toBeNull();
   });
 });
+
+describe("Moon and Earth's shadow", () => {
+  it("only raises a possible eclipse near the anti-Sun point", async () => {
+    const { moonShadow } = await import("../pages/SpaceSimulator/EnvironmentPanel");
+    expect(moonShadow(154.3)).toBe("No (26° away)");
+    expect(moonShadow(179.2)).toContain("possible");
+  });
+});

@@ -56,7 +56,7 @@ export function viewDistance(view: SolarView, scale: ScaleMode, angle: ViewAngle
     const moon = len(geocentricMoonToScene([MOON_MEAN_KM, 0, 0], scale, view));
     return moon * (angle === "side" ? 3.7 : 3.4);
   }
-  return len(helioToScene([view === "inner" ? 1.67 : 30.2, 0, 0], scale, view)) * (angle === "top" ? 3.0 : view === "full" ? 2.15 : 2.4);
+  return len(helioToScene([view === "inner" ? 1.67 : 30.2, 0, 0], scale, view)) * (angle === "top" ? 3.0 : view === "full" ? 2.6 : 2.4);
 }
 
 /** Camera direction from the focus. "side" looks across the Sun-Earth line with the Sun on the left.

@@ -1,7 +1,7 @@
 // Phase 11 solar-system views (Earth-Moon, inner planets, all planets). A separate, read-only canvas: the operational
 // scene stays mounted but paused behind it, so its camera, selection and tracking are untouched.
 // Positions come from the server (/api/environment); satellites are the same SGP4 samples as the main scene.
-import { Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState, type MutableRefObject } from "react";
+import { Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState, type MutableRefObject, type ReactNode } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { OrbitControls, useGLTF } from "@react-three/drei";
 import * as THREE from "three";
@@ -9,6 +9,7 @@ import { PerfProbe, type PerfSample, type Quality } from "../OrbitalScene";
 import { StarMapBackground } from "../Sky";
 import { PLANETS, POLES, poleToScene, useSunlitBody } from "../SolarSystem";
 import { markerMaterial } from "../markers";
+import { ErrorBoundary } from "../../components/ErrorBoundary";
 import { EnhancedEarth } from "./EnhancedEarth";
 import { bodyRadius, earthUnitsPerKm, ECLIPTIC_POLE, geocentricMoonToScene, helioToScene, MOON_RADIUS_KM, shadowRadii, SUN_RADIUS_KM,
   viewDirection, viewDistance, type ScaleMode, type SolarView, type ViewAngle } from "../../simulation/environment/scales";
@@ -25,6 +26,9 @@ export interface SolarViewState { view: SolarView; angle: ViewAngle; scale: Scal
 const COLORS: Record<string, string> = { sun: "#ffd28a", mercury: "#a9a29b", venus: "#e3c08a", earth: "#54e2f9", moon: "#c9ced8", mars: "#e0815c",
   jupiter: "#d9b48f", saturn: "#e2cf9c", uranus: "#9fdde0", neptune: "#7f9cf0" };
 export const bodyName = (b: string) => b[0].toUpperCase() + b.slice(1);
+/** One body whose model cannot be loaded is left out; its label and position remain, and the rest of the view carries on. */
+const Body = ({ children }: { children: ReactNode }) => <ErrorBoundary fallback={() => null}><Suspense fallback={null}>{children}</Suspense></ErrorBoundary>;
+const ignore = () => {}; // stable: StarMapBackground reloads its texture when this changes
 const v3 = (a: Vec3) => new THREE.Vector3(a[0], a[1], a[2]);
 
 interface Placed { pos: THREE.Vector3; radius: number }
@@ -278,17 +282,17 @@ export function SolarSystemView({ mission, env, paths, state, layers, quality, p
           gl.toneMapping = THREE.ACESFilmicToneMapping; gl.toneMappingExposure = 1.05;
           gl.domElement.addEventListener("webglcontextlost", () => { if (gl.domElement.isConnected) onFail("the graphics context was lost"); });
         }}>
-        {layers.stars && <StarMapBackground onStatus={() => {}} />}
+        {layers.stars && <StarMapBackground onStatus={ignore} />}
         <group ref={root}>
-          <Suspense fallback={null}>{layers.sun && <SunBody radius={layout.sun.radius} />}</Suspense>
+          {layers.sun && <Body><SunBody radius={layout.sun.radius} /></Body>}
           <EarthBody mission={ref} at={layout.earth} sun={sunV} layers={layers} segments={quality.segments} />
-          {bodies.filter((b) => b !== "sun" && b !== "earth" && b !== "moon").map((b) => <Suspense key={b} fallback={null}><Planet body={b} at={layout[b]} sun={layout.sun.pos} /></Suspense>)}
-          <Suspense fallback={null}>{layers.moon && <MoonBody at={layout.moon} earth={layout.earth.pos} sunDirection={sunV} />}</Suspense>
+          {bodies.filter((b) => b !== "sun" && b !== "earth" && b !== "moon").map((b) => <Body key={b}><Planet body={b} at={layout[b]} sun={layout.sun.pos} /></Body>)}
+          {layers.moon && <Body><MoonBody at={layout.moon} earth={layout.earth.pos} sunDirection={sunV} /></Body>}
           {layers.orbits && [...bodies].filter((b) => orbit[b] && !(view === "earth_moon" && scale === "educational")).map((b) => <Path key={b} points={orbit[b]} color={COLORS[b]} opacity={b === focus ? 0.65 : b === "earth" ? 0.6 : 0.36} />)}
           {layers.orbits && layers.moon && moonPath.length > 0 && (view === "earth_moon" || focus === "earth" || focus === "moon") &&
             <group position={layout.earth.pos}><Path points={moonPath} color="#aab6d6" opacity={0.5} /></group>}
           {layers.ecliptic && <EclipticGrid state={state} />}
-          {layers.shadow && view === "earth_moon" && <EarthShadow env={env} layout={layout} state={state} />}
+          {layers.shadow && view === "earth_moon" && focus !== "moon" && <EarthShadow env={env} layout={layout} state={state} />}
           {layers.satellites && mission.session?.operating_mode === "live_monitoring" && (view === "earth_moon" || focus === "earth") &&
             <group position={layout.earth.pos}><Catalogue mission={ref} unitsPerKm={earthUnitsPerKm(scale, view)} /></group>}
         </group>

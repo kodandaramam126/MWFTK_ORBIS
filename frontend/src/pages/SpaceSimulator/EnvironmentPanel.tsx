@@ -53,6 +53,9 @@ export function Sunlight() {
   </div>;
 }
 
+/** The Moon enters the penumbra within about 1.6 deg of the anti-Sun point; the Moon model is good to 0.2 deg. */
+export const moonShadow = (elongationDeg: number) => { const off = 180 - elongationDeg; return off > 2 ? `No (${off.toFixed(0)}° away)` : "Close: eclipse possible"; };
+
 const ANGLES: [ViewAngle, string][] = [["oblique", "Oblique"], ["top", "Top-down"], ["side", "Side"]];
 const km = (x: number) => `${Math.round(x).toLocaleString("en-US")} km`;
 
@@ -79,11 +82,11 @@ export function EnvironmentPanel({ env, error, state, setState, layers, setLayer
         {!env ? <p className="env-error">{error ? `Positions unavailable: ${error}` : "Loading positions…"}</p> : <dl>
           {state.focus === "sun" && <><dt>Radius</dt><dd>{km(695_700)}</dd><dt>Earth–Sun</dt><dd>{env.earth_sun_au.toFixed(4)} au</dd><dt>Sunlight at Earth</dt><dd>{env.irradiance_w_m2.toFixed(0)} W/m²</dd></>}
           {state.focus === "moon" && <><dt>Distance from Earth</dt><dd>{km(env.earth_moon_km)}</dd><dt>Sun–Earth–Moon</dt><dd>{env.sun_earth_moon_deg.toFixed(1)}°</dd>
-            <dt>Lit, seen from Earth</dt><dd>{(100 * env.moon_illuminated_fraction).toFixed(0)}%</dd><dt>Radius</dt><dd>{km(1737.4)}</dd></>}
+            <dt>Lit, seen from Earth</dt><dd>{(100 * env.moon_illuminated_fraction).toFixed(0)}%</dd><dt>In Earth's shadow</dt><dd>{moonShadow(env.sun_earth_moon_deg)}</dd><dt>Radius</dt><dd>{km(1737.4)}</dd></>}
           {p && <><dt>Distance from Sun</dt><dd>{p.sun_distance_au.toFixed(4)} au</dd><dt>Position (x, y, z)</dt><dd>{p.r_au.map((c) => (c + 0).toFixed(3).replace(/^-(0\.0+)$/, "$1")).join(", ")} au</dd>
             <dt>Orbital period</dt><dd>{p.period_days < 1000 ? `${p.period_days.toFixed(1)} days` : `${(p.period_days / 365.25).toFixed(1)} years`}</dd>
             <dt>Mean radius</dt><dd>{km(p.radius_km)}</dd><dt>Orbit</dt><dd>a {p.a_au.toFixed(3)} au · e {p.e.toFixed(4)} · i {p.i_deg.toFixed(2)}°</dd></>}
-          {state.focus === "earth" && <><dt>Moon distance</dt><dd>{km(env.earth_moon_km)}</dd><dt>Sunlight</dt><dd>{env.irradiance_w_m2.toFixed(0)} W/m²</dd><dt>Umbra length</dt><dd>{km(env.shadow_km.umbra)}</dd></>}
+          {state.focus === "earth" && <><dt>Moon distance</dt><dd>{km(env.earth_moon_km)}</dd><dt>Sunlight</dt><dd>{env.irradiance_w_m2.toFixed(0)} W/m²</dd><dt>Umbra length</dt><dd>{km(env.shadow_km.umbra)}</dd><dt>Moon in shadow</dt><dd>{moonShadow(env.sun_earth_moon_deg)}</dd></>}
         </dl>}
         <LayerToggles solar layers={layers} setLayers={setLayers} />
         {env && <details><summary>Source and accuracy</summary>

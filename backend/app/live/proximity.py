@@ -54,8 +54,8 @@ def _teme_states(monitor, t0: datetime, seconds: float, step: float):
     """Positions (n, T, 3) in TEME for every catalogued object on a uniform UTC grid (vectorised SGP4)."""
     jd, fr = jd_of(t0)
     offs = np.arange(0.0, seconds + 1e-9, step)
-    # In batches: one call holds Python's interpreter lock until it returns (measured 5 s for 1,533 objects), which froze
-    # the whole server past Mission Link's 6 s timeout. The numbers are identical.
+    # In batches: one call holds Python's interpreter lock until it returns (measured 2.1 s for 1,533 objects, more on a busy laptop), which froze
+    # the whole server and could trip Mission Link's 6 s timeout. The numbers are identical.
     jds, frs = np.full(offs.shape, jd), fr + offs / 86400.0
     recs, n = [s.satrec for s in monitor.sets], 32
     r, e = np.empty((len(recs), len(offs), 3)), np.empty((len(recs), len(offs)), dtype=np.uint8)

@@ -220,3 +220,7 @@ and the globe turns under drag. Its hosted app requires a Google sign-in, so thi
 
 Example (real catalogue, 2026-12-12): HST, COSMOS 1975 and COSMOS 1536 give a closest pair of COSMOS 1975 / COSMOS 1536 at
 5.41 km. With a 10 km target the what-if needs 0.090 m/s, and the twin and SGP4 agree within 0.42 km.
+
+## 8. Phase 11 review (2026-12-22)
+
+Upstream was read again at commit `5db1fe2845fcffe6c998a2ba33ffeddba0ec5f5f`, in a folder outside ORBIS; none of its code was run. **No source was copied.** The module-by-module classification is in `PHASE_11_IMPLEMENTATION.md`. `orbitShell.js` is the most useful candidate for later: it skips pairs of objects that can never meet, which would shorten the 24 h screening.
