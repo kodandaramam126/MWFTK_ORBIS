@@ -42,7 +42,7 @@ The MIT licence covers that project's source code only. No upstream data, models
 | ESA Kelvins Collision Avoidance Challenge | Historical CDM training data | See data/metadata/kelvins_cac_train.md |
 | Solar System Scope (solarsystemscope.com) | Sun and planet textures; Earth cloud map (modified) | CC BY 4.0, attribution required. See frontend/public/assets/planets/CREDITS.md and earth/CREDITS.md |
 | NASA JPL Horizons | Reference vectors used by the tests | Public service; credit NASA/JPL-Caltech |
-| NASA SVS / Blue Marble / LRO | Earth, star map and Moon textures | See frontend/public/assets/*/CREDITS.md |
+| NASA SVS / Blue Marble / LRO | Earth, star map, cosmic background and Moon textures | See frontend/public/assets/*/CREDITS.md |
 
 ## Python and JavaScript libraries
 

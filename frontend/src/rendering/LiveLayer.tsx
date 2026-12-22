@@ -1,3 +1,4 @@
+import { UncertaintyRegion } from "./UncertaintyRegion";
 import { classColor, DEBRIS_COLOR, selection, vector } from "../simulation/catalogue";
 import { CatalogueOverlay, InspectionPaths } from "./CatalogueOverlay";
 import { MarkerMotion } from "../simulation/display";
@@ -120,6 +121,7 @@ export function LiveLayer({ mission, root, scaleRef, layer, mode }: {
       {selIdx>=0 && !multi && <OrbitRing mission={mission} root={root} color={classColor(ms.session?.live, selEntry?.class)} />}
       {selIdx>=0 && !multi && <LocalArc key={String(selected)} selState={selState} debris={debris} color={classColor(ms.session?.live, selEntry?.class)} />}
       {selIdx>=0 && !debris && <GroundTrack key={"foot-"+selected} mission={mission} selState={selState} multi={multi} />}
+      <UncertaintyRegion selected={selected} selState={selState} root={root} />
       <InspectLayer mission={mission} mode={mode} />
       <ClickSelect mode={mode} mission={mission} root={root} positions={() => points.geometry.getAttribute("position") as THREE.BufferAttribute} />
       {ids.map(id => {

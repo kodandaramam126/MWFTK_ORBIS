@@ -14,7 +14,7 @@ Simulator: Original (default) │ Near-Earth │ Earth orbital network │ Earth
 
 ## Isolation
 
-- **Default.** The simulator always opens in **Original**, which renders the same components with the same inputs as before.
+- **Default.** The simulator always opens in **Original**, which renders the same components with the same inputs as before. The one visible difference is the cosmic background; switching it off restores the earlier sky.
 - **Near-Earth and network.** The existing scene, with `EnhancedEarth` in place of `Earth` and layer switches.
 - **Solar views.** A separate canvas. The operational scene stays mounted but paused behind it, so its camera, tracking and selection are kept. While a solar view is open, two graphics contexts exist and only one draws.
 - **Backend.** The service reads the session and never writes to it (tested).

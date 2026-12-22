@@ -18,12 +18,14 @@ import csv
 import io
 import json
 import re
+import ssl
 import time
 from dataclasses import dataclass
 from email.utils import parsedate_to_datetime
 from pathlib import Path
 
 import httpx
+import truststore
 
 from app.core.logging import get_logger
 from app.live.elements import parse_elements
@@ -133,7 +135,9 @@ class CelesTrak:
         url = GP_URL if kind == "gp" else SATCAT_URL
         params = {"GROUP": group, "FORMAT": "json" if kind == "gp" else "CSV"}
         try:
-            async with httpx.AsyncClient(transport=self.transport, timeout=30, headers={"User-Agent": USER_AGENT},
+            # verified against the operating system's certificate store: networks and antivirus software that inspect HTTPS
+            # install their root there, not in Python's bundled list (which failed here and left the catalogue days old)
+            async with httpx.AsyncClient(transport=self.transport, timeout=30, verify=truststore.SSLContext(ssl.PROTOCOL_TLS_CLIENT), headers={"User-Agent": USER_AGENT},
                                          follow_redirects=True) as c:
                 async with c.stream("GET", url, params=params) as r:
                     if r.status_code in (403, 429):

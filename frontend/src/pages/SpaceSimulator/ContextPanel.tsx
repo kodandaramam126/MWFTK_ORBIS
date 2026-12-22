@@ -1,3 +1,4 @@
+import { UncertaintyPanel } from "./UncertaintyPanel";
 import {AdaptiveMap} from "./AdaptiveMap";
 import {Neighbors} from "./Neighbors";
 import {CloseApproaches, FuelUsed, place} from "./CloseApproaches";
@@ -238,6 +239,7 @@ export function ContextPanel({inspectPair,viewed}: {viewed?:InspectPair; inspect
           <button aria-pressed={pin} title="Keep the selection when clicking another object" onClick={()=>setPin(!pin)}>Pin</button>
           <button aria-pressed={writing} onClick={()=>setWriting(!writing)}>Note</button>
         </div>
+        {live?.selected===active && active!=null && <UncertaintyPanel key={active} norad={active} debris={isDebris}/>}
         {writing && <textarea aria-label="Session note" placeholder="Session note" value={notes[active]??""} onChange={e=>setNotes({...notes,[active]:e.target.value})}/>}
         {!!live?.inspect && <section>
           <small>Closest approaches · 24 h · UTC</small>

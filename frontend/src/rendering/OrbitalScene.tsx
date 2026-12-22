@@ -9,6 +9,7 @@ import * as THREE from "three";
 import { Earth, R_E, Stars } from "./Earth";
 import { EnhancedEarth, type EarthLayers } from "./environment/EnhancedEarth";
 import { StarMapBackground } from "./Sky";
+import { COSMIC_INTENSITY, CosmicSky } from "./CosmicSky";
 import { Moon, SunAndPlanets, type SkyState } from "./SolarSystem";
 import { eciDirToScene, eciToScene, M_PER_UNIT, propagate } from "../simulation/orbit";
 import type { MissionState, Vec3 } from "../types/mission";
@@ -249,6 +250,12 @@ function CameraRig({ mode, live, mission, focusRef, scaleRef, root }: {
     window.addEventListener("orbis:home",request);
     return ()=>window.removeEventListener("orbis:home",request);
   },[]);
+  const look = useRef<THREE.Vector3 | null>(null); // turn to face a point, keeping the distance (scene coordinates)
+  useEffect(()=>{
+    const request = (event:Event)=>{look.current=new THREE.Vector3(...((event as CustomEvent).detail as Vec3));};
+    window.addEventListener("orbis:look",request);
+    return ()=>window.removeEventListener("orbis:look",request);
+  },[]);
   const range = useRef<number | null>(null); // Phase 11: fly out / in to a given distance, keeping the direction
   useEffect(()=>{
     const request = (event:Event)=>{range.current=Number((event as CustomEvent).detail)||null;};
@@ -325,6 +332,10 @@ function CameraRig({ mode, live, mission, focusRef, scaleRef, root }: {
         home.current = false;
         camera.up.set(0, 1, 0);
         fly(new THREE.Vector3(0, 7, 24), 1.4);
+      }
+      if (look.current) {
+        if (!want) fly(look.current.clone().setLength(camera.position.length()), 1.2);
+        look.current = null;
       }
       if (range.current && !want) {
         fly(camera.position.clone().setLength(range.current), 1.8);
@@ -496,7 +507,8 @@ function SkyFollowsCamera({ children }: { children: React.ReactNode }) {
   return <group ref={g}>{children}</group>;
 }
 
-const World = memo(function World({ missionRef, mode, freeTarget, freeZoom, quality, overlays, perf, onTextureStatus, layer, onSkyStatus, environment }: {
+const World = memo(function World({ missionRef, mode, freeTarget, freeZoom, quality, overlays, perf, onTextureStatus, layer, onSkyStatus, environment, cosmic }: {
+  cosmic: boolean;
   environment?: EarthEnvironment;
   missionRef: MutableRefObject<MissionState>; sessionKey: unknown; layer: LayerRef; onSkyStatus?: (ok: boolean) => void; freeTarget: FreeTarget; freeZoom?: { km: number; n: number }; mode: CameraMode; quality: Quality; overlays: Overlays;
   perf: MutableRefObject<PerfSample>; onTextureStatus?: (s: { day: boolean; night: boolean }) => void;
@@ -556,9 +568,9 @@ const World = memo(function World({ missionRef, mode, freeTarget, freeZoom, qual
 
   return (
     <>
-      {SKY_ENABLED && (environment?.stars ?? true) ? <StarMapBackground onStatus={onSky} /> : null}
+      {SKY_ENABLED && !cosmic && (environment?.stars ?? true) ? <StarMapBackground onStatus={onSky} /> : null}
       <SkyFollowsCamera>
-        {skyMap !== true && (environment?.stars ?? true) && <Stars count={quality.stars} />}
+        {cosmic ? (environment?.stars ?? true) && <CosmicSky /> : skyMap !== true && (environment?.stars ?? true) && <Stars count={quality.stars} />}
         {(environment?.sky ?? true) && <Suspense fallback={null}>
           <SunAndPlanets sky={orientation} label={(name) => overlays.labels && <ScreenLabel layer={layer} earth={root} text={name} cls="sc-label sky" />} />
         </Suspense>}
@@ -566,7 +578,7 @@ const World = memo(function World({ missionRef, mode, freeTarget, freeZoom, qual
       <ambientLight intensity={liveMode ? 0.55 : 0.05} />
       {/* Local reflection environment for metallic spacecraft materials (no network HDRI):
           a bright sun-like source plus dim blue earthshine. Affects only standard materials (the models). */}
-      <Environment resolution={64} frames={1} backgroundIntensity={0.012}>
+      <Environment resolution={64} frames={1} backgroundIntensity={cosmic ? COSMIC_INTENSITY : 0.012}>
         <Lightformer form="circle" intensity={6} position={[12, 6, 4]} scale={5} />
         <Lightformer form="rect" intensity={0.8} color="#4a7bd8" position={[0, -12, 0]} rotation-x={Math.PI / 2} scale={[40, 40, 1]} />
         <Lightformer form="rect" intensity={0.15} position={[0, 12, 0]} rotation-x={-Math.PI / 2} scale={[40, 40, 1]} />
@@ -690,7 +702,8 @@ function TcaMarker({ conj, showLabel, layer, earth }: { conj: NonNullable<NonNul
   );
 }
 
-export function OrbitalScene({ mission, mode, freeTarget = "primary", freeZoom, quality, overlays, perf, onTextureStatus, onSkyStatus, compact = false, environment, paused = false }: {
+export function OrbitalScene({ mission, mode, freeTarget = "primary", freeZoom, quality, overlays, perf, onTextureStatus, onSkyStatus, compact = false, environment, paused = false, cosmic = false }: {
+  /** coloured Milky Way and sharp stars instead of the dark star map */ cosmic?: boolean;
   environment?: EarthEnvironment; /** keep the scene and its camera, but stop drawing (another view is in front) */ paused?: boolean;
   mission: MissionState; mode: CameraMode; freeTarget?: FreeTarget; freeZoom?: { km: number; n: number }; quality: Quality; overlays: Overlays;
   perf: MutableRefObject<PerfSample>; onTextureStatus?: (s: { day: boolean; night: boolean }) => void;
@@ -711,7 +724,7 @@ export function OrbitalScene({ mission, mode, freeTarget = "primary", freeZoom, 
       style={{ background: "#000" }}
     >
       <World missionRef={ref} sessionKey={mission.session} mode={mode} freeTarget={freeTarget} freeZoom={freeZoom} quality={quality} overlays={overlays} perf={perf}
-        onTextureStatus={onTextureStatus} layer={layer} onSkyStatus={onSkyStatus} environment={environment} />
+        onTextureStatus={onTextureStatus} layer={layer} onSkyStatus={onSkyStatus} environment={environment} cosmic={cosmic} />
     </Canvas>
     <div className="label-layer" ref={layer} />
     </div>

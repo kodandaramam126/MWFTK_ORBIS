@@ -56,6 +56,8 @@ export function SpaceSimulator() {
   const [layers, setLayers] = useState(DEFAULT_LAYERS);
   const [solar, setSolar] = useState<SolarViewState>({ view: "inner", angle: "oblique", scale: "educational", focus: "sun" });
   const [envError, setEnvError] = useState("");
+  const [cosmic, setCosmic] = useState(stored("orbis.cosmic", "on") === "on");
+  useEffect(() => { localStorage.setItem("orbis.cosmic", cosmic ? "on" : "off"); }, [cosmic]);
   const inSolar = isSolar(environment);
   const env = usePolled<EnvironmentState>(inSolar ? "/api/environment/state" : null, 30_000);
   const paths = usePolled<OrbitPaths>(inSolar ? "/api/environment/orbits" : null, 3_600_000);
@@ -138,7 +140,7 @@ export function SpaceSimulator() {
       <PairingGate role="simulator" />
       {gl ? (
         <ErrorBoundary fallback={(e) => <div className="sim-fallback">3D rendering failed: {e.message}. Orbital state remains available on the Ground Station.</div>}>
-          <OrbitalScene mission={displayed} mode={mode} quality={QUALITY[q]} overlays={overlays} perf={perfRef} onTextureStatus={onTex} onSkyStatus={onSky} paused={inSolar && !!env.data}
+          <OrbitalScene mission={displayed} mode={mode} quality={QUALITY[q]} overlays={overlays} perf={perfRef} onTextureStatus={onTex} onSkyStatus={onSky} cosmic={cosmic} paused={inSolar && !!env.data}
             environment={environment === "original" ? undefined : { atmosphere: layers.atmosphere, clouds: layers.clouds, lights: layers.lights, stars: layers.stars, sky: layers.planets, moon: layers.moon }} />
         </ErrorBoundary>
       ) : (
@@ -147,7 +149,7 @@ export function SpaceSimulator() {
 
       {gl && inSolar && env.data && (
         <ErrorBoundary fallback={(e) => <SolarFailed why={e.message} onFail={failSolar} />}>
-          <SolarSystemView mission={mission} env={env.data} paths={paths.data} state={solar} layers={layers} quality={QUALITY[q]} perf={perfRef}
+          <SolarSystemView mission={mission} env={env.data} paths={paths.data} cosmic={cosmic} state={solar} layers={layers} quality={QUALITY[q]} perf={perfRef}
             onFocus={(focus) => setSolar((s) => ({ ...s, focus }))} onFail={failSolar} />
         </ErrorBoundary>
       )}
@@ -188,6 +190,7 @@ export function SpaceSimulator() {
           <details className="env-details"><summary>Layers</summary><LayerToggles solar={false} layers={layers} setLayers={setLayers} /></details>
           {features.eclipse_visualization && <Sunlight />}
         </>}
+        <label className="cosmic-switch"><input type="checkbox" checked={cosmic} onChange={(e) => setCosmic(e.target.checked)} /> Cosmic background</label>
         <TwinHud />
         {!live && <div className="hud-toggles">
           {(["labels", "trajectories", "velocity", "tca", "uncertainty"] as (keyof Overlays)[]).map((k) => (
@@ -230,7 +233,7 @@ export function SpaceSimulator() {
           Spacecraft models are enlarged for visibility and zoom with the Earth (shown about 600 km across); very close up they are at true size.
           {" "}Earth: {tex === null ? "loading…" : tex.day ? "textured" : "procedural (Earth textures not installed)"} ·
           attitude assumed velocity-aligned · two-body orbits from server ·
-          Sky: {sky === null ? "loading…" : sky ? "NASA SVS Deep Star Maps 2020 (Gaia DR2), true J2000 star positions" : "procedural starfield (star map not installed)"} ·
+          Sky: {cosmic ? "real star positions and Milky Way (NASA SVS, Gaia DR2), colours enhanced" : sky === null ? "loading…" : sky ? "NASA SVS Deep Star Maps 2020 (Gaia DR2), true J2000 star positions" : "procedural starfield (star map not installed)"} ·
           Moon: low-precision ephemeris, true size and phase
         </div>
       </section>

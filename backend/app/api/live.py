@@ -2,7 +2,7 @@
 UI actions require the operator token in X-Operator-Token)."""
 import hmac
 
-from fastapi import APIRouter, Header, HTTPException, Request
+from fastapi import APIRouter, Header, HTTPException, Query, Request
 
 from app.agent.tools import DECLARATIONS, ToolError, gemini_function_declarations, run_tool
 from app.core.config import get_settings
@@ -35,6 +35,18 @@ async def live_object(norad_id: int, request: Request):
         raise HTTPException(404, f"NORAD {norad_id} not in the live catalogue")
     m.compute()
     return {"entry": e, "estimate": m.estimate(norad_id), "elements": m.sets[m.index[norad_id]].raw}
+
+
+@router.get("/live/uncertainty/{norad_id}")
+async def live_uncertainty(norad_id: int, request: Request, hours: float = Query(0.0, ge=0, le=168)):
+    """Where the object may be around its predicted position: an empirical estimate, not a covariance."""
+    from app.live.uncertainty import region
+    try:
+        return region(_mon(request), norad_id, hours)
+    except KeyError:
+        raise HTTPException(404, f"NORAD {norad_id} not in the live catalogue")
+    except ValueError as exc:
+        raise HTTPException(422, str(exc))
 
 
 @router.get("/agent/tools")

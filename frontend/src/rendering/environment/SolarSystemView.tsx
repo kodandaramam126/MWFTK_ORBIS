@@ -7,6 +7,7 @@ import { OrbitControls, useGLTF } from "@react-three/drei";
 import * as THREE from "three";
 import { PerfProbe, type PerfSample, type Quality } from "../OrbitalScene";
 import { StarMapBackground } from "../Sky";
+import { CosmicSky } from "../CosmicSky";
 import { PLANETS, POLES, poleToScene, useSunlitBody } from "../SolarSystem";
 import { markerMaterial } from "../markers";
 import { ErrorBoundary } from "../../components/ErrorBoundary";
@@ -260,7 +261,8 @@ function LabelPlacer({ layout, order, nodes, root }: { layout: Layout; order: st
   return null;
 }
 
-export function SolarSystemView({ mission, env, paths, state, layers, quality, perf, onFocus, onFail }: {
+export function SolarSystemView({ mission, env, paths, state, layers, quality, perf, onFocus, onFail, cosmic }: {
+  cosmic: boolean;
   mission: MissionState; env: EnvironmentState; paths: OrbitPaths | null; state: SolarViewState; layers: SolarLayers; quality: Quality;
   perf: MutableRefObject<PerfSample>; onFocus: (body: string) => void; onFail: (why: string) => void;
 }) {
@@ -282,7 +284,7 @@ export function SolarSystemView({ mission, env, paths, state, layers, quality, p
           gl.toneMapping = THREE.ACESFilmicToneMapping; gl.toneMappingExposure = 1.05;
           gl.domElement.addEventListener("webglcontextlost", () => { if (gl.domElement.isConnected) onFail("the graphics context was lost"); });
         }}>
-        {layers.stars && <StarMapBackground onStatus={ignore} />}
+        {layers.stars && (cosmic ? <CosmicSky /> : <StarMapBackground onStatus={ignore} />)}
         <group ref={root}>
           {layers.sun && <Body><SunBody radius={layout.sun.radius} /></Body>}
           <EarthBody mission={ref} at={layout.earth} sun={sunV} layers={layers} segments={quality.segments} />

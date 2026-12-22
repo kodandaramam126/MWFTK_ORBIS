@@ -100,3 +100,8 @@
 .simx:has(.ctx-wide) .sbx,.simx:has(.ctx-wide) .sbx-open {right:calc(28px + min(440px,42vw))}
 .simx:has(.ctx) .sbx {max-height:calc(100vh - 300px)}
 @media(max-width:960px){.simx:has(.ctx) .sbx,.simx:has(.ctx) .sbx-open{right:265px}}
+.ctx-uncertain {border:1px solid #ffb45455;border-radius:9px;padding:9px 11px;background:#ffb4540d}
+.ctx-uncertain>*+* {margin-top:7px}
+.ctx-times {display:flex;gap:5px} .ctx-times button {flex:1;padding:5px 2px;text-align:center}
+.ctx-uncertain dl {display:grid;grid-template-columns:auto 1fr;gap:3px 10px;margin-bottom:0} .ctx-uncertain dt {color:#b9c4d3} .ctx-uncertain dd {margin:0;text-align:right;font-weight:700;color:#ffcf8f}
+.ctx-uncertain p {margin-bottom:0} .ctx-uncertain .ctx-fine {font-size:10.5px;color:#9eacbe}

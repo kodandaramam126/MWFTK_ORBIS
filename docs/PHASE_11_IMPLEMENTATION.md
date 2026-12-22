@@ -47,6 +47,15 @@ The specification says to put the visual environment, solar-system navigation an
 
 `upcoming()` propagated the whole catalogue in one call that blocks every other request until it returns. It now runs in batches with bit-identical results (tested). Longest freeze for 1,533 objects: 2.1 s before, 0.06 s after. Total time is unchanged at about 6 s.
 
+## Separate correction: live orbits had stopped updating
+
+On this laptop every CelesTrak download failed certificate checks, because the network's certificate is trusted by Windows but not by Python's bundled list. The catalogue silently stayed at 20 December. Downloads are now checked against the operating system's certificate store (`truststore`, new in `requirements.txt`). Verification stays on: expired, wrong-host and self-signed certificates were confirmed to be rejected. Space-Track, Supabase and the LLUVIA providers still use the bundled list and may fail in the same way on such a network.
+
+## Added later
+
+- **Cosmic background** (on by default, with a switch): real Milky Way and 16,000 real star positions; the colouring is artistic. See `frontend/public/assets/cosmos/CREDITS.md`.
+- **Uncertainty region** for the selected object: see `DEBRIS_UNCERTAINTY.md`.
+
 ## God's Eye View comparison
 
 Upstream `5db1fe2` compared with the previously adapted `c4c9ecc`. **No upstream source was copied in Phase 11.**
