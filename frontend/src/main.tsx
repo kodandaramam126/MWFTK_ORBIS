@@ -10,7 +10,7 @@ createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <BrowserRouter>
       <MissionProvider>
-        <Guard name="ORBIS">
+        <Guard name="VYOMA">
           <App />
         </Guard>
       </MissionProvider>

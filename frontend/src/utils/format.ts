@@ -11,3 +11,7 @@ export function simUtc(epochIso: string, s: number): string {
   const d = new Date(Date.parse(epochIso) + s * 1000);
   return isNaN(d.getTime()) ? "N/A" : d.toISOString().replace("T", " ").slice(0, 19) + "Z";
 }
+
+/** Session id as shown to people. The built-in session keeps its original id ("orbis-default") because saved data and
+ *  paired laptops refer to it. */
+export const sessionLabel = (id: string | null | undefined) => (id ?? "—").replace(/^orbis-/, "");

@@ -91,7 +91,7 @@ def test_practice_plan_reproduces_the_real_meeting(monkeypatch):
     assert ok, ack
     assert abs(s.conjunction["miss_km"] - 0.25) < 0.01 and abs(s.conjunction["tca_s"] - 5400) < 5
     assert s.scenario.epoch_utc.startswith("2026-12-14T01:30") and s.objects["OBJ-2"].model == "secondary-rocket-body"
-    assert s.conjunction["collision_probability"] is None  # no real covariance -> ORBIS invents no Pc
+    assert s.conjunction["collision_probability"] is None  # no real covariance -> VYOMA invents no Pc
     assert not cmd(s, "LOAD_SANDBOX", norad_id=25544, partner_norad_id=99, tca_utc="2026-12-14T03:00:00+00:00")[0]
 
 

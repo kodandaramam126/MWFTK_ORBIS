@@ -1,3 +1,4 @@
+import { sessionLabel } from "../utils/format";
 import { PairSimulatorPanel } from "../components/MissionLink";
 import { useMission } from "../providers/MissionProvider";
 import { useReadiness } from "../hooks/useReadiness";
@@ -26,7 +27,7 @@ export function SystemSettings() {
           {row("Role", "ground_station (operator)")}
           {row("Client id", session?.client_id ?? "—")}
           {row("Connection", `${connection}${stale ? " (stale)" : ""}`)}
-          {row("Session / generation / revision", session ? `${session.session_id} / ${session.generation} / ${session.revision}` : "—")}
+          {row("Session / generation / revision", session ? `${sessionLabel(session.session_id)} / ${session.generation} / ${session.revision}` : "—")}
           {row("Last message seq", seq || "—")}
           {row("Heartbeat latency (½ RTT)", latencyMs == null ? "N/A" : `${latencyMs.toFixed(1)} ms`)}
           {row("Connected clients", Object.entries(presence).map(([r, n]) => `${r}: ${n}`).join(", ") || "—")}

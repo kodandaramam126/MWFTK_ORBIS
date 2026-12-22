@@ -22,7 +22,7 @@ describe("ground station", () => {
 
   it("top bar reports genuine connection state", () => {
     at("/ground-station");
-    expect(screen.getByText("ORBIS Ground Station")).toBeTruthy();
+    expect(screen.getByText("VYOMA Ground Station")).toBeTruthy();
     expect(screen.getAllByText("connecting").length).toBeGreaterThan(0);
   });
 

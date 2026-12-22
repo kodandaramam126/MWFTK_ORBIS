@@ -1,5 +1,5 @@
 import { useMission } from "../providers/MissionProvider";
-import { formatSimTime } from "../utils/format";
+import { formatSimTime, sessionLabel } from "../utils/format";
 
 /** Genuine connection/presence indicators — every value comes from server state. */
 export function StatusBadges() {
@@ -11,7 +11,7 @@ export function StatusBadges() {
   return (
     <ul className="status-badges" aria-label="Mission status">
       <li>{dot(connection === "open")}Server: {connection}</li>
-      <li>Session: {session?.session_id ?? "—"}</li>
+      <li>Session: {sessionLabel(session?.session_id)}</li>
       <li>{dot(live && !!presence.simulator)}Simulator {peer(presence.simulator)}</li>
       <li>{dot(live && !!presence.ground_station)}Ground station {peer(presence.ground_station)}</li>
       <li>Latency: {latencyMs == null ? "N/A" : `${latencyMs.toFixed(1)} ms`}</li>

@@ -1,4 +1,4 @@
-"""Print ORBIS readiness. Usage: python scripts/check-readiness.py [--base URL]"""
+"""Print VYOMA readiness. Usage: python scripts/check-readiness.py [--base URL]"""
 import argparse
 import json
 import sys

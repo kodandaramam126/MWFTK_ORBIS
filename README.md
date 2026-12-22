@@ -1,4 +1,4 @@
-# ORBIS — Predict. Decide. Validate.
+# VYOMA — Predict. Decide. Validate.
 
 Satellite conjunction-risk prediction and mission-control platform for STAR FORGE (Software track, SW-5).
 Team MWFTK (Mythical Warriors Forged Through Kaos).
@@ -7,7 +7,7 @@ Two browsers (space simulator + ground station) share **one** FastAPI server, **
 mission session and **one** simulation clock. All simulated scenarios are synthetic; no real spacecraft
 are commanded.
 
-## Setting up ORBIS on your own laptop (for teammates)
+## Setting up VYOMA on your own laptop (for teammates)
 
 Follow these steps in order. They work on Windows (PowerShell); macOS and Linux commands are given where they differ.
 Some things are **not on GitHub** on purpose: secret keys, the training data and the trained models. These steps
@@ -113,7 +113,7 @@ https://supabase.com, then in its **SQL editor** run these two files from `supab
 Then put the project URL and its **secret** key (Project Settings → API keys) in `.env` as `SUPABASE_URL` and
 `SUPABASE_SERVICE_ROLE_KEY`. System Settings shows `database ok` when it works.
 
-### Step 9: Start ORBIS
+### Step 9: Start VYOMA
 
 ```powershell
 .\scripts\start-orbis.ps1          # development: API on :8000 + website on :3000
@@ -146,13 +146,13 @@ Pairing is remembered after restarts. Keep one tab per screen. For the full guid
 
 ### Using two laptops
 
-Run ORBIS on one laptop (the host, ideally with `-Prod`). The script prints the host's address, for example
+Run VYOMA on one laptop (the host, ideally with `-Prod`). The script prints the host's address, for example
 `http://192.168.1.20:3000`. Both laptops must be on the same Wi-Fi. On the second laptop open
 `http://<host-ip>:3000/ground-station` (or `/simulator`). On a Windows host, set the Wi-Fi network to **Private**
 and allow port 3000 once, in an administrator PowerShell:
 
 ```powershell
-New-NetFirewallRule -DisplayName "ORBIS 3000" -Direction Inbound -Protocol TCP -LocalPort 3000 -Profile Private -Action Allow
+New-NetFirewallRule -DisplayName "VYOMA 3000" -Direction Inbound -Protocol TCP -LocalPort 3000 -Profile Private -Action Allow
 ```
 
 ### Check that everything works
@@ -171,7 +171,7 @@ Tests that need the training data or trained models are skipped (not failed) unt
 |---|---|
 | `python` or `node` is not recognised | Reinstall it with "Add to PATH" ticked, then open a new terminal. |
 | `start-orbis.ps1 cannot be loaded because running scripts is disabled` | Run once: `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` |
-| Port 8000 or 3000 is already in use | Close the other ORBIS window, or restart the laptop. |
+| Port 8000 or 3000 is already in use | Close the other VYOMA window, or restart the laptop. |
 | Every page shows dashes / "Waiting for the mission server" | The API is not running, or this screen is not paired (Step 10). |
 | LLUVIA says "unavailable" | Add at least one LLUVIA key to `.env` and restart the API. |
 | Current Conjunctions is empty | Add your Space-Track login to `.env` and restart the API. |
@@ -184,7 +184,7 @@ Tests that need the training data or trained models are skipped (not failed) unt
 
 ---
 
-# Feature guide — what ORBIS does today and why
+# Feature guide — what VYOMA does today and why
 
 This section explains every feature built so far (Phases 00–08 and the live-monitoring extension): what you see, why it exists, and what the
 numbers mean. Two rules apply everywhere:
@@ -227,14 +227,14 @@ A "planet jumping" landing page with two worlds:
 * **Earth → "Enter Workspace"** opens the Ground Station (laptop 2, mission control).
 * **Mars → "Enter Simulation"** opens the Space Simulator (laptop 1, the 3-D space view).
 
-*Why:* the judges immediately see that ORBIS is two cooperating systems, and each laptop knows which one to open.
+*Why:* the judges immediately see that VYOMA is two cooperating systems, and each laptop knows which one to open.
 
 ## 3. Synthetic scenarios (shared by both laptops)
 
 | Scenario | Set-up | Expected decision | Why it exists |
 |---|---|---|---|
 | **A — close crossing** | 180 m radial miss, 62° crossing, 7.8 km/s relative speed, synthetic covariance | Manoeuvre assessment | shows a dangerous case end-to-end |
-| **B — distant pass** | 9.5 km miss, synthetic covariance | No manoeuvre | shows ORBIS does **not** act on every alert |
+| **B — distant pass** | 9.5 km miss, synthetic covariance | No manoeuvre | shows VYOMA does **not** act on every alert |
 | **C — incomplete information** | 1.4 km miss, **no covariance** | Human review | shows honest escalation when data is missing |
 
 All three start at epoch 2026-12-10 00:00 UTC, with the closest approach designed for T+40 min (2,400 s). Each is built by
@@ -265,7 +265,7 @@ Reference frame: ECI J2000, km and km/s. Without covariance the app shows
 * **Sun and planets:** Blender models with real maps, in their real directions and phases for the current time (JPL
   approximate elements, within about 0.1° of JPL Horizons). The Sun has its true angular size; planets are enlarged to
   8 pixels, because at true size they are smaller than one pixel.
-* **Spacecraft:** ORBIS-1 (purple, primary) and the secondary object (orange, a spent upper stage), modelled in Blender.
+* **Spacecraft:** VYOMA-1 (purple, primary) and the secondary object (orange, a spent upper stage), modelled in Blender.
 * **Orbit lines:** one orbital period of each object's current orbit.
 * **Closest-approach marker:** where and when the two objects come nearest.
 * **Digital-twin candidates (dashed):** cyan = passed validation, red = rejected, bright cyan (thicker) = approved; the original orbit is purple. These are
@@ -433,7 +433,7 @@ A guided, **server-driven** run of the whole workflow. The server owns the stage
 | 5 Judge authorisation | 1:20–… | "Awaiting authorisation" | **AUTHORISE SIMULATED MANOEUVRE**. The demo holds (clock paused) until the judge presses it and can never skip it |
 | 6 Execution and results | | Execution camera, thruster plume, Δv arrow, revised orbit | Approval, execution, before and after numbers |
 | 7 Alternatives | ~2:00 | Network view | Scenario B → no manoeuvre, Scenario C → human review |
-| 8 Finale | ~2:15–2:30 | Cinematic view, "ORBIS — PREDICT. DECIDE. VALIDATE." | Mission summary and the **measured** duration |
+| 8 Finale | ~2:15–2:30 | Cinematic view, "VYOMA — PREDICT. DECIDE. VALIDATE." | Mission summary and the **measured** duration |
 
 **Controls:** start (with the operator token), pause, resume, next stage, restart (a fresh timeline that invalidates old approvals), and exit to Research Mode. The presenter's narration is shown on the ground station.
 *Why:* judges see the complete workflow in about 2.5 minutes without waiting, but nothing is faked or pre-recorded.
@@ -467,14 +467,14 @@ Details, attribution and measurements: [docs/GODS_EYE_VIEW_INTEGRATION.md](docs/
   `data/raw/spacetrack/`. Endpoint: `/api/spacetrack/cdm`.
 * Messages are grouped into conjunction events (same object pair and TCA; the two mirrored copies of each update are
   kept once), each with its published Pc history; a filter shows debris conjunctions only.
-* Pc and minimum range are Space-Track's published values, not ORBIS outputs. These messages have no covariance, so
+* Pc and minimum range are Space-Track's published values, not VYOMA outputs. These messages have no covariance, so
   they are displayed, never fed to the Kelvins-trained models. Space-Track's user agreement limits redistribution.
 
 **Debris watch (catalogue-based debris detection, `backend/app/live/debris.py`).** On the same Space-Track events:
 every conjunction with an object typed DEBRIS is detected; the threatened object is identified (active payload, rocket
 body or other debris); each fragment is traced to its breakup source from its designation ("FENGYUN 1C DEB" ->
 FENGYUN 1C) and sources are ranked; the published Pc trend gives a display tier (HIGH: Pc >= 1e-3, or >= 1e-4 and
-rising >= 10x; ELEVATED: Pc >= 1e-4; MONITOR otherwise). The tiers are ORBIS's display rule, not an operational
+rising >= 10x; ELEVATED: Pc >= 1e-4; MONITOR otherwise). The tiers are VYOMA's display rule, not an operational
 standard. LLUVIA can query it with the read-only tool `get_current_conjunctions` (cached data, no network call).
 
 **In the 3D views.** The objects in upcoming debris conjunctions (fragments and the objects they threaten) are added

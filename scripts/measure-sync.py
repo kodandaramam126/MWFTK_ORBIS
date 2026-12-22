@@ -1,4 +1,4 @@
-"""Measure real synchronization latency against a running ORBIS server.
+"""Measure real synchronization latency against a running VYOMA server.
 
     python scripts/measure-sync.py [--host 127.0.0.1:8000] [--samples 100]
 

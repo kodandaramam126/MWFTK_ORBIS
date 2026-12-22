@@ -1,4 +1,4 @@
-# ORBIS: pending work and execution guide
+# VYOMA: pending work and execution guide
 
 This guide covers the state at commit `8b9aa4c` (Phase 10: LLUVIA) on `main`, 2026-12-12. Part 1 explains how to run what
 exists today. Part 2 lists everything still pending, with who unblocks it and the steps to execute it.

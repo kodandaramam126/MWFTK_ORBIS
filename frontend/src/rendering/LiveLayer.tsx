@@ -232,7 +232,7 @@ function SelectedModel({ mission, i, entry, root, points, active, scaleRef }: {
 const GLB_BASIS = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(
   new THREE.Vector3(0, 1, 0), new THREE.Vector3(0, 0, 1), new THREE.Vector3(1, 0, 0)));
 
-/** The selected catalogue object "pops out" as a model at true size: the ORBIS Blender satellite for payloads,
+/** The selected catalogue object "pops out" as a model at true size: the VYOMA Blender satellite for payloads,
  *  the Blender rocket body for rocket bodies, a small neutral fragment for other debris. */
 function CatalogueModel({ entry }: { entry: { name: string; class: string } }) {
   const rocket = /R\/B|ROCKET/i.test(entry.name);
@@ -266,7 +266,7 @@ function GlbModel({ url }: { url: string }) {
   return <group quaternion={GLB_BASIS}><primitive object={obj.clone} /></group>;
 }
 
-// ------------------------------------------------------------------ procedural ISS (original ORBIS model)
+// ------------------------------------------------------------------ procedural ISS (original VYOMA model)
 // Simplified geometry in metres (truss ~109 m along x, pressurised modules along y, zenith z). Joint axes follow the
 // public ISS configuration also used by God's Eye View's articulation: SARJ (alpha) turns each outboard truss about
 // the truss axis; each array's BGA (beta) turns the wing about its mast; TRRJ turns the main radiators.

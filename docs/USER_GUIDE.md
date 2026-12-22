@@ -1,14 +1,14 @@
-# ORBIS user guide
+# VYOMA user guide
 
-Plain-language guide to every screen of ORBIS. LLUVIA, the assistant, answers "how do I…" questions from this guide.
+Plain-language guide to every screen of VYOMA. LLUVIA, the assistant, answers "how do I…" questions from this guide.
 Each `## ` section is one topic.
 
-## What ORBIS is
+## What VYOMA is
 
-ORBIS watches satellites and space debris, predicts how risky a close approach between two objects is, and helps an
+VYOMA watches satellites and space debris, predicts how risky a close approach between two objects is, and helps an
 operator decide what to do. It is a research and demonstration system: it never sends commands to real spacecraft.
 
-ORBIS has two screens, normally on two laptops:
+VYOMA has two screens, normally on two laptops:
 
 - **Simulator (Laptop 01)**: a 3D view of Earth with satellites and debris moving around it.
 - **Ground Station (Laptop 02)**: the control room. It has a left-hand menu with ten pages, plus the LLUVIA assistant.
@@ -16,7 +16,7 @@ ORBIS has two screens, normally on two laptops:
 Both screens are connected to the same server, so they always show the same moment. Something you do on the Ground
 Station (for example, picking a satellite) also appears on the Simulator.
 
-ORBIS works with three kinds of data, always kept apart and labelled:
+VYOMA works with three kinds of data, always kept apart and labelled:
 
 1. **Practice copies**: a copy of a real close approach, or of a real satellite with an object you place in its path,
    for trying avoidance plans. Labelled PRACTICE COPY; they never change live data or a spacecraft.
@@ -48,7 +48,7 @@ The first page. It shows the project name, a short intro animation and two ways 
 
 ## Pairing the laptops (Mission Link)
 
-ORBIS allows exactly **one Simulator and one Ground Station** at a time. Pairing decides which laptops those are.
+VYOMA allows exactly **one Simulator and one Ground Station** at a time. Pairing decides which laptops those are.
 
 1. **Ground Station first**: when the Workspace opens, a box asks for the **operator token**. Type the token the team set
    in the server's `.env` file (`ORBIS_OPERATOR_TOKEN`) and press **Claim**.
@@ -70,7 +70,7 @@ Good to know:
 
 A full-screen 3D view of Earth. What is on it:
 
-- **Top left**: ORBIS logo (back to Home), the link badge, a **Live** / **Stale state** pill (Live = receiving fresh
+- **Top left**: VYOMA logo (back to Home), the link badge, a **Live** / **Stale state** pill (Live = receiving fresh
   data), the session name, the simulation clock (or the live UTC clock in live mode) and a tag saying whether you see a
   **PRACTICE COPY** or **LIVE MONITORING**.
 - **Top right, Camera menu** (keyboard keys **1-3**):
@@ -146,7 +146,7 @@ Real satellites, right now, from public data.
    engine burn would do. It is a "what if", never a real command.
 10. **ISS public telemetry** (only for the ISS, if switched on) and **Data provenance & attribution** (where data comes from).
 
-Positions are estimates computed with SGP4 from published orbit data, not live tracking. ORBIS never invents a collision
+Positions are estimates computed with SGP4 from published orbit data, not live tracking. VYOMA never invents a collision
 probability for these objects because the public data has no uncertainty information.
 
 ## CDM Intelligence page
@@ -158,7 +158,7 @@ Browse the historical warning messages (CDMs) the AI learned from (ESA Kelvins d
 - **Filters**: by split (**train**, **val**, **test**, or excluded) and by final risk (all, dangerous, not dangerous).
   An event is "dangerous" if its final risk is 1 in a million (10⁻⁶) or more.
 - The table shows each event's number of CDMs, the object type, its final risk (as log10; −30 means zero) and the
-  **Recommendation (48 h)**: what ORBIS would have advised two days before closest approach, with a confidence label.
+  **Recommendation (48 h)**: what VYOMA would have advised two days before closest approach, with a confidence label.
   "—" means the event had no message two days or more before closest approach.
 - **Prev / Next** turn pages. Click an event to see its risk history.
 - The data was split in time order (training, then validation, then test), so the test events really are "unseen future"
@@ -173,11 +173,11 @@ Today's real close-approach warnings from Space-Track.org.
   ELEVATED, MONITOR), which **breakup** the debris came from (for example "FENGYUN 1C DEB" comes from the FENGYUN 1C
   break-up) and which object is threatened.
   - HIGH: published Pc ≥ 1e-3, or ≥ 1e-4 and rising at least 10 times across updates. ELEVATED: Pc ≥ 1e-4.
-  - These tiers are ORBIS's display rule, not an official standard.
+  - These tiers are VYOMA's display rule, not an official standard.
 - **Debris conjunctions only** switch: hide or show conjunctions without debris.
 - **Events table**: objects, time of closest approach (TCA, UTC), number of updates, latest Pc and miss distance.
   Click a row to see the Pc history chart of that event.
-- Pc and miss distance are Space-Track's published numbers, not ORBIS's. These messages are shown, not fed into the AI.
+- Pc and miss distance are Space-Track's published numbers, not VYOMA's. These messages are shown, not fed into the AI.
 
 ## AI Risk Prediction page
 
@@ -268,7 +268,7 @@ Everything the server recorded: pairing, predictions, decisions, manoeuvres, LLU
 - **Server components**: health of the API, session manager, database, orbital engine, models, operator token and
   network. "ok" is good; "not_configured" or "error" needs attention.
 - **This client**: this laptop's role, connection, latency and session details.
-- **Data and safety policy**: the rules ORBIS always follows (no real commands, data kinds kept apart).
+- **Data and safety policy**: the rules VYOMA always follows (no real commands, data kinds kept apart).
 
 ## LLUVIA assistant
 
@@ -327,7 +327,7 @@ read its Close approaches list). Everything starts from real public data; nothin
 - **"Waiting for the mission server" / dashes everywhere**: this laptop is not connected or not paired. Pair it (see
   "Pairing the laptops") and check that the server is running.
 - **"This role is now open in another tab"**: two tabs of the same role are open. Close one, or press **Use this tab**.
-- **Disconnected, or the top bar says "reconnecting" or "stale"**: the connection dropped. ORBIS reconnects by itself and
+- **Disconnected, or the top bar says "reconnecting" or "stale"**: the connection dropped. VYOMA reconnects by itself and
   catches up. If it keeps happening, check for a second tab of the same role and that the server is running.
 - **LLUVIA says "unavailable"**: the AI keys are missing on the server, or all three providers are busy. Try again in a minute.
 - **Current Conjunctions is empty or shows an error**: the Space-Track login is not set on the server, or Space-Track is busy.

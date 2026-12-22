@@ -1,3 +1,4 @@
+import { sessionLabel } from "../../utils/format";
 import { Guard } from "../../components/ErrorBoundary";
 import { useEffect, useState } from "react";
 import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
@@ -31,9 +32,9 @@ function TopBar() {
   );
   return (
     <header className="gs-topbar" aria-label="Mission status">
-      <div className="tb-title">ORBIS Ground Station</div>
+      <div className="tb-title">VYOMA Ground Station</div>
       <div className="tb-item"><LinkBadge /></div>
-      {item("Session", session?.session_id ?? "—")}
+      {item("Session", sessionLabel(session?.session_id))}
       {item("Server", connection === "open" ? (stale ? "stale" : "connected") : connection, live ? "ok" : "bad")}
       {item("Simulator", connection !== "open" ? "unknown" : presence.simulator ? "online" : "offline", connection === "open" && presence.simulator ? "ok" : "warn")}
       {item("Latency", latencyMs == null ? "N/A" : <span className="mono">{latencyMs.toFixed(1)} ms</span>)}
@@ -72,8 +73,8 @@ export function GroundStationLayout() {
       <aside className="gs-nav">
         <div className="gs-nav-head">
           <NavLink to="/" className="gs-brand" title="Back to homepage" style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
-            <img src="/branding/orbis-mark.png" alt="ORBIS" style={{ width: 28, height: 24, objectFit: "contain" }} />
-            {!collapsed && <img src="/branding/orbis-wordmark-light.png" alt="ORBIS" style={{ height: 16, width: "auto", objectFit: "contain" }} />}
+            <img src="/branding/orbis-mark.png" alt="VYOMA" style={{ width: 28, height: 24, objectFit: "contain" }} />
+            {!collapsed && <img src="/branding/vyoma-wordmark.svg" alt="VYOMA" style={{ height: 16, width: "auto", objectFit: "contain" }} />}
           </NavLink>
           <button className="gs-collapse" onClick={() => setCollapsed((c) => !c)} aria-label={collapsed ? "Expand navigation" : "Collapse navigation"}>
             {collapsed ? "»" : "«"}

@@ -1,4 +1,4 @@
-# ORBIS Mission Link — Architecture (Phase 10P)
+# VYOMA Mission Link — Architecture (Phase 10P)
 
 **Tagline:** Two Devices. One Mission.
 
@@ -18,7 +18,7 @@ Mission Link extends Phase 02's single authoritative FastAPI + WebSocket session
 - **WebSocket Transport** — `backend/app/websocket/mission.py` (`/ws/mission/{session_id}`)
   - Application-level `HEARTBEAT` every 2 s, degraded threshold at 4 s, timeout disconnect (`4408`) at 6 s.
   - Revision `ACK` with `generation` tracking and explicit `REQUEST_SNAPSHOT` recovery.
-- **Database Schema** — uses the main ORBIS schema in `supabase/migrations/` (no separate Mission Link tables).
+- **Database Schema** — uses the main VYOMA schema in `supabase/migrations/` (no separate Mission Link tables).
   - Pairings are stored as SHA-256 fingerprints in the pairing file (`ORBIS_LINK_STORE`); presence and link events live in memory.
   - Active heartbeats stay in runtime memory; only durable transitions are persisted when Postgres is configured.
 - **Frontend Integration** — `frontend/src/providers/MissionProvider.tsx`, `frontend/src/components/MissionLink.tsx`, `frontend/src/types/mission.ts`.

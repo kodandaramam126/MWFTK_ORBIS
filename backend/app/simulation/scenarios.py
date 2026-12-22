@@ -52,8 +52,8 @@ SYNTHETIC_COVARIANCE = {"primary_sigma_rtn_km": (0.04, 0.20, 0.04), "secondary_s
 def _build(scenario_id, name, category, description, miss_km, crossing_deg, tca_s, sec_name, notes=(), covariance=None,
            primary=None, epoch_utc="2026-12-10T00:00:00Z", sec_model="secondary-rocket-body", provenance="synthetic_scenario",
            sec_speed=1.0):
-    # primary: optional (name, r0, v0) start state; default is the synthetic ORBIS-1 circular orbit
-    p_name, r_p0, v_p0 = primary or ("ORBIS-1 (synthetic)", *circular_state(alt_km=550.0, inc_deg=53.0, raan_deg=40.0, arg_lat_deg=0.0))
+    # primary: optional (name, r0, v0) start state; default is the synthetic VYOMA-1 circular orbit
+    p_name, r_p0, v_p0 = primary or ("VYOMA-1 (synthetic)", *circular_state(alt_km=550.0, inc_deg=53.0, raan_deg=40.0, arg_lat_deg=0.0))
     r_tca, v_tca = propagate(r_p0, v_p0, tca_s)
     r_hat, h_hat = unit(r_tca), unit(cross(r_tca, v_tca))
     b_hat = cross(r_hat, h_hat)
@@ -94,7 +94,7 @@ def pair_scenario(name_a: str, ra, va, name_b: str, b_is_debris: bool, rb, vb, t
                            "secondary-rocket-body" if b_is_debris else "orbis-primary")),
         provenance="sandbox_scenario", covariance=None,
         notes=["Real encounter geometry (SGP4 at the real closest approach); motion around it is two-body.",
-               "Public orbit data has no uncertainty (covariance), so ORBIS computes no collision probability here; "
+               "Public orbit data has no uncertainty (covariance), so VYOMA computes no collision probability here; "
                "an official Space-Track value is shown when one is published."])
 
 

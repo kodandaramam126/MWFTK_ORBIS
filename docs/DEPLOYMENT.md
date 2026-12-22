@@ -1,4 +1,4 @@
-# ORBIS — Two-laptop LAN deployment (Windows)
+# VYOMA — Two-laptop LAN deployment (Windows)
 
 ## Arrangement
 
@@ -25,7 +25,7 @@ python scripts\train-models.py                     # needs data/raw/kelvins (see
 Allow Laptop 2 through the firewall (admin PowerShell, once):
 
 ```powershell
-New-NetFirewallRule -DisplayName "ORBIS 3000" -Direction Inbound -Protocol TCP -LocalPort 3000 -Profile Private -Action Allow
+New-NetFirewallRule -DisplayName "VYOMA 3000" -Direction Inbound -Protocol TCP -LocalPort 3000 -Profile Private -Action Allow
 ```
 
 The Wi-Fi network must use the **Private** profile (Settings → Network → your network → Private). The start script warns if it doesn't.
@@ -43,7 +43,7 @@ The script:
 - prints the URLs:
 
 ```
-ORBIS  http://192.168.1.100:3000/   simulator: /simulator   ground station: /ground-station
+VYOMA  http://192.168.1.100:3000/   simulator: /simulator   ground station: /ground-station
 ```
 
 1. Laptop 1: open `/simulator`, press **Fullscreen**.

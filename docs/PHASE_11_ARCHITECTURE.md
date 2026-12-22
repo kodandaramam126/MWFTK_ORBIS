@@ -3,7 +3,7 @@
 Phase 11 adds an environment around the existing simulator. It adds no second orbital engine and no second clock.
 
 ```
-CelesTrak / session state ──> existing ORBIS backend (authoritative time and states)
+CelesTrak / session state ──> existing VYOMA backend (authoritative time and states)
                                    │ read only
                                    ├─ /api/environment/config         which views may be offered
                                    ├─ /api/environment/state          Sun, Moon, planets, irradiance   (polled every 30 s)

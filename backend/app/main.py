@@ -36,7 +36,7 @@ async def lifespan(app: FastAPI):
         import secrets
         op_token = secrets.token_urlsafe(9)  # never accept the placeholder: a one-time token for this run
         settings.orbis_operator_token = op_token  # one token for every check (link, agent actions, manoeuvre approval)
-        print(f"\n  ORBIS Mission Link: operator token for this run = {op_token}\n  (set ORBIS_OPERATOR_TOKEN in .env to fix it)\n", flush=True)
+        print(f"\n  VYOMA Mission Link: operator token for this run = {op_token}\n  (set ORBIS_OPERATOR_TOKEN in .env to fix it)\n", flush=True)
     app.state.link = MissionLink(op_token, settings.orbis_link_required,
                                  store=REPO_ROOT / settings.orbis_link_store if settings.orbis_link_store else None)
     from app.agent.lluvia import Lluvia
@@ -66,7 +66,7 @@ async def lifespan(app: FastAPI):
         persist = asyncio.create_task(persist_loop(store, app.state.sessions.all()))
     loop = asyncio.create_task(simulation_loop(app, settings.orbis_state_hz))
     watchdog = asyncio.create_task(link_watchdog(app))
-    log.info("ORBIS backend started", extra={"ctx": {"session": settings.orbis_default_session_id, "state_hz": settings.orbis_state_hz}})
+    log.info("VYOMA backend started", extra={"ctx": {"session": settings.orbis_default_session_id, "state_hz": settings.orbis_state_hz}})
     yield
     loop.cancel()
     watchdog.cancel()
@@ -76,7 +76,7 @@ async def lifespan(app: FastAPI):
     await app.state.live.iss.stop()
 
 
-app = FastAPI(title="ORBIS Mission Server", lifespan=lifespan)
+app = FastAPI(title="VYOMA Mission Server", lifespan=lifespan)
 app.add_middleware(PrivateNetworkOnly, allow_public=settings.orbis_allow_public_clients)
 app.add_middleware(
     CORSMiddleware,

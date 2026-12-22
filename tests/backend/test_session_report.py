@@ -63,7 +63,7 @@ def test_report_endpoint_formats_and_access():
     with TestClient(app) as c:
         r = c.get("/api/reports/session")
         assert r.status_code == 200 and r.headers["content-type"].startswith("text/markdown")
-        assert "attachment" in r.headers["content-disposition"] and r.text.startswith("# ORBIS session report")
+        assert "attachment" in r.headers["content-disposition"] and r.text.startswith("# VYOMA session report")
         assert c.get("/api/reports/session?format=json").json()["session"]["session_id"] == "orbis-default"
         assert c.get("/api/reports/session?format=pdf").status_code == 422
         app.state.link.required = True

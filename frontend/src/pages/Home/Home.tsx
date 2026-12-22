@@ -1,3 +1,4 @@
+import { sessionLabel } from "../../utils/format";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useMission } from "../../providers/MissionProvider";
@@ -46,11 +47,11 @@ export function Home() {
         <video id="mars-background" className="background is-visible" muted playsInline preload="auto" />
         <video id="earth-background" className="background" muted playsInline preload="auto" />
       </div>
-      <div className="preloader" id="preloader" aria-label="Loading ORBIS">
+      <div className="preloader" id="preloader" aria-label="Loading VYOMA">
         <video id="preloader-video" muted playsInline preload="auto" />
         <div className="preloader-shade" />
       </div>
-      <img className="floating-logo" id="floating-logo" src="/branding/orbis-wordmark-light.png" alt="ORBIS" />
+      <img className="floating-logo" id="floating-logo" src="/branding/vyoma-wordmark-light.svg" alt="VYOMA" />
       <div className="preloader-count" id="preloader-count" aria-live="polite" aria-label="Intro sequence">
         <span id="preloader-value">0</span>
         <span className="percent">%</span>
@@ -124,8 +125,9 @@ function InfoPanel({ kind, onClose, onEnter }: { kind: Exclude<Panel, null>; onC
       <button className="close" onClick={onClose} aria-label="Close">×</button>
       {kind === "about" ? (
         <>
-          <img src="/branding/orbis-logo-full-light.png" alt="ORBIS" style={{ width: 150, height: "auto", display: "block", marginBottom: 10 }} />
-          <h2>ORBIS — Predict. Decide. Validate.</h2>
+          <img src="/branding/orbis-mark.png" alt="" style={{ width: 96, height: "auto", display: "block", margin: "0 27px 8px" }} />
+          <img src="/branding/vyoma-wordmark-light.svg" alt="VYOMA" style={{ width: 150, height: "auto", display: "block", marginBottom: 12 }} />
+          <h2>VYOMA — Predict. Decide. Validate.</h2>
           <p>Satellite collision-risk prediction for STAR FORGE (SW-5), by team MWFTK.</p>
           <p>One server holds the authoritative mission. The Simulation shows its orbital environment; the Workspace
             predicts risk, recommends a decision and validates simulated manoeuvres that only an operator can authorise.
@@ -135,7 +137,7 @@ function InfoPanel({ kind, onClose, onEnter }: { kind: Exclude<Panel, null>; onC
         <>
           <h2>Mission</h2>
           <ul>
-            <li><span>Session</span>{session?.session_id ?? "—"}</li>
+            <li><span>Session</span>{sessionLabel(session?.session_id)}</li>
             <li><span>Server</span>{connection}</li>
             <li><span>Simulator</span>{presence.simulator ? "online" : "offline"}</li>
             <li><span>Workspace</span>{presence.ground_station ? "online" : "offline"}</li>

@@ -1,4 +1,4 @@
-"""ORBIS preflight (Phase 10 step 6): checks to run BEFORE starting the server for a demo.
+"""VYOMA preflight (Phase 10 step 6): checks to run BEFORE starting the server for a demo.
 
 Usage:
     .\\.venv\\Scripts\\python scripts\\preflight.py            # offline checks only
@@ -142,7 +142,7 @@ def port_free(port: int) -> bool:
 def check_ports(prod: bool):
     ports = [3000] if prod else [8000, 3000]
     busy = [p for p in ports if not port_free(p)]
-    return (FAIL, f"port(s) in use: {busy} (another ORBIS running? stop it first)") if busy else (OK, f"ports free: {ports}")
+    return (FAIL, f"port(s) in use: {busy} (another VYOMA running? stop it first)") if busy else (OK, f"ports free: {ports}")
 
 
 def check_dist(prod: bool):
@@ -155,7 +155,7 @@ def check_dist(prod: bool):
 def check_online():
     try:
         req = urllib.request.Request("https://celestrak.org/NORAD/elements/gp.php?GROUP=stations&FORMAT=json", method="HEAD",
-                                     headers={"User-Agent": "ORBIS-preflight"})
+                                     headers={"User-Agent": "VYOMA-preflight"})
         with urllib.request.urlopen(req, timeout=10) as r:
             date = r.headers.get("Date")
         skew = abs(time.time() - email.utils.parsedate_to_datetime(date).timestamp()) if date else None
@@ -204,7 +204,7 @@ def run(online: bool, prod: bool, gemini: bool) -> list[tuple[str, str, str]]:
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description="ORBIS preflight")
+    ap = argparse.ArgumentParser(description="VYOMA preflight")
     ap.add_argument("--online", action="store_true", help="check CelesTrak reachability and clock skew")
     ap.add_argument("--prod", action="store_true", help="production mode (single port 3000, built frontend)")
     ap.add_argument("--gemini", action="store_true", help="make one minimal Gemini call to validate the key")
@@ -214,7 +214,7 @@ def main() -> int:
     if a.json:
         print(json.dumps([{"check": c, "status": s, "detail": d} for c, s, d in rows], indent=2))
     else:
-        print("\nORBIS preflight\n")
+        print("\nVYOMA preflight\n")
         for c, s, d in rows:
             print(f"  [{s:4}] {c:22} {d}")
         n = {k: sum(1 for _, s, _ in rows if s == k) for k in (OK, WARN, FAIL)}

@@ -1,4 +1,4 @@
-# ORBIS: what still needs fixing (audit, 2026-12-12)
+# VYOMA: what still needs fixing (audit, 2026-12-12)
 
 This audit covers the live collision monitor after Phase 10 step 2 (Mission Link). Items are ranked by impact. **Fixed now**
 means the problem was found during this audit and corrected in the same change. Every other item is open.
@@ -38,7 +38,7 @@ unchanged, because it refers to satellites, not the agent.
 `.env`; without it, LLUVIA shows an explicit "unavailable" state.
 
 - **Where it lives:** on the Ground Station, behind the **LLUVIA** button at bottom right.
-- **How it answers:** the server calls Gemini, which uses function calling over ORBIS's validated tools. Two collision tools were added: `get_nearest_objects` and `get_closest_approach` (2–4 objects).
+- **How it answers:** the server calls Gemini, which uses function calling over VYOMA's validated tools. Two collision tools were added: `get_nearest_objects` and `get_closest_approach` (2–4 objects).
 - **What it may do:** read data, select or track a spacecraft, and open workspace pages. It has no tool that can authorise or execute a manoeuvre.
 - **What it is told:** never to state a collision probability.
 - **Limits:**
@@ -83,7 +83,7 @@ Still open: LLUVIA voice (Gemini Live, Phase 10 step 4) and a test against the r
 11. **The what-if covers only the closest inspected pair.** Choosing which pair, and which object manoeuvres, is not exposed.
 12. **The default target separation is 5 km, a screening-style threshold rather than an operational standard.** The UI lets the operator change it. It should be documented as a demo assumption.
 13. **Live payload size.** 1,538 objects × position and velocity as JSON at 1 Hz is roughly 100–150 KB/s per client. That is fine on a LAN, but a binary (Float32) or delta encoding is needed if more debris groups are added. Fengyun-1C alone adds about 2,000.
-14. **Every payload satellite uses the same ORBIS Blender model.** The model shows a selection, not that satellite's real shape; the ISS is the exception. The HUD should say "representative model".
+14. **Every payload satellite uses the same VYOMA Blender model.** The model shows a selection, not that satellite's real shape; the ISS is the exception. The HUD should say "representative model".
 15. **The server keeps unused synthetic-scenario and presentation code.** `presentation/director.py`, the presentation commands and the clock commands are no longer reachable from the UI, but tests depend on them. Remove them together with their tests in a dedicated clean-up.
 
 ### Low: polish and hygiene

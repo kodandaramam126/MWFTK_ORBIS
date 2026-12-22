@@ -5,7 +5,7 @@ ladder) is ported from God's Eye View `server/providers/space/issTelemetry.js` (
 c4c9ecc3c5ad6a9338bcd416d03473fb12fa6e11). Original work Copyright (c) 2026 Bilawal Sidhu, MIT License
 (full notice in THIRD_PARTY_NOTICES.md).
 
-OFF BY DEFAULT, like upstream: the feed publishes no terms of use, so ORBIS contacts it only when the operator sets
+OFF BY DEFAULT, like upstream: the feed publishes no terms of use, so VYOMA contacts it only when the operator sets
 ORBIS_ISS_TELEMETRY_ENABLED=1, holds at most ONE connection for the whole server, and only while live monitoring is
 active. Nothing is stored. Values are labelled `public_telemetry` — directly received, never estimated.
 """
@@ -26,7 +26,7 @@ ADAPTER_SET = "ISSLIVE"
 CLIENT_ID = "mgQkwtwdysogQz2BJ4Ji%20kOj2Bg"  # the id Lightstreamer assigns to custom TLCP clients (from upstream)
 SIGNAL_ITEM = "TIME_000001"
 SIGNAL_CLASS = "24"
-# item -> (joint key used by the ORBIS ISS model, human label)
+# item -> (joint key used by the VYOMA ISS model, human label)
 ITEMS = {
     "S0000004": ("sarj_port", "Port SARJ (alpha)"), "S0000003": ("sarj_stbd", "Starboard SARJ (alpha)"),
     "P4000007": ("bga_2a", "Array 2A beta"), "P4000008": ("bga_4a", "Array 4A beta"),

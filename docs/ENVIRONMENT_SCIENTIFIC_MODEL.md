@@ -1,6 +1,6 @@
 # Environment service: scientific model
 
-Units are km, au, degrees and W/m². Axes are J2000 equatorial (ICRF-aligned). Time comes from the ORBIS session as UTC. TT = UTC + 69.184 s, and TDB is taken as TT (difference under 2 ms).
+Units are km, au, degrees and W/m². Axes are J2000 equatorial (ICRF-aligned). Time comes from the VYOMA session as UTC. TT = UTC + 69.184 s, and TDB is taken as TT (difference under 2 ms).
 
 | Quantity | Model | Validity |
 |---|---|---|

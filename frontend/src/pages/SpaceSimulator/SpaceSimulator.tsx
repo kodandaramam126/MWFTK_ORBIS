@@ -7,7 +7,7 @@ import { Link } from "react-router-dom";
 import { LinkBadge, PairingGate } from "../../components/MissionLink";
 import { CAMERA_MODES, canonicalMode, OrbitalScene, setTracking, tracking, QUALITY, type CameraMode, type Overlays, type PerfSample } from "../../rendering/OrbitalScene";
 import { useMission, useMissionCommand } from "../../providers/MissionProvider";
-import { formatSimTime, simUtc } from "../../utils/format";
+import { formatSimTime, simUtc, sessionLabel } from "../../utils/format";
 import { ErrorBoundary, webglAvailable } from "../../components/ErrorBoundary";
 import "./simulator.css";
 import { Benchmark } from "./Benchmark";
@@ -157,12 +157,12 @@ export function SpaceSimulator() {
       <header className="hud hud-tl">
         <Link to="/" className="hud-brand" style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
           <img src="/branding/orbis-mark.png" alt="" style={{ width: 22, height: 18, objectFit: "contain" }} />
-          ORBIS · Space Simulation
+          VYOMA · Space Simulation
         </Link>
         <div className="hud-row">
           <LinkBadge />
           <span className={`pill ${connection === "open" && !stale ? "ok" : "bad"}`}>{connection === "open" ? (stale ? "Stale state" : "Live") : connection}</span>
-          <span>Session <b>{session?.session_id ?? "—"}</b></span>
+          <span>Session <b>{sessionLabel(session?.session_id)}</b></span>
           <span>Gen {session?.generation ?? "—"}</span>
         </div>
         {live ? <LiveClock /> : (<>

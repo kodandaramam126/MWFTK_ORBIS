@@ -1,4 +1,4 @@
-# ORBIS — Test and benchmark report (Phase 08)
+# VYOMA — Test and benchmark report (Phase 08)
 
 Every number here was **measured**. Targets are labelled as targets. Each result names its machine and conditions.
 

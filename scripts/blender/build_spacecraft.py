@@ -1,4 +1,4 @@
-"""Procedurally build ORBIS's spacecraft models in Blender and export them as GLB.
+"""Procedurally build VYOMA's spacecraft models in Blender and export them as GLB.
 
 Original work generated entirely by this script (no third-party meshes or textures).
 

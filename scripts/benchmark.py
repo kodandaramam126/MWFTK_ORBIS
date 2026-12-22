@@ -1,4 +1,4 @@
-"""ORBIS Phase 08 backend benchmark — every number printed is measured on THIS machine, now.
+"""VYOMA Phase 08 backend benchmark — every number printed is measured on THIS machine, now.
 
     python scripts/benchmark.py                       # in-process engine timings only
     python scripts/benchmark.py --host 127.0.0.1:3000 # + live server: WebSocket sync, disconnect detection, server memory/CPU
@@ -157,7 +157,7 @@ async def live(host: str, samples: int) -> dict:
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--host", help="running ORBIS server, e.g. 127.0.0.1:3000 or 192.168.1.100:3000")
+    ap.add_argument("--host", help="running VYOMA server, e.g. 127.0.0.1:3000 or 192.168.1.100:3000")
     ap.add_argument("--samples", type=int, default=100)
     a = ap.parse_args()
     out = {"kind": "backend", "measured_at": time.strftime("%Y-%m-%dT%H:%M:%S"), "machine": socket.gethostname(),

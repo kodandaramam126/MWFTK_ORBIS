@@ -1,4 +1,4 @@
-# ORBIS — Development Progress
+# VYOMA — Development Progress
 
 Status values: PASS (verified), PARTIAL (built, not fully verified), BLOCKED, PENDING.
 
@@ -39,7 +39,7 @@ preloader, canvas mask with fake 3D, travel transition, custom cursor) with only
 | Earth | WORKSPACE | arrival frame of TO_EARTH | TO_MARS | `/ground-station` |
 
 The portal travels Mars ↔ Earth (both directions). "Enter Simulation" / "Enter Workspace" (and the nav)
-open the workspace and join the existing mission session. Facts describe ORBIS, not planets.
+open the workspace and join the existing mission session. Facts describe VYOMA, not planets.
 
 Verified in the in-app browser (1440×900, 768×1024, 375×812; the pane forces reduced motion):
 
@@ -105,7 +105,7 @@ Suggested commit: `feat(sync): Phase 02 authoritative mission engine, shared clo
 ## Spacecraft models (Blender) — DONE
 
 Blender 5.3.1 installed via winget. `scripts/blender/build_spacecraft.py` generates two original GLB models
-(ORBIS-1 primary, spent upper stage secondary) plus preview renders; see `assets/satellite_models/README.md`.
+(VYOMA-1 primary, spent upper stage secondary) plus preview renders; see `assets/satellite_models/README.md`.
 Two geometry defects found in the first preview (inverted dish, oversized nose ring) were fixed and re-rendered.
 
 ## Proposed addition — Onboard vision module
@@ -352,7 +352,7 @@ It uses the normal engines: session physics, digital twin, prediction service an
 
 **UI**
 - Ground station → **Presentation Mode** page: stage timeline, presenter narration, readiness table and stage content (dashboard, conjunction, historical prediction next to the synthetic recommendation, candidate A/B cards, the pulsing **AUTHORISE SIMULATED MANOEUVRE** button, before/after results, alternatives, and the final reveal with summary).
-- Simulator: stage caption and timer, "awaiting authorisation" indicator, a thruster plume plus a cyan Δv arrow on execution, candidates in cyan (rejected in red) against the purple original orbit, and a ORBIS reveal.
+- Simulator: stage caption and timer, "awaiting authorisation" indicator, a thruster plume plus a cyan Δv arrow on execution, candidates in cyan (rejected in red) against the purple original orbit, and a VYOMA reveal.
 
 **Verified**
 - pytest `tests/backend/test_phase07.py`: full run with a 30 s judge hold, pause, restart and generation invalidation, research commands blocked. Vitest timer test.
@@ -406,13 +406,13 @@ Suggested commit: `feat(phase-07): server-driven 150-second presentation mode wi
 See [GODS_EYE_VIEW_INTEGRATION.md](GODS_EYE_VIEW_INTEGRATION.md).
 
 - Upstream commit pinned: `c4c9ecc3`.
-- **Built:** CelesTrak OMM/SATCAT provider with compliant caching; vectorised SGP4 in ORBIS's frame; classification port; opt-in ISSLive relay; authoritative live monitor (UTC clock, catalogue versions, 1 Hz shared states); operating modes isolated from the simulation branch; LLUVIA tool layer (agent formerly SENTINEL); Live Monitoring workspace; simulator live layer (instancing, live follow, procedural articulated ISS).
+- **Built:** CelesTrak OMM/SATCAT provider with compliant caching; vectorised SGP4 in VYOMA's frame; classification port; opt-in ISSLive relay; authoritative live monitor (UTC clock, catalogue versions, 1 Hz shared states); operating modes isolated from the simulation branch; LLUVIA tool layer (agent formerly SENTINEL); Live Monitoring workspace; simulator live layer (instancing, live follow, procedural articulated ISS).
 - **Measured:** 848 real objects; ISS at 418.9 km and 7.667 km/s; SGP4 for all objects in 0.69 ms; 60 FPS with 848 objects on Intel UHD.
 - **Tests:** pytest 94, vitest 26.
 - **Bugs found and fixed:** geodetic altitude broke at the poles (cos-latitude singularity); live-follow focus lagged about 100 km behind a 7.7 km/s target.
 - **Pending:** the Gemini Live agent (awaiting the LLUVIA spec and a key), enabling ISSLive (your decision), and RTX 4050 FPS.
 
-## Change — ORBIS-1 model v2 (Blender)
+## Change — VYOMA-1 model v2 (Blender)
 
 - `scripts/blender/build_spacecraft.py` rebuilt the primary spacecraft to match the team's reference render.
   It is still fully procedural and original: aluminium bus with seams and rivets, gold MLI bands and piping, imaging camera, parabolic HGA, mast and GPS puck, bright solar arrays, and a nozzle under the bus.

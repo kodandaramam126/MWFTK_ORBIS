@@ -38,7 +38,7 @@ class PrivateNetworkOnly:
                 if scope["type"] == "websocket":
                     await send({"type": "websocket.close", "code": 4403})
                     return
-                body = json.dumps({"detail": "ORBIS accepts clients from private networks only"}).encode()
+                body = json.dumps({"detail": "VYOMA accepts clients from private networks only"}).encode()
                 await send({"type": "http.response.start", "status": 403, "headers": [(b"content-type", b"application/json")]})
                 await send({"type": "http.response.body", "body": body})
                 return

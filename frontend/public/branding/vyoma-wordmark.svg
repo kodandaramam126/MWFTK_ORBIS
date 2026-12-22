@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 928 193" role="img" aria-label="VYOMA">
+  <defs>
+    <linearGradient id="ink" gradientUnits="userSpaceOnUse" x1="0" y1="20" x2="0" y2="178"><stop offset="0" stop-color="#0b1a4d"/><stop offset="1" stop-color="#030b2e"/></linearGradient>
+    <linearGradient id="spark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d05cff"/><stop offset="1" stop-color="#5b3df5"/></linearGradient>
+  </defs>
+  <g fill="none" stroke="url(#ink)" stroke-width="31" stroke-linejoin="round">
+    <path d="M18 24 L88 162 L158 24"/>
+    <path d="M194 24 L266 100 L338 24 M266 100 V177"/>
+    <rect x="378" y="38" width="154" height="123" rx="30"/>
+    <path d="M578 177 V40 L656 122 L734 40 V177"/>
+    <path d="M766 177 L840 39 L914 177"/>
+  </g>
+  <path d="M822 150 L836 122 H872 L858 150 Z" fill="url(#spark)"/>
+</svg>

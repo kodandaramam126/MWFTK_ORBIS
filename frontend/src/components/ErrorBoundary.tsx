@@ -13,7 +13,7 @@ export function Guard({ name, resetKey, children }: { name: string; resetKey?: s
   return (
     <ErrorBoundary key={resetKey} fallback={(e) => (
       <div className="gs-panel guard" role="alert">
-        <b>{name} hit an error and was stopped</b> so the rest of ORBIS keeps working.
+        <b>{name} hit an error and was stopped</b> so the rest of VYOMA keeps working.
         <p className="muted small mono">{e.message}</p>
         <button className="btn" onClick={() => location.reload()}>Reload page</button>
       </div>)}>

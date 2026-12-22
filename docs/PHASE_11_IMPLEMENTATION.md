@@ -2,7 +2,7 @@
 
 Branch `feature/phase11-aegis-environment`, from `main` at `19fdb83`, 2026-12-22.
 
-Status words: **TESTED** = implemented and tested. **NOT VALIDATED** = implemented, checked by eye only. **PARTIAL**, **PROPOSED** (not built), **DEFERRED** (excluded for now by the specification), **EXISTING** = already in ORBIS and unchanged.
+Status words: **TESTED** = implemented and tested. **NOT VALIDATED** = implemented, checked by eye only. **PARTIAL**, **PROPOSED** (not built), **DEFERRED** (excluded for now by the specification), **EXISTING** = already in VYOMA and unchanged.
 
 ## Status by section
 
@@ -37,7 +37,7 @@ The specification says to put the visual environment, solar-system navigation an
 
 ## Finding: the existing Sun and Moon vectors use a different equinox
 
-`sun_unit_eci` and `moon_eci_km` in `backend/app/orbital_physics/earth.py` return positions for the equinox **of date**. The module documents them as J2000, and satellites are in J2000. Against JPL Horizons the Sun is 0.32° to 0.41° off and the Moon 0.39° to 0.58°. With the precession matrix ORBIS already uses for satellites, the Sun is within 0.007° and the Moon within 0.21°.
+`sun_unit_eci` and `moon_eci_km` in `backend/app/orbital_physics/earth.py` return positions for the equinox **of date**. The module documents them as J2000, and satellites are in J2000. Against JPL Horizons the Sun is 0.32° to 0.41° off and the Moon 0.39° to 0.58°. With the precession matrix VYOMA already uses for satellites, the Sun is within 0.007° and the Moon within 0.21°.
 
 - **Effect today:** the day/night line is up to about 45 km off, and the "sunlit" flag on passes can change a few seconds early or late.
 - **What was done:** the existing code is unchanged. The new service uses corrected vectors.
@@ -56,11 +56,11 @@ Upstream `5db1fe2` compared with the previously adapted `c4c9ecc`. **No upstream
 | `motion.js` | ALREADY IMPLEMENTED | Only an import changed upstream |
 | `catalog.js`, `ingestion.js`, `source.js`, `classify.js`, `celestrak.js` | ALREADY IMPLEMENTED | Upstream now restores all disk caches before any fetch; worth adapting later |
 | `rendering.js`, `orbits.js` | ALREADY IMPLEMENTED | Cesium-specific parts not required |
-| `orbitShell.js` (new) | ADAPT, later | Skips pairs whose altitude ranges can never meet; would shorten ORBIS's 6 s screening |
-| `positionsWorker.js`, `positionsClient.js`, `sgp4Geodetic.js` (new) | NOT REQUIRED | They propagate in the browser; ORBIS keeps one engine on the server |
+| `orbitShell.js` (new) | ADAPT, later | Skips pairs whose altitude ranges can never meet; would shorten VYOMA's 6 s screening |
+| `positionsWorker.js`, `positionsClient.js`, `sgp4Geodetic.js` (new) | NOT REQUIRED | They propagate in the browser; VYOMA keeps one engine on the server |
 | `issArticulation.js`, `issTelemetry.js` | ALREADY IMPLEMENTED | |
 | `lowPrecisionSun.js` | REFERENCE ONLY | Same formula family; also equinox of date |
-| `globeFlight.js`, `globeJump.js`, `camera.js`, `cameraFraming.js`, `trackedCamera.js` | REFERENCE ONLY | ORBIS has its own eased flights |
+| `globeFlight.js`, `globeJump.js`, `camera.js`, `cameraFraming.js`, `trackedCamera.js` | REFERENCE ONLY | VYOMA has its own eased flights |
 | `cockpitOrbital*.js`, `sensors.js`, `imagingSensors.js` | REFERENCE ONLY | Earth-observation swaths, not debris detection |
 | `atmosphereCompat.js` | NOT REQUIRED | Works around a Cesium shader fault |
 

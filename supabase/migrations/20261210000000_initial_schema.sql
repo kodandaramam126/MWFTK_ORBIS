@@ -1,4 +1,4 @@
--- ORBIS initial schema. Applies to Supabase PostgreSQL or plain local PostgreSQL.
+-- VYOMA initial schema. Applies to Supabase PostgreSQL or plain local PostgreSQL.
 -- Provenance columns distinguish historical CDM data from synthetic simulation data.
 
 create extension if not exists pgcrypto;

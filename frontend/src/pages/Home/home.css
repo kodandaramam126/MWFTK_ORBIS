@@ -1,4 +1,4 @@
-/* ORBIS homepage — ported from the "Planet Jumping" spec (exact values), scoped to the homepage. */
+/* VYOMA homepage — ported from the "Planet Jumping" spec (exact values), scoped to the homepage. */
 @font-face {
   font-family: "SF Pro";
   font-weight: 400;
@@ -149,7 +149,7 @@ body.orbis-home #root {
   font: inherit;
 }
 
-/* live mission status (ORBIS addition — all values from the mission server) */
+/* live mission status (VYOMA addition — all values from the mission server) */
 .status-pill {
   margin-left: 56px;
   display: flex;

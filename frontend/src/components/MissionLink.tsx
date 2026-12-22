@@ -1,3 +1,4 @@
+import { sessionLabel } from "../utils/format";
 // Mission Link (Phase 10 step 2): connection status per the roadmap table, pairing gate for an unpaired laptop,
 // and the Ground Station's "Pair simulator" panel (six-digit code + one-click pairing link).
 import { useEffect, useState } from "react";
@@ -158,7 +159,7 @@ export function PairSimulatorPanel() {
         {m.link?.all_systems_go && <span className="link-pill ok">ALL SYSTEMS GO.</span>}
       </p>
       <dl className="kv">
-        <dt>Mission ID</dt><dd className="mono">{m.session?.session_id ?? "orbis-default"} · gen {m.session?.generation ?? "—"}</dd>
+        <dt>Mission ID</dt><dd className="mono">{sessionLabel(m.session?.session_id)} · gen {m.session?.generation ?? "—"}</dd>
         <dt>Simulator</dt><dd>{fmtRole(r?.simulator)} · ack rev {r?.simulator.acked_revision ?? "—"}</dd>
         <dt>Ground Station</dt><dd>{fmtRole(r?.ground_station)} · ack rev {r?.ground_station.acked_revision ?? "—"}</dd>
         <dt>Session revision</dt><dd className="mono">{m.link?.revision ?? "—"}</dd>
