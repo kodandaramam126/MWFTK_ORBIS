@@ -14,6 +14,24 @@ Reference: geometric ICRF vectors from the Horizons API (DE441, and JPL satellit
 | Saturn | 0.074° | 0.127 % |
 | Uranus, Neptune | 0.023° | 0.035 % |
 
+## Live planet readouts against JPL Horizons (22 December 2026, 08:37 UTC)
+
+Geometric positions and speeds, compared with Horizons (`VEC_CORR=NONE`). Approximate ephemeris, so not for navigation.
+
+| Body | Distance error | Direction error | Speed shown / JPL (km/s) |
+|---|---|---|---|
+| Mercury | 0.001 % | 0.001° | 38.915 / 38.916 |
+| Venus | 0.002 % | 0.003° | 35.257 / 35.256 |
+| Earth | 0.002 % | 0.001° | 30.274 / 30.261 |
+| Mars | 0.003 % | 0.002° | 22.348 / 22.347 |
+| Jupiter | 0.040 % | 0.027° | 12.746 / 12.742 |
+| Saturn | 0.008 % | 0.074° | 9.774 / 9.774 |
+| Uranus | 0.026 % | 0.000° | 6.721 / 6.728 |
+| Neptune | 0.001 % | 0.009° | 5.470 / 5.466 |
+| Moon (from Earth) | 0.156 % | 0.066° | 1.087 / 1.091 |
+
+The side of each planet facing the Earth agrees with Horizons within 1.5° of longitude and 0.6° of latitude on three dates (`test_rotation_shows_the_same_face_as_horizons`). Cloud features on Jupiter and the other giants drift, so their maps show typical, not current, cloud positions.
+
 ## Eclipses
 
 - Durations for circular orbits at 400 km (0° and 45° beta), GPS altitude and GEO agree with the analytic shadow arc within 0.3 %.

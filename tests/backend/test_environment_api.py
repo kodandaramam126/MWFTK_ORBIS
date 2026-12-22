@@ -55,6 +55,15 @@ def test_flags_disable_the_endpoints(client, monkeypatch):
     assert client.get("/api/health").status_code == 200
 
 
+def test_ephemeris_table(client):
+    load(client)
+    b = client.get("/api/environment/ephemeris?offset_days=0&days=10&step_days=0.5").json()
+    s = client.get("/api/environment/state").json()
+    assert len(b["bodies"]["earth"]) == 63 and b["step_s"] == 43200 and set(b["rotation"]) >= {"sun", "mars"}
+    assert b["bodies"]["mars"][:3] == pytest.approx(s["planets"]["mars"]["r_au"], abs=1e-5)
+    assert client.get("/api/environment/ephemeris?days=4000&step_days=1").status_code == 422
+
+
 def test_orbits(client):
     load(client)
     b = client.get("/api/environment/orbits").json()

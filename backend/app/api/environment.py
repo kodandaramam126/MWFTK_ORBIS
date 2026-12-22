@@ -37,6 +37,19 @@ async def orbits(request: Request):
         raise HTTPException(503, str(exc))
 
 
+@router.get("/ephemeris")
+def ephemeris(request: Request, offset_days: float = Query(-0.5, ge=-9000, le=9000), days: float = Query(2.0, gt=0, le=4000),
+              step_days: float = Query(0.25, ge=0.05, le=10)):  # sync: runs in the thread pool
+    _require("extended_solar_system")
+    try:
+        jd, _ = service.session_jd(request.app.state.sessions.default)
+        return service.ephemeris_table(jd, offset_days, days, step_days)
+    except service.Unavailable as exc:
+        raise HTTPException(503, str(exc))
+    except ValueError as exc:
+        raise HTTPException(422, str(exc))
+
+
 @router.get("/illumination/{object_id}")
 def illumination(object_id: str, request: Request, hours: float = Query(6.0, gt=0, le=24)):  # sync: runs in the thread pool
     _require("eclipse_visualization")

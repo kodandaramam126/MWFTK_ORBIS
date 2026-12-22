@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { bothTimes } from "../../components/WorldClock";
 import { useMission } from "../../providers/MissionProvider";
 import { bodyName, visibleBodies, type SolarLayers, type SolarViewState } from "../../rendering/environment/SolarSystemView";
 import { nextEclipse, usePolled, type EnvironmentState, type Features, type Illumination } from "../../simulation/environment/useEnvironment";
@@ -34,8 +35,6 @@ export function LayerToggles({ solar, layers, setLayers }: { solar: boolean; lay
     <label key={k}><input type="checkbox" checked={layers[k]} onChange={(e) => setLayers({ ...layers, [k]: e.target.checked })} /> {!solar && k === "planets" ? "Sun and planets" : LAYER_NAMES[k]}</label>))}</div>;
 }
 
-const hms = (iso: string | null) => (iso ? iso.slice(11, 19) : "—");
-
 /** Sunlight on the selected object, computed by the server from orbit geometry (not from the picture). */
 export function Sunlight() {
   const { session, live } = useMission();
@@ -48,7 +47,7 @@ export function Sunlight() {
   const state = { sunlight: "In sunlight", penumbra: "In partial shadow (penumbra)", umbra: "In Earth's shadow (umbra)", unavailable: "Unavailable" }[d.state];
   return <div className="env-sunlight">
     <div><b>{d.name}</b> · {state} · {(100 * d.visible_sun_fraction).toFixed(0)}% of the Sun visible · {d.irradiance_w_m2.toFixed(0)} W/m²</div>
-    <div>{next ? <>{d.state === "sunlight" ? "Next eclipse" : "Eclipse"} {hms(next.penumbra_entry)}–{hms(next.penumbra_exit)} UTC{next.reaches_umbra ? "" : " (partial only)"}</> : `No eclipse in the next ${d.window_hours} h`}</div>
+    <div>{next ? <>{d.state === "sunlight" ? "Next eclipse" : "Eclipse"} from {bothTimes(next.penumbra_entry)} to {bothTimes(next.penumbra_exit)}{next.reaches_umbra ? "" : " (partial only)"}</> : `No eclipse in the next ${d.window_hours} h`}</div>
     <div className="muted-hud">Calculated from {d.orbit_model} · reference irradiance, not telemetry</div>
   </div>;
 }
@@ -59,8 +58,8 @@ export const moonShadow = (elongationDeg: number) => { const off = 180 - elongat
 const ANGLES: [ViewAngle, string][] = [["oblique", "Oblique"], ["top", "Top-down"], ["side", "Side"]];
 const km = (x: number) => `${Math.round(x).toLocaleString("en-US")} km`;
 
-export function EnvironmentPanel({ env, error, state, setState, layers, setLayers, onReturn }: {
-  env: EnvironmentState | null; error: string | null; state: SolarViewState; setState: (s: SolarViewState) => void;
+export function EnvironmentPanel({ live, env, error, state, setState, layers, setLayers, onReturn }: {
+  live: boolean; env: EnvironmentState | null; error: string | null; state: SolarViewState; setState: (s: SolarViewState) => void;
   layers: SolarLayers; setLayers: (l: SolarLayers) => void; onReturn: () => void;
 }) {
   const [now, setNow] = useState(Date.now());
@@ -79,14 +78,14 @@ export function EnvironmentPanel({ env, error, state, setState, layers, setLayer
         </div>
         <p>{state.scale === "true" ? "Real sizes and distances. A dot marks a body too small to see." : "Not to scale: directions are real, distances and sizes are compressed."}</p>
         <div className="env-bodies" role="group" aria-label="Focus">{bodies.map((b) => <button key={b} aria-pressed={state.focus === b} onClick={() => setState({ ...state, focus: b })}>{bodyName(b)}</button>)}</div>
-        {!env ? <p className="env-error">{error ? `Positions unavailable: ${error}` : "Loading positions…"}</p> : <dl>
+        {!env ? <p className="env-error">{error ? `Positions unavailable: ${error}` : "Loading positions…"}</p> : !live && !p ? <p>Details here are for the live moment. Choose Live to see them.</p> : <dl>
           {state.focus === "sun" && <><dt>Radius</dt><dd>{km(695_700)}</dd><dt>Earth–Sun</dt><dd>{env.earth_sun_au.toFixed(4)} au</dd><dt>Sunlight at Earth</dt><dd>{env.irradiance_w_m2.toFixed(0)} W/m²</dd></>}
           {state.focus === "moon" && <><dt>Distance from Earth</dt><dd>{km(env.earth_moon_km)}</dd><dt>Sun–Earth–Moon</dt><dd>{env.sun_earth_moon_deg.toFixed(1)}°</dd>
             <dt>Lit, seen from Earth</dt><dd>{(100 * env.moon_illuminated_fraction).toFixed(0)}%</dd><dt>In Earth's shadow</dt><dd>{moonShadow(env.sun_earth_moon_deg)}</dd><dt>Radius</dt><dd>{km(1737.4)}</dd></>}
-          {p && <><dt>Distance from Sun</dt><dd>{p.sun_distance_au.toFixed(4)} au</dd><dt>Position (x, y, z)</dt><dd>{p.r_au.map((c) => (c + 0).toFixed(3).replace(/^-(0\.0+)$/, "$1")).join(", ")} au</dd>
+          {p && <>{live && <><dt>Distance from Sun</dt><dd>{p.sun_distance_au.toFixed(4)} au</dd><dt>Position (x, y, z)</dt><dd>{p.r_au.map((c) => (c + 0).toFixed(3).replace(/^-(0\.0+)$/, "$1")).join(", ")} au</dd></>}
             <dt>Orbital period</dt><dd>{p.period_days < 1000 ? `${p.period_days.toFixed(1)} days` : `${(p.period_days / 365.25).toFixed(1)} years`}</dd>
             <dt>Mean radius</dt><dd>{km(p.radius_km)}</dd><dt>Orbit</dt><dd>a {p.a_au.toFixed(3)} au · e {p.e.toFixed(4)} · i {p.i_deg.toFixed(2)}°</dd></>}
-          {state.focus === "earth" && <><dt>Moon distance</dt><dd>{km(env.earth_moon_km)}</dd><dt>Sunlight</dt><dd>{env.irradiance_w_m2.toFixed(0)} W/m²</dd><dt>Umbra length</dt><dd>{km(env.shadow_km.umbra)}</dd><dt>Moon in shadow</dt><dd>{moonShadow(env.sun_earth_moon_deg)}</dd></>}
+          {state.focus === "earth" && live && <><dt>Moon distance</dt><dd>{km(env.earth_moon_km)}</dd><dt>Sunlight</dt><dd>{env.irradiance_w_m2.toFixed(0)} W/m²</dd><dt>Umbra length</dt><dd>{km(env.shadow_km.umbra)}</dd><dt>Moon in shadow</dt><dd>{moonShadow(env.sun_earth_moon_deg)}</dd></>}
         </dl>}
         <LayerToggles solar layers={layers} setLayers={setLayers} />
         {env && <details><summary>Source and accuracy</summary>

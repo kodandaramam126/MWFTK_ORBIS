@@ -58,3 +58,22 @@ def orbital_elements(body: str, jd_utc: float) -> dict:
     t = (jd_utc + TT_MINUS_UTC_D - JD_J2000) / 36525.0
     a, e, inc = (x + r * t for x, r in list(zip(*_ELEMENTS[body]))[:3])
     return {"a_au": round(a, 6), "e": round(e, 6), "i_deg": round(abs(inc), 4), "period_days": round(365.25636 * a**1.5, 2)}
+
+
+# IAU rotation models (NAIF pck00011.tpc, main terms): north pole right ascension and declination, prime meridian W at
+# J2000 and its rate [deg, deg/day]. Small periodic terms (< 0.7 deg) are left out. Mars uses pck00010 (IAU 2009): the pck00011
+# values are only valid together with a 1.6 deg periodic term. Jupiter: System III; Saturn: radio period.
+ROTATION = {
+    "sun": (286.13, 63.87, 84.176, 14.1844), "mercury": (281.0103, 61.4155, 329.5988, 6.1385108),
+    "venus": (272.76, 67.16, 160.20, -1.4813688), "mars": (317.68143, 52.88650, 176.630, 350.89198226),
+    "jupiter": (268.056595, 64.495303, 284.95, 870.5360000), "saturn": (40.589, 83.537, 38.90, 810.7939024),
+    "uranus": (257.311, -15.175, 203.81, -501.1600928), "neptune": (299.36, 43.46, 249.978, 541.1397757),
+}
+
+
+def table(jd_utc: float, days: float, step: float) -> dict:
+    """Positions at equal steps, for smooth display between them: heliocentric planets [au] and geocentric Moon [km], flat lists."""
+    ts = [jd_utc + step * k for k in range(int(math.ceil(days / step)) + 1)]
+    out = {b: np.round(np.array([heliocentric_au(b, t) for t in ts]), 9).ravel().tolist() for b in PLANETS}
+    out["moon"] = np.round(np.array([moon_geocentric_km(t) for t in ts]), 3).ravel().tolist()
+    return out

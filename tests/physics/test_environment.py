@@ -48,6 +48,42 @@ def test_orbit_path_is_closed_and_passes_through_the_planet(body):
     assert np.min(np.linalg.norm(path - p, axis=1)) < 0.004 * np.linalg.norm(p)
 
 
+SUB = json.loads((Path(__file__).parent / "data" / "horizons_subobserver.json").read_text())
+
+
+@pytest.mark.parametrize("body", [b for b in eph.ROTATION if b != "sun"])
+def test_rotation_shows_the_same_face_as_horizons(body):
+    """Longitude and latitude at the centre of the disc seen from Earth, light time included (JPL Horizons quantity 14)."""
+    from app.orbital_physics.earth import jd_from_iso
+    ra, dec, w0, rate = eph.ROTATION[body]
+    a, d = math.radians(ra), math.radians(dec)
+    pole = np.array([math.cos(d) * math.cos(a), math.cos(d) * math.sin(a), math.sin(d)])
+    node = np.array([-math.sin(a), math.cos(a), 0.0])
+    for utc, (lon, lat, light_min) in zip(SUB["utc"], SUB[body]):
+        jd = jd_from_iso(utc.replace(" ", "T") + ":00Z") - light_min / 1440
+        w = math.radians(w0 + rate * (jd + eph.TT_MINUS_UTC_D - 2451545.0))
+        x = node * math.cos(w) + np.cross(pole, node) * math.sin(w)
+        to_earth = eph.heliocentric_au("earth", jd + light_min / 1440) - eph.heliocentric_au(body, jd)
+        to_earth /= np.linalg.norm(to_earth)
+        east = math.degrees(math.atan2(to_earth @ np.cross(pole, x), to_earth @ x)) % 360
+        got = east if rate < 0 else (360 - east) % 360  # Horizons counts west for bodies turning eastwards
+        assert abs((got - lon + 180) % 360 - 180) < 1.5, (body, utc, got, lon)
+        f = {"mars": 0.00589, "jupiter": 0.06487, "saturn": 0.09796, "uranus": 0.02293, "neptune": 0.01708}.get(body, 0.0)
+        lat_c = math.degrees(math.atan(math.tan(math.radians(lat)) * (1 - f) ** 2))  # Horizons gives planetodetic latitude
+        assert abs(math.degrees(math.asin(to_earth @ pole)) - lat_c) < 0.6
+
+
+def test_interpolating_the_table_matches_direct_evaluation():
+    t = eph.table(UTC[1], 40, 2.0)
+    for body, scale in (("mercury", 1.0), ("moon", 1.0)):
+        p = np.array(t[body]).reshape(-1, 3)
+        k, u = 7, 0.5  # Hermite with central-difference slopes, as in the client
+        m0, m1 = (p[k + 1] - p[k - 1]) / 2, (p[k + 2] - p[k]) / 2
+        q = (p[k] + p[k + 1]) / 2 + (m0 - m1) / 8
+        f = eph.moon_geocentric_km if body == "moon" else lambda j: eph.heliocentric_au("mercury", j)
+        assert angle(q, f(UTC[1] + 2.0 * (k + u))) < 0.35
+
+
 SUN = np.array([AU, 0.0, 0.0])
 
 

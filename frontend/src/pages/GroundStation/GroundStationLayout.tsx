@@ -6,6 +6,7 @@ import { useMission } from "../../providers/MissionProvider";
 import { useReadiness } from "../../hooks/useReadiness";
 import "../../ground-station/gs.css";
 import { LinkBadge, PairingGate } from "../../components/MissionLink";
+import { WorldClock } from "../../components/WorldClock";
 import { LluviaPanel } from "../../components/Lluvia";
 
 export const GS_MODULES = [
@@ -39,19 +40,10 @@ function TopBar() {
       {item("Simulator", connection !== "open" ? "unknown" : presence.simulator ? "online" : "offline", connection === "open" && presence.simulator ? "ok" : "warn")}
       {item("Latency", latencyMs == null ? "N/A" : <span className="mono">{latencyMs.toFixed(1)} ms</span>)}
       {item("Models", models === null ? (ready === "error" ? "unknown" : "…") : models === "ok" ? "ready" : "not available", models === "ok" ? "ok" : "warn")}
-      {session?.operating_mode === "live_monitoring" && item("Live UTC", <LiveUtc />, "ok")}
+      {session?.operating_mode === "live_monitoring" && <WorldClock compact />}
       {item("Mode", session?.operating_mode === "live_monitoring" ? "Live monitoring" : "Waiting for live catalogue", session?.operating_mode === "live_monitoring" ? "ok" : "warn")}
     </header>
   );
-}
-
-function LiveUtc() {
-  const { live } = useMission();
-  const [, tick] = useState(0);
-  useEffect(() => { const id = setInterval(() => tick((n) => n + 1), 500); return () => clearInterval(id); }, []);
-  if (!live) return <span className="mono">…</span>;
-  const t = new Date(live.payload.unix * 1000 + (performance.now() - live.receivedAt));
-  return <span className="mono">{t.toISOString().slice(11, 19)}</span>;
 }
 
 /** Agent-initiated workspace navigation (UI_NAVIGATE from the server, validated there). */

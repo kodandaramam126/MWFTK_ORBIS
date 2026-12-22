@@ -14,8 +14,10 @@ import { ErrorBoundary } from "../../components/ErrorBoundary";
 import { EnhancedEarth } from "./EnhancedEarth";
 import { bodyRadius, earthUnitsPerKm, ECLIPTIC_POLE, geocentricMoonToScene, helioToScene, MOON_RADIUS_KM, shadowRadii, SUN_RADIUS_KM,
   viewDirection, viewDistance, type ScaleMode, type SolarView, type ViewAngle } from "../../simulation/environment/scales";
+import type { SolarTime } from "../../simulation/environment/useSolarTime";
 import type { EnvironmentState, OrbitPaths } from "../../simulation/environment/useEnvironment";
 import { eciDirToScene, KM_PER_UNIT } from "../../simulation/orbit";
+import { gmst, primeMeridian, sample, type EphemerisTable, type Rotation, type ViewClock } from "../../simulation/environment/timeline";
 import { MarkerMotion } from "../../simulation/display";
 import type { MissionState, Vec3 } from "../../types/mission";
 import "./environment.css";
@@ -30,6 +32,9 @@ export const bodyName = (b: string) => b[0].toUpperCase() + b.slice(1);
 /** One body whose model cannot be loaded is left out; its label and position remain, and the rest of the view carries on. */
 const Body = ({ children }: { children: ReactNode }) => <ErrorBoundary fallback={() => null}><Suspense fallback={null}>{children}</Suspense></ErrorBoundary>;
 const ignore = () => {}; // stable: StarMapBackground reloads its texture when this changes
+/** What the frame loop reads: positions in `layout` are updated in place; `spin` is the time used for rotation. */
+interface Motion { layout: Layout; sun: THREE.Vector3; spin: { unix: number }; clock: ViewClock; rotation: Record<string, Rotation> | undefined }
+const SPIN_MAX_RATE = 86400; // faster than this, turning globes would only flicker, so their spin is held
 const v3 = (a: Vec3) => new THREE.Vector3(a[0], a[1], a[2]);
 
 interface Placed { pos: THREE.Vector3; radius: number }
@@ -49,21 +54,70 @@ export function visibleBodies(s: Pick<SolarViewState, "view" | "scale">, l: Pick
   return ["earth", ...(l.sun ? ["sun"] : []), ...(l.moon ? ["moon"] : []), ...(l.planets ? planets : [])];
 }
 
-function Planet({ body, at, sun }: { body: string; at: Placed; sun: THREE.Vector3 }) {
-  const { obj, sunDir } = useSunlitBody(body);
-  const tilt = useMemo(() => new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), poleToScene(POLES[body])), [body]);
-  useLayoutEffect(() => { sunDir.value.copy(sun).sub(at.pos).normalize(); }, [sunDir, sun, at]);
-  return <primitive object={obj} position={at.pos} quaternion={tilt} scale={at.radius} />;
+/** Orientation of a body: north pole along local +Y, prime meridian (longitude 0, map centre) along local +X. */
+export function bodyOrientation(r: Rotation, unix: number, out = new THREE.Quaternion()): THREE.Quaternion {
+  const a = THREE.MathUtils.degToRad(r.ra_deg), w = THREE.MathUtils.degToRad(primeMeridian(r, unix));
+  const pole = poleToScene([r.ra_deg, r.dec_deg]), node = v3(eciDirToScene([-Math.sin(a), Math.cos(a), 0]));
+  const x = node.clone().multiplyScalar(Math.cos(w)).addScaledVector(new THREE.Vector3().crossVectors(pole, node), Math.sin(w));
+  return out.setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, pole, new THREE.Vector3().crossVectors(x, pole)));
 }
 
-function MoonBody({ at, earth, sunDirection }: { at: Placed; earth: THREE.Vector3; sunDirection: THREE.Vector3 }) {
-  const { obj, sunDir } = useSunlitBody("moon");
-  const q = useMemo(() => { // tidal lock: longitude 0 (+X) faces the Earth
-    const x = earth.clone().sub(at.pos).normalize(), z = new THREE.Vector3().crossVectors(x, new THREE.Vector3(0, 1, 0)).normalize();
-    return new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, new THREE.Vector3().crossVectors(z, x), z));
-  }, [at, earth]);
-  useLayoutEffect(() => { sunDir.value.copy(sunDirection); }, [sunDir, sunDirection]);
-  return <primitive object={obj} position={at.pos} quaternion={q} scale={at.radius} />;
+/** Moves every body to its position at the view clock's time, before anything else in the frame reads it. */
+function Mover({ motion, table, env, state }: { motion: Motion; table: EphemerisTable | null; env: EnvironmentState; state: SolarViewState }) {
+  useFrame(() => {
+    const { layout, clock, spin, sun } = motion, t = clock.now(), { scale, view } = state;
+    if (clock.rate <= SPIN_MAX_RATE) spin.unix = t;
+    for (const [b, p] of Object.entries(env.planets)) {
+      const s = table && sample(table, b, t);
+      if (s || clock.isLive) layout[b].pos.set(...helioToScene(s ? s.r : p.r_au, scale, view)); // no table: the 30 s state
+    }
+    const m = table && sample(table, "moon", t);
+    if (m || clock.isLive) layout.moon.pos.set(...geocentricMoonToScene(m ? m.r : env.moon_eci_km, scale, view)).add(layout.earth.pos);
+    sun.copy(layout.earth.pos).negate().normalize();
+  }, -3);
+  return null;
+}
+
+function Follow({ at, children }: { at: Placed; children: ReactNode }) {
+  const g = useRef<THREE.Group>(null);
+  useFrame(() => { g.current?.position.copy(at.pos); }, -2);
+  return <group ref={g} position={at.pos}>{children}</group>;
+}
+
+function Planet({ body, motion }: { body: string; motion: Motion }) {
+  const { obj, sunDir } = useSunlitBody(body), at = motion.layout[body];
+  const tilt = useMemo(() => new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), poleToScene(POLES[body])), [body]);
+  useFrame(() => {
+    sunDir.value.copy(at.pos).negate().normalize(); // the Sun is at the origin
+    const r = motion.rotation?.[body];
+    if (r) bodyOrientation(r, motion.spin.unix, obj.quaternion); else obj.quaternion.copy(tilt);
+  });
+  return <Follow at={at}><primitive object={obj} scale={at.radius} /></Follow>;
+}
+
+function MoonBody({ motion }: { motion: Motion }) {
+  const { obj, sunDir } = useSunlitBody("moon"), { moon, earth } = motion.layout;
+  useFrame(() => { // tidal lock: longitude 0 (+X) faces the Earth
+    const x = earth.pos.clone().sub(moon.pos).normalize(), z = new THREE.Vector3().crossVectors(x, new THREE.Vector3(0, 1, 0)).normalize();
+    obj.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, new THREE.Vector3().crossVectors(z, x), z));
+    sunDir.value.copy(motion.sun);
+  });
+  return <Follow at={moon}><primitive object={obj} scale={moon.radius} /></Follow>;
+}
+
+/** One month of the Moon's path centred on the view clock; falls back to the server's path when the table is too short (live). */
+function MoonPath({ motion, table, still, state }: { motion: Motion; table: EphemerisTable | null; still: THREE.Vector3[]; state: SolarViewState }) {
+  const [points, setPoints] = useState(still);
+  const at = useRef(NaN);
+  useEffect(() => { at.current = NaN; setPoints(still); }, [still, table, state.scale, state.view]);
+  useFrame(() => {
+    const t = motion.clock.now();
+    if (!table || motion.clock.isLive || Math.abs(t - at.current) < 2 * 86400) return;
+    const p: THREE.Vector3[] = [];
+    for (let k = 0; k <= 128; k++) { const s = sample(table, "moon", t + 27.3217 * 86400 * (k / 128 - 0.5)); if (!s) return; p.push(v3(geocentricMoonToScene(s.r, state.scale, state.view))); }
+    at.current = t; setPoints(p);
+  });
+  return points.length ? <Path points={points} color="#aab6d6" opacity={0.5} /> : null;
 }
 
 const SUN_VS = `#include <common>
@@ -84,7 +138,8 @@ void main(){
   #include <colorspace_fragment>
 }`;
 
-function SunBody({ radius }: { radius: number }) {
+function SunBody({ motion }: { motion: Motion }) {
+  const radius = motion.layout.sun.radius;
   const { scene } = useGLTF("/assets/planets/sun.glb");
   const built = useMemo(() => {
     let map: THREE.Texture | null = null;
@@ -103,6 +158,7 @@ function SunBody({ radius }: { radius: number }) {
     return { obj, mat, glow };
   }, [scene]);
   useEffect(() => () => { built.mat.dispose(); built.glow.map?.dispose(); built.glow.dispose(); }, [built]);
+  useFrame(() => { const r = motion.rotation?.sun; if (r) bodyOrientation(r, motion.spin.unix, built.obj.quaternion); });
   return <group scale={radius}><primitive object={built.obj} /><sprite material={built.glow} scale={5} /></group>;
 }
 
@@ -137,14 +193,19 @@ function EclipticGrid({ state }: { state: SolarViewState }) {
 
 /** Earth's umbra and penumbra as faint volumes, out to 1.4 Moon distances, with the true radii at each distance. */
 function EarthShadow({ env, layout, state }: { env: EnvironmentState; layout: Layout; state: SolarViewState }) {
-  const { q, mid, length, end } = useMemo(() => {
-    const away = layout.earth.pos.clone().normalize(), span = 1.4;
+  const g = useRef<THREE.Group>(null);
+  const { length, end } = useMemo(() => {
+    const span = 1.4;
     const length = v3(geocentricMoonToScene(env.moon_eci_km, state.scale, state.view)).length() * span;
-    return { q: new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), away), length,
-      mid: layout.earth.pos.clone().addScaledVector(away, length / 2), end: shadowRadii(env.earth_moon_km * span, env.shadow_km.umbra, env.shadow_km.penumbra_apex) };
-  }, [env, layout, state.scale, state.view]);
+    return { length, end: shadowRadii(env.earth_moon_km * span, env.shadow_km.umbra, env.shadow_km.penumbra_apex) };
+  }, [env, state.scale, state.view]);
+  useFrame(() => { // always straight away from the Sun
+    const away = layout.earth.pos.clone().normalize();
+    g.current?.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), away);
+    g.current?.position.copy(layout.earth.pos).addScaledVector(away, length / 2);
+  });
   const R = layout.earth.radius;
-  return <group position={mid} quaternion={q}>
+  return <group ref={g}>
     {([["#6a5cff", end.umbra, 0.13], ["#93a7d6", end.penumbra, 0.05]] as const).map(([color, r1, opacity]) => (
       <mesh key={color} renderOrder={1}><cylinderGeometry args={[R * r1, R, length, 64, 1, true]} />
         <meshBasicMaterial color={color} transparent opacity={opacity} side={THREE.DoubleSide} depthWrite={false} toneMapped={false} /></mesh>))}
@@ -191,7 +252,7 @@ const ease = (u: number) => (u < 0.5 ? 4 * u ** 3 : 1 - (-2 * u + 2) ** 3 / 2);
 
 /** Camera: orbits the focused body at the scene origin (floating origin). A new focus or angle is a smooth flight; a new
  *  scale is a cut, because every distance changes at once. Any input stops a flight. */
-function Rig({ state, layout, sunDir, root }: { state: SolarViewState; layout: Layout; sunDir: Vec3; root: MutableRefObject<THREE.Group | null> }) {
+function Rig({ state, layout, sun, root }: { state: SolarViewState; layout: Layout; sun: THREE.Vector3; root: MutableRefObject<THREE.Group | null> }) {
   const { camera, gl } = useThree();
   const centre = useRef(new THREE.Vector3());
   const flight = useRef<{ t0: number; from: THREE.Vector3; to: THREE.Vector3; c0: THREE.Vector3 } | null>(null);
@@ -206,7 +267,7 @@ function Rig({ state, layout, sunDir, root }: { state: SolarViewState; layout: L
     if (prev && prev.view === state.view && prev.angle === state.angle && prev.scale === state.scale && prev.focus === state.focus) return;
     const home = state.focus === (state.view === "earth_moon" ? "earth" : "sun");
     const d = home ? viewDistance(state.view, state.scale, state.angle) : target.radius * (state.focus === "saturn" ? 9 : 6);
-    const p = target.pos, toSun: Vec3 = state.focus === "sun" ? sunDir : [-p.x, -p.y, -p.z];
+    const p = target.pos, toSun: Vec3 = state.focus === "sun" ? [sun.x, sun.y, sun.z] : [-p.x, -p.y, -p.z];
     const to = v3(viewDirection(state.angle, toSun, !home)).multiplyScalar(d);
     const still = !prev || prev.scale !== state.scale || prev.view !== state.view || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
     if (still) { flight.current = null; centre.current.copy(target.pos); camera.position.copy(to); camera.lookAt(0, 0, 0); }
@@ -261,8 +322,8 @@ function LabelPlacer({ layout, order, nodes, root }: { layout: Layout; order: st
   return null;
 }
 
-export function SolarSystemView({ mission, env, paths, state, layers, quality, perf, onFocus, onFail, cosmic }: {
-  cosmic: boolean;
+export function SolarSystemView({ mission, env, paths, state, layers, quality, perf, onFocus, onFail, cosmic, time }: {
+  cosmic: boolean; time: SolarTime;
   mission: MissionState; env: EnvironmentState; paths: OrbitPaths | null; state: SolarViewState; layers: SolarLayers; quality: Quality;
   perf: MutableRefObject<PerfSample>; onFocus: (body: string) => void; onFail: (why: string) => void;
 }) {
@@ -270,9 +331,11 @@ export function SolarSystemView({ mission, env, paths, state, layers, quality, p
   ref.current = mission;
   const root = useRef<THREE.Group>(null), nodes = useRef<Record<string, HTMLElement | null>>({});
   const { view, scale, focus } = state;
-  const layout = useMemo(() => layoutBodies(env, { view, scale }), [env, view, scale]);
-  const sunDir = useMemo(() => eciDirToScene(env.sun_eci_km), [env]);
-  const sunV = useMemo(() => v3(sunDir).normalize(), [sunDir]);
+  // one layout per view and scale: Mover updates it in place, so a new server sample never makes anything jump
+  const motion = useMemo<Motion>(() => ({ layout: layoutBodies(env, { view, scale }), sun: v3(eciDirToScene(env.sun_eci_km)).normalize(), spin: { unix: time.clock.now() }, clock: time.clock, rotation: undefined }),
+    [view, scale, time.clock]); // eslint-disable-line react-hooks/exhaustive-deps
+  motion.rotation = time.table?.rotation;
+  const { layout } = motion, isLive = time.rate === 1;
   const bodies = visibleBodies(state, layers), order = [focus, ...["sun", "earth", "jupiter", "saturn", "moon"], ...bodies].filter((b, i, a) => bodies.includes(b) && a.indexOf(b) === i);
   const orbit = useMemo(() => Object.fromEntries(Object.entries(paths?.orbits ?? {}).map(([b, p]) => [b, p.map((r) => v3(helioToScene(r, scale, view)))])), [paths, scale, view]);
   const moonPath = useMemo(() => (paths?.moon_path_km ?? []).map((r) => v3(geocentricMoonToScene(r, scale, view))), [paths, scale, view]);
@@ -286,19 +349,20 @@ export function SolarSystemView({ mission, env, paths, state, layers, quality, p
         }}>
         {layers.stars && (cosmic ? <CosmicSky /> : <StarMapBackground onStatus={ignore} />)}
         <group ref={root}>
-          {layers.sun && <Body><SunBody radius={layout.sun.radius} /></Body>}
-          <EarthBody mission={ref} at={layout.earth} sun={sunV} layers={layers} segments={quality.segments} />
-          {bodies.filter((b) => b !== "sun" && b !== "earth" && b !== "moon").map((b) => <Body key={b}><Planet body={b} at={layout[b]} sun={layout.sun.pos} /></Body>)}
-          {layers.moon && <Body><MoonBody at={layout.moon} earth={layout.earth.pos} sunDirection={sunV} /></Body>}
+          {layers.sun && <Body><SunBody motion={motion} /></Body>}
+          <EarthBody mission={ref} motion={motion} layers={layers} segments={quality.segments} />
+          {bodies.filter((b) => b !== "sun" && b !== "earth" && b !== "moon").map((b) => <Body key={b}><Planet body={b} motion={motion} /></Body>)}
+          {layers.moon && <Body><MoonBody motion={motion} /></Body>}
           {layers.orbits && [...bodies].filter((b) => orbit[b] && !(view === "earth_moon" && scale === "educational")).map((b) => <Path key={b} points={orbit[b]} color={COLORS[b]} opacity={b === focus ? 0.65 : b === "earth" ? 0.6 : 0.36} />)}
           {layers.orbits && layers.moon && moonPath.length > 0 && (view === "earth_moon" || focus === "earth" || focus === "moon") &&
-            <group position={layout.earth.pos}><Path points={moonPath} color="#aab6d6" opacity={0.5} /></group>}
+            <Follow at={layout.earth}><MoonPath motion={motion} table={time.table} still={moonPath} state={state} /></Follow>}
           {layers.ecliptic && <EclipticGrid state={state} />}
           {layers.shadow && view === "earth_moon" && focus !== "moon" && <EarthShadow env={env} layout={layout} state={state} />}
-          {layers.satellites && mission.session?.operating_mode === "live_monitoring" && (view === "earth_moon" || focus === "earth") &&
-            <group position={layout.earth.pos}><Catalogue mission={ref} unitsPerKm={earthUnitsPerKm(scale, view)} /></group>}
+          {layers.satellites && isLive && mission.session?.operating_mode === "live_monitoring" && (view === "earth_moon" || focus === "earth") &&
+            <Follow at={layout.earth}><Catalogue mission={ref} unitsPerKm={earthUnitsPerKm(scale, view)} /></Follow>}
         </group>
-        <Rig state={state} layout={layout} sunDir={sunDir} root={root} />
+        <Mover motion={motion} table={time.table} env={env} state={state} />
+        <Rig state={state} layout={layout} sun={motion.sun} root={root} />
         <LabelPlacer layout={layout} order={order} nodes={nodes} root={root} />
         <PerfProbe out={perf} />
       </Canvas>
@@ -308,13 +372,15 @@ export function SolarSystemView({ mission, env, paths, state, layers, quality, p
   );
 }
 
-function EarthBody({ mission, at, sun, layers, segments }: { mission: MutableRefObject<MissionState>; at: Placed; sun: THREE.Vector3; layers: SolarLayers; segments: number }) {
+function EarthBody({ mission, motion, layers, segments }: { mission: MutableRefObject<MissionState>; motion: Motion; layers: SolarLayers; segments: number }) {
+  const { sun } = motion, at = motion.layout.earth;
   const orientation = useRef({ gmst: 0, sun });
   orientation.current.sun = sun;
   useFrame(() => { // the same authoritative Earth rotation as the main scene
+    if (!motion.clock.isLive) { orientation.current.gmst = gmst(motion.spin.unix); return; } // same formula, at the fast-forward's time
     const m = mission.current, live = m.session?.operating_mode === "live_monitoring" ? m.live : null;
     if (live) orientation.current.gmst = live.payload.gmst_rad + 7.2921159e-5 * Math.min(30, (performance.now() - live.receivedAt) / 1000);
     else if (m.orientation) orientation.current.gmst = m.orientation.gmst_rad;
   }, -2);
-  return <group position={at.pos}><EnhancedEarth radius={at.radius} segments={segments} orientation={orientation} layers={layers} /></group>;
+  return <Follow at={at}><EnhancedEarth radius={at.radius} segments={segments} orientation={orientation} layers={layers} /></Follow>;
 }

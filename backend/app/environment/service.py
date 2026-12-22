@@ -71,6 +71,18 @@ def orbits(jd: float) -> dict:
     return {b: np.round(eph.orbit_path_au(b, jd), 5).tolist() for b in eph.PLANETS}
 
 
+def ephemeris_table(jd: float, offset_days: float, days: float, step_days: float) -> dict:
+    """Positions over a span, for the solar-system views. The client only interpolates between them."""
+    a, b = jd + offset_days, jd + offset_days + days
+    if not (eph.valid(a) and eph.valid(b + step_days)):
+        raise Unavailable("the span is outside 1800-2050, the validity of the ephemeris model")
+    if days / step_days > 1000:
+        raise ValueError("at most 1000 steps")
+    return {"start_unix": (a - 2440587.5) * 86400.0, "step_s": step_days * 86400.0, "bodies": eph.table(a, days, step_days),
+            "rotation": {k: dict(zip(("ra_deg", "dec_deg", "w0_deg", "rate_deg_day"), v)) for k, v in eph.ROTATION.items()},
+            "model": MODELS["planets"]}
+
+
 def moon_path_km(jd: float, n: int = 128) -> list:
     """Geocentric Moon positions over one sidereal month centred on now (not exactly closed: the real orbit precesses)."""
     return [[round(float(c)) for c in eph.moon_geocentric_km(jd + 27.3217 * (k / n - 0.5))] for k in range(n + 1)]

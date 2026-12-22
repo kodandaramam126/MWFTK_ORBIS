@@ -53,7 +53,9 @@ On this laptop every CelesTrak download failed certificate checks, because the n
 
 ## Added later
 
-- **Cosmic background** (on by default, with a switch): real Milky Way and 16,000 real star positions; the colouring is artistic. See `frontend/public/assets/cosmos/CREDITS.md`.
+- **Live solar system**: `GET /api/environment/ephemeris` returns positions over a span; the client interpolates them every frame, so bodies move continuously at real speed, planets, Sun and Earth spin at their real rates, and distance, speed and light time are shown live. 1 hour/s, 1 day/s and 10 days/s are visual only and change nothing on the server.
+- **Clocks**: IST and GMT on the simulator and the Ground Station, with mission-control cities, sidereal time and Julian date on request. All follow the server's clock.
+- **Cosmic background** (on by default, with a switch): measured data only, 41,057 Hipparcos stars and NASA's Milky Way layer in its own colours. See `frontend/public/assets/cosmos/CREDITS.md`.
 - **Uncertainty region** for the selected object: see `DEBRIS_UNCERTAINTY.md`.
 
 ## God's Eye View comparison

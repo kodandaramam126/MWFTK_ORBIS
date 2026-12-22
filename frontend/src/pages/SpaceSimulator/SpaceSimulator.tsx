@@ -10,6 +10,9 @@ import { useMission, useMissionCommand } from "../../providers/MissionProvider";
 import { formatSimTime, simUtc, sessionLabel } from "../../utils/format";
 import { ErrorBoundary, webglAvailable } from "../../components/ErrorBoundary";
 import "./simulator.css";
+import { SolarNow } from "./SolarNow";
+import { WorldClock } from "../../components/WorldClock";
+import { useSolarTime } from "../../simulation/environment/useSolarTime";
 import { Benchmark } from "./Benchmark";
 import { SandboxPanel } from "./SandboxPanel";
 import { ViewHistory } from "./ViewHistory";
@@ -60,6 +63,7 @@ export function SpaceSimulator() {
   useEffect(() => { localStorage.setItem("orbis.cosmic", cosmic ? "on" : "off"); }, [cosmic]);
   const inSolar = isSolar(environment);
   const env = usePolled<EnvironmentState>(inSolar ? "/api/environment/state" : null, 30_000);
+  const time = useSolarTime(inSolar, mission);
   const paths = usePolled<OrbitPaths>(inSolar ? "/api/environment/orbits" : null, 3_600_000);
   const chooseEnvironment = useCallback((e: EnvironmentId) => {
     setEnvError("");
@@ -149,7 +153,7 @@ export function SpaceSimulator() {
 
       {gl && inSolar && env.data && (
         <ErrorBoundary fallback={(e) => <SolarFailed why={e.message} onFail={failSolar} />}>
-          <SolarSystemView mission={mission} env={env.data} paths={paths.data} cosmic={cosmic} state={solar} layers={layers} quality={QUALITY[q]} perf={perfRef}
+          <SolarSystemView mission={mission} env={env.data} paths={paths.data} cosmic={cosmic} time={time} state={solar} layers={layers} quality={QUALITY[q]} perf={perfRef}
             onFocus={(focus) => setSolar((s) => ({ ...s, focus }))} onFail={failSolar} />
         </ErrorBoundary>
       )}
@@ -167,12 +171,12 @@ export function SpaceSimulator() {
           <span>Session <b>{sessionLabel(session?.session_id)}</b></span>
           <span>Gen {session?.generation ?? "—"}</span>
         </div>
-        {live ? <LiveClock /> : (<>
+        {live ? <WorldClock /> : (<>
           <div className="hud-time mono">{clock ? formatSimTime(clock.sim_time) : "T+--:--:--"} · {clock?.running ? `${clock.time_scale}×` : "paused"}</div>
           <div className="hud-sub mono">{session?.scenario && clock ? simUtc(session.scenario.epoch_utc, clock.sim_time) : ""} (simulated UTC)</div>
         </>)}
         {session?.operating_mode === "live_monitoring"
-          ? <div className="hud-tag live-tag">LIVE MONITORING — public data · SGP4 estimates from published elements · UTC</div>
+          ? <div className="hud-tag live-tag">LIVE MONITORING — public data · SGP4 estimates from published elements</div>
           : <div className="hud-tag">PRACTICE COPY — {session?.scenario?.name ?? "none"} · built from real orbit data · nothing real is changed</div>}
         <div hidden={inSolar}><ViewHistory mode={mode} setMode={setMode} /></div>
       </header>
@@ -202,7 +206,8 @@ export function SpaceSimulator() {
         <div className="hud-perf mono">{perf && perf.frames ? `${perf.fps.toFixed(0)} FPS · min ${perf.minFps.toFixed(0)} · p95 ${perf.p95FrameMs.toFixed(1)} ms` : "measuring FPS…"}</div>
       </aside>
 
-      {inSolar && <EnvironmentPanel env={env.data} error={env.error} state={solar} setState={setSolar} layers={layers} setLayers={setLayers} onReturn={() => setEnvironment(earthView)} />}
+      {inSolar && <SolarNow time={time} state={solar} onFocus={(focus) => setSolar((s) => ({ ...s, focus }))} />}
+      {inSolar && <EnvironmentPanel live={time.rate === 1} env={env.data} error={env.error} state={solar} setState={setSolar} layers={layers} setLayers={setLayers} onReturn={() => setEnvironment(earthView)} />}
       {inSolar ? null : session?.operating_mode === "live_monitoring" ? <><LiveHud /><ContextPanel viewed={mode==="conjunction"?displayed.session?.live?.inspect?.pairs[0]:undefined} inspectPair={pair=>{setTracking(false);setChosen(pair);setMode("conjunction");}} /></> : (
       <section className="hud hud-bl">
         <div className="hud-objs">
@@ -233,7 +238,7 @@ export function SpaceSimulator() {
           Spacecraft models are enlarged for visibility and zoom with the Earth (shown about 600 km across); very close up they are at true size.
           {" "}Earth: {tex === null ? "loading…" : tex.day ? "textured" : "procedural (Earth textures not installed)"} ·
           attitude assumed velocity-aligned · two-body orbits from server ·
-          Sky: {cosmic ? "real star positions and Milky Way (NASA SVS, Gaia DR2), colours enhanced" : sky === null ? "loading…" : sky ? "NASA SVS Deep Star Maps 2020 (Gaia DR2), true J2000 star positions" : "procedural starfield (star map not installed)"} ·
+          Sky: {cosmic ? "real star positions and Milky Way (Hipparcos, NASA SVS, Gaia DR2), measured colours" : sky === null ? "loading…" : sky ? "NASA SVS Deep Star Maps 2020 (Gaia DR2), true J2000 star positions" : "procedural starfield (star map not installed)"} ·
           Moon: low-precision ephemeris, true size and phase
         </div>
       </section>
@@ -242,7 +247,7 @@ export function SpaceSimulator() {
       {!live && !inSolar && <ScenarioContext />}
       <SandboxPanel />
       <footer className="hud hud-br mono">
-        Live UTC from the server · keys 1–3 switch camera · Esc stops tracking · Backspace goes back
+        Clocks from the server · keys 1–3 switch camera · Esc stops tracking · Backspace goes back
         <br />Planets: real positions, enlarged for visibility · maps Solar System Scope (CC BY 4.0)
       </footer>
     </div>
@@ -279,10 +284,9 @@ function LiveHud() {
   const live = m.session?.live;
   const est = m.live?.payload.selected;
   const e = live?.selected_entry;
-  const utc = m.live ? new Date(m.live.payload.unix * 1000 + (performance.now() - m.live.receivedAt)) : null;
   return (
     <section className="hud hud-bl" aria-label="Live selection">
-      <div className="mono small">{utc ? `${utc.toISOString().slice(0, 19).replace("T", " ")} UTC` : "waiting for live state…"} · catalogue {live?.catalogue_version ?? "—"} · {live?.objects ?? 0} objects</div>
+      <div className="mono small">{m.live ? "Live" : "Waiting for live state…"} · catalogue {live?.catalogue_version ?? "—"} · {live?.objects ?? 0} objects</div>
       <div className="live-legend" aria-label="Marker legend">
         {Object.entries(live?.classes ?? {}).map(([k, n]) => (
           <span key={k}><i style={{ background: classColor(live, k) }} />{CLASS_NAMES[k] ?? k} <b>{n}</b></span>))}
@@ -317,16 +321,6 @@ const MODE_HINT: Partial<Record<CameraMode, string>> = {
   conjunction: "Shift-click 2–4 dots to inspect their closest approaches · drag / wheel to inspect",
   comparison: "Hypothetical what-if for the inspected pair (Ground Station → Live Monitoring) · never moves a real spacecraft",
 };
-
-/** Live UTC clock (the server's live-monitoring sample time, advanced locally between 1 Hz samples). */
-function LiveClock() {
-  const m = useMission();
-  const [, tick] = useState(0);
-  useEffect(() => { const id = setInterval(() => tick((n) => n + 1), 500); return () => clearInterval(id); }, []);
-  if (!m.live) return <div className="hud-time mono">waiting for live state…</div>;
-  const t = new Date(m.live.payload.unix * 1000 + (performance.now() - m.live.receivedAt));
-  return <div className="hud-time mono">{t.toISOString().slice(0, 19).replace("T", " ")} UTC · live</div>;
-}
 
 /** Tracking status and controls for the selected satellite (God's Eye View-style tracked entity). */
 function TrackBar({ name }: { name: string }) {

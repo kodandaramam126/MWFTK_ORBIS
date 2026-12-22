@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { bothTimes } from "../../components/WorldClock";
 import { useMission, useMissionCommand } from "../../providers/MissionProvider";
 import { api } from "../../ground-station/api";
 import { fuelKg } from "./SandboxPanel";
@@ -59,7 +60,7 @@ export function CloseApproaches({ selected }: { selected: number }) {
           <input type="checkbox" checked={compared.includes(a.norad_id)} onChange={() => toggle(a.norad_id)} />
           <span><b>{a.name}</b> <small>{a.class}</small></span>
         </label>
-        <span><strong>{a.miss_km.toFixed(2)} km</strong> · {a.tca_utc.slice(11, 19)} UTC ({until(a.tca_utc)})</span>
+        <span><strong>{a.miss_km.toFixed(2)} km</strong> · {bothTimes(a.tca_utc)} ({until(a.tca_utc)})</span>
         <small>{place(a.where)}{a.rel_speed_km_s != null ? ` · ${a.rel_speed_km_s.toFixed(1)} km/s` : ""}</small>
         {a.official && <small className="ctx-official">Space-Track warning · collision chance {a.official.pc != null ? a.official.pc.toExponential(1) : "n/a"}</small>}
         <button disabled={!!busy} onClick={() => plan(a)}>{busy === String(a.norad_id) ? "Preparing…" : "Plan avoidance →"}</button>

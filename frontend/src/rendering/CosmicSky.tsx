@@ -1,5 +1,6 @@
-// Cosmic background: the real Milky Way (colours enhanced) and the 16,000 brightest stars of NASA's Deep Star Maps 2020 at
-// their true J2000 directions, drawn as sharp points. Built by scripts/build-cosmos.py. Static: stars do not drift or flash.
+// Cosmic background from measured data only: NASA's Milky Way layer (Gaia DR2) with its colours unchanged, and every
+// Hipparcos star to magnitude 8 at its true place, with its measured brightness order and the colour of its temperature.
+// Built by scripts/build-cosmos.py. In space stars do not twinkle, and at this scale they do not move.
 import { useEffect, useRef, useState } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
@@ -7,7 +8,7 @@ import * as THREE from "three";
 const RADIUS = 2500; // beyond every body in the views; the sky follows the camera, so it is never reached
 const RECORD = 12;
 /** Background brightness. drei's Environment also sets this value on the scene, so OrbitalScene passes it there too. */
-export const COSMIC_INTENSITY = 0.4;
+export const COSMIC_INTENSITY = 0.22;
 
 /** Decode stars.bin (layout in scripts/build-cosmos.py) into scene directions, display sizes and colours. */
 export function decodeStars(buf: ArrayBuffer): { position: Float32Array; size: Float32Array; color: Float32Array } {
@@ -16,8 +17,10 @@ export function decodeStars(buf: ArrayBuffer): { position: Float32Array; size: F
   for (let i = 0; i < n; i++) {
     const o = i * RECORD, x = v.getInt16(o, true), y = v.getInt16(o + 2, true), z = v.getInt16(o + 4, true), k = 1 / (Math.hypot(x, y, z) || 1);
     position.set([x * k, z * k, -y * k], 3 * i); // ECI -> scene axes
-    const t = Math.max(0, (v.getUint8(o + 6) - 125) / 130), light = 0.5 + 1.25 * t;
-    size[i] = 2.4 + 13 * t ** 2.8;
+    const mag = v.getUint8(o + 6) / 25 - 2;
+    // A screen cannot show the true 1:6000 range: brightness follows the square root of the light, and stars too bright for that grow instead.
+    const light = Math.min(1, 7 * 10 ** (-0.2 * mag));
+    size[i] = 2.1 + 1.2 * Math.max(0, 4 - mag);
     for (let c = 0; c < 3; c++) color[3 * i + c] = (v.getUint8(o + 7 + c) / 255) * light;
   }
   return { position, size, color };
@@ -38,8 +41,7 @@ void main(){
   #include <logdepthbuf_fragment>
   vec2 p = gl_PointCoord * 2.0 - 1.0; float r2 = dot(p, p);
   if (r2 > 1.0) discard;
-  float core = exp(-r2 * (1.6 + vS * 1.1)), halo = 0.16 * (1.0 - r2) * (1.0 - r2) * smoothstep(3.0, 7.0, vS); // bright stars get a soft halo
-  gl_FragColor = vec4(mix(vC, vec3(1.0), core * 0.45) * (core + halo), 1.0);
+  gl_FragColor = vec4(vC * exp(-r2 * (1.2 + vS * 0.35)), 1.0);
 }`;
 
 export function CosmicSky() {

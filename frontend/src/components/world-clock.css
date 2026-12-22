@@ -1,0 +1,30 @@
+.world-clock { font-family: ui-monospace, "SF Mono", Consolas, monospace; font-variant-numeric: tabular-nums; }
+.world-clock summary { cursor: pointer; list-style: none; }
+.world-clock summary::-webkit-details-marker { display: none; }
+.world-main { display: flex; align-items: flex-end; gap: 22px; }
+.world-main::after { content: "+"; color: #a8afba; font-size: 15px; margin-left: auto; }
+.world-clock[open] .world-main::after { content: "−"; }
+.world-main > div { display: grid; line-height: 1.25; }
+.world-clock small { font-size: 10.5px; letter-spacing: .08em; color: #a8afba; }
+.world-clock b { font-size: 22px; font-weight: 400; color: #fff; }
+.world-clock span { font-size: 11px; color: #a8afba; }
+.world-clock dl { margin: 8px 0 2px; display: grid; gap: 2px; font-size: 11.5px; }
+.world-clock dl > div { display: flex; justify-content: space-between; } .world-clock dt { color: #a8afba; } .world-clock dd { margin: 0; }
+.world-clock.compact { display: flex; gap: 18px; }
+.world-clock.compact > div { display: grid; line-height: 1.2; }
+.world-clock.compact small { color: #6b7488; letter-spacing: .05em; } .world-clock.compact b { font-size: 13px; font-weight: 600; color: #15803d; }
+/* the solar-system views' time bar and live table */
+.simx .hud.hud-bl.solar-now { width: min(480px, 45vw); max-width: none; }
+.solar-now td, .solar-now th { white-space: nowrap; }
+.solar-now header { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.solar-now header b { font: 400 17px ui-monospace, Consolas, monospace; font-variant-numeric: tabular-nums; }
+.solar-now .state { font-size: 10.5px; font-weight: 700; letter-spacing: .08em; padding: 2px 8px; border-radius: 999px; background: rgba(74,222,128,.18); color: #86efac; }
+.solar-now .state.fast { background: rgba(255,215,106,.16); color: #ffd76a; }
+.solar-now .rates { display: flex; gap: 6px; } .solar-now .rates button { flex: 1; }
+.solar-now .rates button[aria-pressed=true] { background: rgba(121,82,204,.45); border-color: #9b7be0; }
+.solar-now table { border-collapse: collapse; width: 100%; font: 11.5px/1.5 ui-monospace, Consolas, monospace; font-variant-numeric: tabular-nums; }
+.solar-now th { font-weight: 400; color: #a8afba; text-align: right; font-size: 10.5px; } .solar-now td { text-align: right; padding: 0 0 0 10px; }
+.solar-now th:first-child, .solar-now td:first-child { text-align: left; padding: 0; }
+.solar-now td button { all: unset; cursor: pointer; color: #dfe7f3; } .solar-now td button:hover { text-decoration: underline; } .solar-now td button:focus-visible { outline: 2px solid #9b7be0; }
+.solar-now tr.on td, .solar-now tr.on button { color: #ffd76a; }
+.solar-now p { margin: 0; font-size: 11px; color: #a8afba; line-height: 1.4; }

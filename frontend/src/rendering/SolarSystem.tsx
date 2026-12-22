@@ -19,7 +19,7 @@ const url = (body: string) => `/assets/planets/${body}.glb`;
 /** IAU north pole [right ascension, declination] in degrees, J2000 (leading terms, NAIF pck00011.tpc). */
 // shortcut: spin phase is not modelled, add the IAU W angle if planets are ever drawn large enough to see features
 export const POLES: Record<string, [number, number]> = {
-  mercury: [281.0103, 61.4155], venus: [272.76, 67.16], mars: [317.2692, 54.4325], jupiter: [268.0566, 64.4953],
+  mercury: [281.0103, 61.4155], venus: [272.76, 67.16], mars: [317.6814, 52.8865], jupiter: [268.0566, 64.4953],
   saturn: [40.589, 83.537], uranus: [257.311, -15.175], neptune: [299.36, 43.46],
 };
 export const PLANETS = Object.keys(POLES);
