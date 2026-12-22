@@ -49,6 +49,16 @@ class Settings(BaseSettings):
     orbis_ground_station_lat: float = 13.034
     orbis_ground_station_lon: float = 77.512
 
+    # Phase 11 environment (docs/PHASE_11_ARCHITECTURE.md). The simulator always opens in its Original view;
+    # these only decide which extra views can be chosen.
+    orbis_feature_realistic_environment: bool = True
+    orbis_feature_extended_solar_system: bool = True
+    orbis_feature_eclipse_visualization: bool = True
+
+    @property
+    def features(self) -> dict[str, bool]:
+        return {k: getattr(self, f"orbis_feature_{k}") for k in ("realistic_environment", "extended_solar_system", "eclipse_visualization")}
+
     @property
     def operator_token_is_default(self) -> bool:
         return self.orbis_operator_token in ("", "change-me")  # authoritative state broadcast rate (5-15 Hz target)
