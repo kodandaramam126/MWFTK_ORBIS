@@ -71,6 +71,11 @@ def orbits(jd: float) -> dict:
     return {b: np.round(eph.orbit_path_au(b, jd), 5).tolist() for b in eph.PLANETS}
 
 
+def moon_path_km(jd: float, n: int = 128) -> list:
+    """Geocentric Moon positions over one sidereal month centred on now (not exactly closed: the real orbit precesses)."""
+    return [[round(float(c)) for c in eph.moon_geocentric_km(jd + 27.3217 * (k / n - 0.5))] for k in range(n + 1)]
+
+
 def _summary(r0, path, jd: float, hours: float) -> dict:
     """path(times [s]) -> geocentric J2000 positions [km]. The Sun is interpolated linearly over the window (< 0.01 deg)."""
     s0, s1 = eph.sun_geocentric_km(jd), eph.sun_geocentric_km(jd + hours / 24)

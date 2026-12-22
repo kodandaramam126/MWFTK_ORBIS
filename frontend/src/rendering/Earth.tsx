@@ -103,7 +103,7 @@ void main(){
   #include <colorspace_fragment>
 }`;
 
-function useOptionalTexture(url: string) {
+export function useOptionalTexture(url: string) {
   const [tex, setTex] = useState<THREE.Texture | null>(null);
   useEffect(() => {
     let alive = true;

@@ -13,6 +13,9 @@ import "./simulator.css";
 import { Benchmark } from "./Benchmark";
 import { SandboxPanel } from "./SandboxPanel";
 import { ViewHistory } from "./ViewHistory";
+import { DEFAULT_LAYERS, EnvironmentPanel, EnvironmentSelector, ENVIRONMENTS, isSolar, LayerToggles, Sunlight, type EnvironmentId } from "./EnvironmentPanel";
+import { SolarSystemView, type SolarViewState } from "../../rendering/environment/SolarSystemView";
+import { useFeatures, usePolled, type EnvironmentState, type OrbitPaths } from "../../simulation/environment/useEnvironment";
 
 const R_EARTH = 6378.137;
 const len = (v: number[]) => Math.hypot(v[0], v[1], v[2]);
@@ -46,6 +49,38 @@ export function SpaceSimulator() {
   const rootRef = useRef<HTMLDivElement>(null);
   const [gl] = useState(webglAvailable);
 
+  // Phase 11: which surroundings are drawn. Always starts in the Original view; purely local to this screen.
+  const features = useFeatures();
+  const [environment, setEnvironment] = useState<EnvironmentId>("original");
+  const [earthView, setEarthView] = useState<EnvironmentId>("original"); // where "Return to Earth" goes
+  const [layers, setLayers] = useState(DEFAULT_LAYERS);
+  const [solar, setSolar] = useState<SolarViewState>({ view: "inner", angle: "oblique", scale: "educational", focus: "sun" });
+  const [envError, setEnvError] = useState("");
+  const inSolar = isSolar(environment);
+  const env = usePolled<EnvironmentState>(inSolar ? "/api/environment/state" : null, 30_000);
+  const paths = usePolled<OrbitPaths>(inSolar ? "/api/environment/orbits" : null, 3_600_000);
+  const chooseEnvironment = useCallback((e: EnvironmentId) => {
+    setEnvError("");
+    setEnvironment(e);
+    if (isSolar(e)) setSolar((s) => ({ ...s, view: e, angle: e === "earth_moon" ? "side" : "oblique", focus: e === "earth_moon" ? "earth" : "sun" }));
+    else setEarthView(e);
+    if (e === "network") { setMode("global"); setTracking(false); window.dispatchEvent(new CustomEvent("orbis:range", { detail: 125 })); }
+  }, []);
+  const failSolar = useCallback((why: string) => { setEnvironment(earthView); setEnvError(`Solar-system view closed: ${why}.`); }, [earthView]);
+
+  const leaveSolar = useRef(() => {}); // a camera request (key, button, Ground Station) is about the operational scene
+  leaveSolar.current = () => { if (inSolar) setEnvironment(earthView); };
+
+  useEffect(() => { // Backspace leaves a solar view; without this it would undo steps in the hidden satellite scene
+    if (!inSolar) return;
+    const back = (e: KeyboardEvent) => {
+      if (e.key !== "Backspace" || e.target instanceof HTMLInputElement) return;
+      e.preventDefault(); e.stopImmediatePropagation(); leaveSolar.current();
+    };
+    addEventListener("keydown", back, true);
+    return () => removeEventListener("keydown", back, true);
+  }, [inSolar]);
+
   useEffect(() => { localStorage.setItem("orbis.cam", mode); }, [mode]);
   useEffect(() => {
     const id = setInterval(() => setPerf({ ...perfRef.current }), 1000);
@@ -53,9 +88,9 @@ export function SpaceSimulator() {
       const n = Number(e.key);
       if (e.target instanceof HTMLInputElement) return;
       if (e.key === "Escape") { setTracking(false); return; } // release the tracked satellite (God's Eye View)
-      if (n >= 1 && n <= CAMERA_MODES.length) setMode(CAMERA_MODES[n - 1].id);
+      if (n >= 1 && n <= CAMERA_MODES.length) { setMode(CAMERA_MODES[n - 1].id); leaveSolar.current(); }
     };
-    const pick = (e: Event) => setMode(canonicalMode(String((e as CustomEvent).detail)));
+    const pick = (e: Event) => { setMode(canonicalMode(String((e as CustomEvent).detail))); leaveSolar.current(); };
     addEventListener("keydown", key);
     addEventListener("orbis:camera", pick);
     return () => { clearInterval(id); removeEventListener("keydown", key); removeEventListener("orbis:camera", pick); };
@@ -66,10 +101,29 @@ export function SpaceSimulator() {
     const m = mission.session?.camera_request?.mode;
     if (camReq && m) {
       setMode(canonicalMode(m));
+      leaveSolar.current();
       if (m === "follow" || m === "live_follow") setTracking(true); // e.g. LLUVIA "track the ISS": Globe + tracking
     }
   }, [camReq]); // eslint-disable-line react-hooks/exhaustive-deps
   const onTex = useCallback((s: { day: boolean; night: boolean }) => setTex(s), []);
+
+  // ?env=near_earth opens that environment directly (benchmarks, demos), once the server has confirmed it is available
+  const wanted = useRef(new URLSearchParams(location.search).get("env"));
+  useEffect(() => {
+    const e = ENVIRONMENTS.find((x) => x.id === wanted.current);
+    if (!e || (e.needs && !features[e.needs])) return;
+    wanted.current = null;
+    chooseEnvironment(e.id);
+  }, [features, chooseEnvironment]);
+  // the Context panel starts below the camera panel, whose height varies
+  const corner = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const el = corner.current;
+    if (!el || typeof ResizeObserver === "undefined") return;
+    const o = new ResizeObserver(() => rootRef.current?.style.setProperty("--corner", `${el.offsetTop + el.offsetHeight + 8}px`));
+    o.observe(el);
+    return () => o.disconnect();
+  }, []);
 
   const { session, clock, connection, stale, objects } = mission;
   const meta = session?.objects_meta ?? [];
@@ -84,13 +138,22 @@ export function SpaceSimulator() {
       <PairingGate role="simulator" />
       {gl ? (
         <ErrorBoundary fallback={(e) => <div className="sim-fallback">3D rendering failed: {e.message}. Orbital state remains available on the Ground Station.</div>}>
-          <OrbitalScene mission={displayed} mode={mode} quality={QUALITY[q]} overlays={overlays} perf={perfRef} onTextureStatus={onTex} onSkyStatus={onSky} />
+          <OrbitalScene mission={displayed} mode={mode} quality={QUALITY[q]} overlays={overlays} perf={perfRef} onTextureStatus={onTex} onSkyStatus={onSky} paused={inSolar && !!env.data}
+            environment={environment === "original" ? undefined : { atmosphere: layers.atmosphere, clouds: layers.clouds, lights: layers.lights, stars: layers.stars, sky: layers.planets, moon: layers.moon }} />
         </ErrorBoundary>
       ) : (
         <div className="sim-fallback">WebGL is not available in this browser, so the 3D orbital view cannot render. The mission state below is still live.</div>
       )}
 
-      {bench && <Benchmark seconds={bench.seconds} label={bench.label} quality={q} camera={mode} />}
+      {gl && inSolar && env.data && (
+        <ErrorBoundary fallback={(e) => <SolarFailed why={e.message} onFail={failSolar} />}>
+          <SolarSystemView mission={mission} env={env.data} paths={paths.data} state={solar} layers={layers} quality={QUALITY[q]} perf={perfRef}
+            onFocus={(focus) => setSolar((s) => ({ ...s, focus }))} onFail={failSolar} />
+        </ErrorBoundary>
+      )}
+      {inSolar && env.data && <div className={`env-badge${solar.scale === "educational" ? " nts" : ""}`}>{solar.scale === "educational" ? "NOT TO SCALE" : "TRUE SCALE"}</div>}
+
+      {bench && <Benchmark seconds={bench.seconds} label={bench.label} quality={q} camera={environment === "original" ? mode : environment} />}
       <header className="hud hud-tl">
         <Link to="/" className="hud-brand" style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
           <img src="/branding/orbis-mark.png" alt="" style={{ width: 22, height: 18, objectFit: "contain" }} />
@@ -109,16 +172,22 @@ export function SpaceSimulator() {
         {session?.operating_mode === "live_monitoring"
           ? <div className="hud-tag live-tag">LIVE MONITORING — public data · SGP4 estimates from published elements · UTC</div>
           : <div className="hud-tag">PRACTICE COPY — {session?.scenario?.name ?? "none"} · built from real orbit data · nothing real is changed</div>}
-        <ViewHistory mode={mode} setMode={setMode} />
+        <div hidden={inSolar}><ViewHistory mode={mode} setMode={setMode} /></div>
       </header>
 
-      <aside className="hud hud-tr">
-        <label className="hud-field">Camera
+      <aside className="hud hud-tr" ref={corner}>
+        <EnvironmentSelector value={environment} onChange={chooseEnvironment} features={features} />
+        {envError && <div className="env-error" role="alert">{envError}</div>}
+        {!inSolar && <label className="hud-field">Camera
           <select value={mode} onChange={(e) => setMode(e.target.value as CameraMode)}>
             {CAMERA_MODES.map((c, i) => <option key={c.id} value={c.id}>{i + 1}. {c.label}</option>)}
           </select>
-        </label>
-        <span className="hud-hint">{MODE_HINT[mode] ?? ""}</span>
+        </label>}
+        <span className="hud-hint">{inSolar ? "Drag rotates · wheel zooms · click a name to go there · 1–3 return to the satellite cameras" : MODE_HINT[mode] ?? ""}</span>
+        {!inSolar && environment !== "original" && <>
+          <details className="env-details"><summary>Layers</summary><LayerToggles solar={false} layers={layers} setLayers={setLayers} /></details>
+          {features.eclipse_visualization && <Sunlight />}
+        </>}
         <TwinHud />
         {!live && <div className="hud-toggles">
           {(["labels", "trajectories", "velocity", "tca", "uncertainty"] as (keyof Overlays)[]).map((k) => (
@@ -130,7 +199,8 @@ export function SpaceSimulator() {
         <div className="hud-perf mono">{perf && perf.frames ? `${perf.fps.toFixed(0)} FPS · min ${perf.minFps.toFixed(0)} · p95 ${perf.p95FrameMs.toFixed(1)} ms` : "measuring FPS…"}</div>
       </aside>
 
-      {session?.operating_mode === "live_monitoring" ? <><LiveHud /><ContextPanel viewed={mode==="conjunction"?displayed.session?.live?.inspect?.pairs[0]:undefined} inspectPair={pair=>{setTracking(false);setChosen(pair);setMode("conjunction");}} /></> : (
+      {inSolar && <EnvironmentPanel env={env.data} error={env.error} state={solar} setState={setSolar} layers={layers} setLayers={setLayers} onReturn={() => setEnvironment(earthView)} />}
+      {inSolar ? null : session?.operating_mode === "live_monitoring" ? <><LiveHud /><ContextPanel viewed={mode==="conjunction"?displayed.session?.live?.inspect?.pairs[0]:undefined} inspectPair={pair=>{setTracking(false);setChosen(pair);setMode("conjunction");}} /></> : (
       <section className="hud hud-bl">
         <div className="hud-objs">
           {meta.map((m) => (
@@ -166,7 +236,7 @@ export function SpaceSimulator() {
       </section>
       )}
 
-      {!live && <ScenarioContext />}
+      {!live && !inSolar && <ScenarioContext />}
       <SandboxPanel />
       <footer className="hud hud-br mono">
         Live UTC from the server · keys 1–3 switch camera · Esc stops tracking · Backspace goes back
@@ -174,6 +244,12 @@ export function SpaceSimulator() {
       </footer>
     </div>
   );
+}
+
+/** Rendering the solar system failed: go back to the operational scene and say why. */
+function SolarFailed({ why, onFail }: { why: string; onFail: (why: string) => void }) {
+  useEffect(() => onFail(why), [why, onFail]);
+  return null;
 }
 
 /** Digital-twin status on the simulator laptop (same server state as the ground station). */

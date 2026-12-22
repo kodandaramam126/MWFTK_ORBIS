@@ -1,0 +1,29 @@
+/* Phase 11 environment views */
+.env-labels { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.env-labels button { position: absolute; left: 0; top: 0; pointer-events: auto; cursor: pointer; height: 20px; padding: 0 8px; border-radius: 6px; white-space: nowrap;
+  font: 11px/18px ui-monospace, Consolas, monospace; letter-spacing: .08em; text-transform: uppercase; color: #dfe7f3; background: rgba(5, 9, 18, .72); border: 1px solid color-mix(in srgb, var(--c) 45%, transparent); }
+.env-labels button:hover, .env-labels button.on { border-color: var(--c); color: #fff; }
+.env-labels button:focus-visible { outline: 2px solid var(--c); outline-offset: 2px; }
+/* unresolved body: a marker dot at its true position, joined to the label */
+.env-labels button.far::after { content: ""; position: absolute; left: 50%; top: calc(20px + var(--drop)); width: 5px; height: 5px; margin: -3px 0 0 -3px; border-radius: 50%; background: var(--c); }
+.env-badge { position: absolute; left: 50%; top: 18px; transform: translateX(-50%); z-index: 5; padding: 5px 14px; border-radius: 999px; font: 600 11.5px/1.4 ui-monospace, Consolas, monospace; letter-spacing: .12em;
+  background: rgba(5, 9, 18, .78); border: 1px solid #ffffff2e; color: #dfe7f3; white-space: nowrap; }
+.env-badge.nts { color: #ffd76a; border-color: #ffd76a80; }
+.env-seg { display: flex; gap: 6px; }
+.env-seg button { flex: 1; text-align: center; }
+.env-panel dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; margin: 0; }
+.env-panel dt { color: #9eacbe; }
+.env-panel dd { margin: 0; text-align: right; overflow-wrap: anywhere; }
+.env-panel label { display: flex; align-items: center; gap: 8px; cursor: pointer; padding: 2px 0; }
+.env-panel input[type=checkbox] { width: auto; accent-color: var(--accent); }
+.env-layers { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 10px; }
+.env-bodies { display: flex; flex-wrap: wrap; gap: 6px; }
+.env-panel .ctx-body > * + * { margin-top: 12px; }
+.env-panel .env-seg + p { margin-top: 7px; }
+.env-panel p { margin: 0; color: #9eacbe; font-size: 11px; }
+.env-sunlight { font-size: 11px; line-height: 1.5; color: #c3cad6; border-top: 1px solid rgba(255,255,255,.12); padding-top: 6px; }
+.env-sunlight b { color: #fff; }
+.env-error { color: #ff9a9a; font-size: 11px; }
+.env-details summary { cursor: pointer; font-size: 11px; color: #a8afba; text-transform: uppercase; letter-spacing: .06em; }
+.env-details .env-layers { margin-top: 6px; font-size: 11.5px; }
+.env-details label { display: flex; align-items: center; gap: 6px; cursor: pointer; }

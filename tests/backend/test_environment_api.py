@@ -57,5 +57,6 @@ def test_flags_disable_the_endpoints(client, monkeypatch):
 
 def test_orbits(client):
     load(client)
-    o = client.get("/api/environment/orbits").json()["orbits"]
-    assert len(o) == 8 and len(o["earth"]) == 257
+    b = client.get("/api/environment/orbits").json()
+    assert len(b["orbits"]) == 8 and len(b["orbits"]["earth"]) == 257
+    assert all(355_000 < sum(c * c for c in p) ** 0.5 < 408_000 for p in b["moon_path_km"])

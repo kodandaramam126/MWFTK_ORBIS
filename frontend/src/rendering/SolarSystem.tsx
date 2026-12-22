@@ -18,7 +18,7 @@ const url = (body: string) => `/assets/planets/${body}.glb`;
 
 /** IAU north pole [right ascension, declination] in degrees, J2000 (leading terms, NAIF pck00011.tpc). */
 // shortcut: spin phase is not modelled, add the IAU W angle if planets are ever drawn large enough to see features
-const POLES: Record<string, [number, number]> = {
+export const POLES: Record<string, [number, number]> = {
   mercury: [281.0103, 61.4155], venus: [272.76, 67.16], mars: [317.2692, 54.4325], jupiter: [268.0566, 64.4953],
   saturn: [40.589, 83.537], uranus: [257.311, -15.175], neptune: [299.36, 43.46],
 };
@@ -59,7 +59,7 @@ void main(){
   #include <colorspace_fragment>
 }`;
 
-function useSunlitBody(body: string) {
+export function useSunlitBody(body: string) {
   const { scene } = useGLTF(url(body));
   const built = useMemo(() => {
     const sunDir = { value: new THREE.Vector3(1, 0, 0) };

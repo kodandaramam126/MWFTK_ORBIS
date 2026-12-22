@@ -7,6 +7,7 @@ import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { Environment, Lightformer, Line, OrbitControls, useGLTF } from "@react-three/drei";
 import * as THREE from "three";
 import { Earth, R_E, Stars } from "./Earth";
+import { EnhancedEarth, type EarthLayers } from "./environment/EnhancedEarth";
 import { StarMapBackground } from "./Sky";
 import { Moon, SunAndPlanets, type SkyState } from "./SolarSystem";
 import { eciDirToScene, eciToScene, M_PER_UNIT, propagate } from "../simulation/orbit";
@@ -35,6 +36,9 @@ export const QUALITY: Record<string, Quality> = {
   high: { label: "High", dpr: 1.5, segments: 160, stars: 7000, clouds: true },
   ultra: { label: "Ultra", dpr: 2, segments: 256, stars: 10000, clouds: true },
 };
+
+/** Phase 11 near-Earth environment. Undefined = the Original view, rendered exactly as before. */
+export interface EarthEnvironment extends EarthLayers { stars: boolean; sky: boolean; moon: boolean }
 
 export interface Overlays { labels: boolean; trajectories: boolean; velocity: boolean; tca: boolean; uncertainty: boolean }
 export interface PerfSample { fps: number; minFps: number; p95FrameMs: number; frames: number }
@@ -245,6 +249,12 @@ function CameraRig({ mode, live, mission, focusRef, scaleRef, root }: {
     window.addEventListener("orbis:home",request);
     return ()=>window.removeEventListener("orbis:home",request);
   },[]);
+  const range = useRef<number | null>(null); // Phase 11: fly out / in to a given distance, keeping the direction
+  useEffect(()=>{
+    const request = (event:Event)=>{range.current=Number((event as CustomEvent).detail)||null;};
+    window.addEventListener("orbis:range",request);
+    return ()=>window.removeEventListener("orbis:range",request);
+  },[]);
   const trackedSel = useRef<number | null>(null);
   const transition=useRef<THREE.Vector3 | null>(null);
   // eased flight between two camera offsets (relative to the current focus): direction slerped, distance lerped in log space
@@ -315,6 +325,10 @@ function CameraRig({ mode, live, mission, focusRef, scaleRef, root }: {
         home.current = false;
         camera.up.set(0, 1, 0);
         fly(new THREE.Vector3(0, 7, 24), 1.4);
+      }
+      if (range.current && !want) {
+        fly(camera.position.clone().setLength(range.current), 1.8);
+        range.current = null;
       }
       if (groundTarget.current) {
         const [x,y]=groundTarget.current;
@@ -434,7 +448,7 @@ function RigControls({ mode, flying, focusRef }: { mode: CameraMode; flying: Mut
     maxDistance={400} zoomSpeed={3} />;
 }
 
-function PerfProbe({ out }: { out: MutableRefObject<PerfSample> }) {
+export function PerfProbe({ out }: { out: MutableRefObject<PerfSample> }) {
   const frames = useRef<number[]>([]);
   const last = useRef(performance.now());
   const total = useRef(0);
@@ -482,7 +496,8 @@ function SkyFollowsCamera({ children }: { children: React.ReactNode }) {
   return <group ref={g}>{children}</group>;
 }
 
-const World = memo(function World({ missionRef, mode, freeTarget, freeZoom, quality, overlays, perf, onTextureStatus, layer, onSkyStatus }: {
+const World = memo(function World({ missionRef, mode, freeTarget, freeZoom, quality, overlays, perf, onTextureStatus, layer, onSkyStatus, environment }: {
+  environment?: EarthEnvironment;
   missionRef: MutableRefObject<MissionState>; sessionKey: unknown; layer: LayerRef; onSkyStatus?: (ok: boolean) => void; freeTarget: FreeTarget; freeZoom?: { km: number; n: number }; mode: CameraMode; quality: Quality; overlays: Overlays;
   perf: MutableRefObject<PerfSample>; onTextureStatus?: (s: { day: boolean; night: boolean }) => void;
 }) {
@@ -541,12 +556,12 @@ const World = memo(function World({ missionRef, mode, freeTarget, freeZoom, qual
 
   return (
     <>
-      {SKY_ENABLED ? <StarMapBackground onStatus={onSky} /> : null}
+      {SKY_ENABLED && (environment?.stars ?? true) ? <StarMapBackground onStatus={onSky} /> : null}
       <SkyFollowsCamera>
-        {skyMap !== true && <Stars count={quality.stars} />}
-        <Suspense fallback={null}>
+        {skyMap !== true && (environment?.stars ?? true) && <Stars count={quality.stars} />}
+        {(environment?.sky ?? true) && <Suspense fallback={null}>
           <SunAndPlanets sky={orientation} label={(name) => overlays.labels && <ScreenLabel layer={layer} earth={root} text={name} cls="sc-label sky" />} />
-        </Suspense>
+        </Suspense>}
       </SkyFollowsCamera>
       <ambientLight intensity={liveMode ? 0.55 : 0.05} />
       {/* Local reflection environment for metallic spacecraft materials (no network HDRI):
@@ -561,10 +576,11 @@ const World = memo(function World({ missionRef, mode, freeTarget, freeZoom, qual
         {mode === "global" && (liveMode ? session?.live?.selected != null || !!session?.live?.inspect : !!session?.selected_object) &&
           <EarthAxes layer={layer} earth={root}/>}
 
-        <Earth segments={quality.segments} clouds={quality.clouds} orientation={orientation} onTextureStatus={onTextureStatus} />
-        <Suspense fallback={null}>
+        {environment ? <EnhancedEarth radius={R_E} segments={quality.segments} orientation={orientation} layers={environment} />
+          : <Earth segments={quality.segments} clouds={quality.clouds} orientation={orientation} onTextureStatus={onTextureStatus} />}
+        {(environment?.moon ?? true) && <Suspense fallback={null}>
           <Moon sky={orientation}>{overlays.labels && <ScreenLabel layer={layer} earth={root} text="Moon" cls="sc-label sky" />}</Moon>
-        </Suspense>
+        </Suspense>}
         {overlays.trajectories && <TrajVisibility scaleRef={scaleRef}>{meta.map((o) => traj[o.object_id] && (
           <Line key={o.object_id} points={traj[o.object_id]} color={o.role === "primary" ? COLORS.primary : COLORS.secondary}
             lineWidth={1.6} transparent opacity={0.9} />
@@ -674,7 +690,8 @@ function TcaMarker({ conj, showLabel, layer, earth }: { conj: NonNullable<NonNul
   );
 }
 
-export function OrbitalScene({ mission, mode, freeTarget = "primary", freeZoom, quality, overlays, perf, onTextureStatus, onSkyStatus, compact = false }: {
+export function OrbitalScene({ mission, mode, freeTarget = "primary", freeZoom, quality, overlays, perf, onTextureStatus, onSkyStatus, compact = false, environment, paused = false }: {
+  environment?: EarthEnvironment; /** keep the scene and its camera, but stop drawing (another view is in front) */ paused?: boolean;
   mission: MissionState; mode: CameraMode; freeTarget?: FreeTarget; freeZoom?: { km: number; n: number }; quality: Quality; overlays: Overlays;
   perf: MutableRefObject<PerfSample>; onTextureStatus?: (s: { day: boolean; night: boolean }) => void;
   onSkyStatus?: (ok: boolean) => void; compact?: boolean;
@@ -684,8 +701,9 @@ export function OrbitalScene({ mission, mode, freeTarget = "primary", freeZoom, 
   const layer = useRef<HTMLDivElement>(null);
   useEffect(() => () => { (window as any).__orbisPerf = undefined; }, []);
   return (
-    <div className="scene-wrap">
+    <div className="scene-wrap" style={paused ? { visibility: "hidden" } : undefined}>
     <Canvas
+      frameloop={paused ? "never" : "always"}
       dpr={[1, quality.dpr]}
       gl={{ antialias: !compact, logarithmicDepthBuffer: true, powerPreference: "high-performance" }}
       camera={{ fov: 42, near: 1e-7, far: 3000, position: [0, 6, 24] }}
@@ -693,7 +711,7 @@ export function OrbitalScene({ mission, mode, freeTarget = "primary", freeZoom, 
       style={{ background: "#000" }}
     >
       <World missionRef={ref} sessionKey={mission.session} mode={mode} freeTarget={freeTarget} freeZoom={freeZoom} quality={quality} overlays={overlays} perf={perf}
-        onTextureStatus={onTextureStatus} layer={layer} onSkyStatus={onSkyStatus} />
+        onTextureStatus={onTextureStatus} layer={layer} onSkyStatus={onSkyStatus} environment={environment} />
     </Canvas>
     <div className="label-layer" ref={layer} />
     </div>

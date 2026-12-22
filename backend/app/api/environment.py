@@ -32,7 +32,7 @@ async def orbits(request: Request):
     _require("extended_solar_system")
     try:
         jd, _ = service.session_jd(request.app.state.sessions.default)
-        return {"unit": "au", "orbits": service.orbits(jd), "model": service.MODELS["planets"]}
+        return {"unit": "au", "orbits": service.orbits(jd), "moon_path_km": service.moon_path_km(jd), "model": service.MODELS["planets"]}
     except service.Unavailable as exc:
         raise HTTPException(503, str(exc))
 
