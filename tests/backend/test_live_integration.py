@@ -262,6 +262,21 @@ def test_two_clients_share_live_states_and_actions_need_token(tmp_path):
         sim.__exit__(None, None, None); gs.__exit__(None, None, None)
 
 
+def test_batched_propagation_equals_one_call(tmp_path):
+    import numpy as np
+    from sgp4.api import SatrecArray
+
+    from app.live import proximity as P
+    from app.live.elements import jd_of
+    m = monitor(tmp_path)
+    m.sets = m.sets * 14  # more than two batches, ending in a partial one
+    t0 = datetime.now(timezone.utc)
+    offs, r, e = P._teme_states(m, t0, 7200, 30)
+    jd, fr = jd_of(t0)
+    e1, r1, _ = SatrecArray([s.satrec for s in m.sets]).sgp4(np.full(offs.shape, jd), fr + offs / 86400.0)
+    assert len(m.sets) > 64 and np.array_equal(r, r1, equal_nan=True) and np.array_equal(e, e1)
+
+
 def test_proximity_excludes_docked_objects_and_finds_planted_approach(tmp_path):
     from app.live import proximity as P
     m = monitor(tmp_path)
