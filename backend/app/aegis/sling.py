@@ -171,6 +171,7 @@ def study() -> dict:
     ev = [("start", "The arm starts to turn", -SPIN_S, "The air has been pumped out of the chamber. An electric motor turns the arm for an hour."),
           ("ten", "Already 1,000 g", -SPIN_S * (1 - 1000 / m["g"]), "Six minutes in. A person of 70 kg would weigh as much as 70 tonnes."),
           ("half", "Half of the final load", -SPIN_S / 2, f"{spin(-SPIN_S / 2)['rpm']:.0f} turns a minute. The arm pulls outwards harder and harder."),
+          ("quarter", "Fifteen minutes to go", -900.0, f"{spin(-900)['rpm']:.0f} turns a minute, {spin(-900)['v_m_s'] * 3.6:,.0f} km/h. The projectile flies along the wall faster than any fighter jet."),
           ("full", "Full speed", -5.0, f"{m['turns_per_s']:.0f} turns every second. The projectile pulls on the arm like {round(m['pull_tonnes'], -3):,.0f} tonnes."),
           ("release", "Let go!", 0.0, f"The clamp opens within {m['timing_us']:.0f} millionths of a second, or the throw goes wide. A counterweight drops at the same instant, or the bearing would be torn out."),
           ("burst", "Through the cover", TUNNEL_M / V, f"It bursts through a thin cover into thick air at {V * 3.6:,.0f} km/h. The nose meets {peak['q_kpa'] / 1000:.0f} MPa, thirty times the air pressure we live in."),

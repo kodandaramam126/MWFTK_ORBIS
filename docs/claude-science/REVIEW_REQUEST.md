@@ -19,6 +19,8 @@ Work in two steps. **Do step 1 without opening `2_our_answers.json` or the resul
 7. **Rocket.** Three solid stages: propellant 87, 7.7 and 4.5 t; burn times 114.6, 124.0 and 103.9 s; ignition at 0, 123.7 and 394.0 s; about 119 t at lift-off; launch azimuth 135° from 13.7° N into a 450 km, 37.2° orbit. Which altitudes do you expect at 158.4 and 394 s? ISRO publishes 149 and 429 km.
 8. **Break-up.** NASA Standard Breakup Model, 905 kg destroyed: fragments of 10 cm or more? What share would still orbit 3.9 years after a break-up at 790 km?
 
+9. **Sling to orbit.** A 10 t projectile, 1.1 m wide, drag coefficient 0.12, leaves at 2222 m/s and 45° from 100 m height. Speed at 60 km? It then drops a 1.5 t shell and has two stages: 5.4 t of propellant at 320 s with 1.08 t empty, and 1.516 t at 330 s with 0.304 t empty. Can it bring 200 kg into a 450 km orbit? Which of these numbers is least believable for hardware that must survive 10,000 g?
+
 ## Step 2: compare and criticise
 
 Open `2_our_answers.json`, then the code in `backend/app/aegis`. `python scripts/physics-audit.py` repeats our own checks. Please answer:

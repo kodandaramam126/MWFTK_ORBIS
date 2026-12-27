@@ -18,7 +18,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "backend"))
 import numpy as np  # noqa: E402
 
-from app.aegis import debris as d, decision, lab, launch as L, physics as ph, spacecraft as sc  # noqa: E402
+from app.aegis import debris as d, decision, lab, launch as L, physics as ph, sling as sl, spacecraft as sc  # noqa: E402
 from app.aegis.catalogue import SCENARIOS, THRUSTERS  # noqa: E402
 from app.environment import ephemeris as eph  # noqa: E402
 from app.environment.illumination import intervals, visible_fraction  # noqa: E402
@@ -162,6 +162,17 @@ check("Launch", "Load in the sling", st["sling"]["g"], 10000, "g", 0.02, "refere
 spiral = st["raise"]
 check("Launch", "Xenon for the climb from 450 to 550 km", spiral["xenon_kg"] * 1000, 250000 * (1 - math.exp(-spiral["delta_v_m_s"] / (1500 * 9.80665))), "g", 0.05, "formula", "slow-spiral formula")
 
+s2 = sl.study()
+mach, k = s2["machine"], sl.FIBRE["density"] * sl.W ** 2 / (2 * sl.FIBRE["stress"])
+check("Sling", "Carbon fibre in the arm", mach["arm_kg"] / 1000, sl.FIBRE["density"] * mach["arm_tip_m2"] * math.exp(k * sl.R ** 2) * math.sqrt(math.pi / k) / 2 * math.erf(math.sqrt(k) * sl.R) / 1000, "t", 0.001, "formula", "equal-stress arm, solved exactly")
+beta = sl.MASS / (sl.CD * math.pi * sl.DIAMETER ** 2 / 4)
+column = (L.air(100)[0] - L.air(60000)[0]) / 9.8  # kg of air above each square metre
+by_hand = math.sqrt(sl.V ** 2 * math.exp(-column / (beta * math.sin(math.radians(sl.ANGLE)))) - 2 * 9.71 * 59900)
+check("Sling", "Speed left at 60 km height", sl.V - s2["coast_loss_m_s"], by_hand, "m/s", 0.02, "formula", "Allen-Eggers air braking plus the climb")
+near = lambda t: min(s2["rows"], key=lambda x: abs(x["t"] - t))  # noqa: E731
+a1, a2 = near(s2["marks"]["sep1"]), near(s2["marks"]["on2"])
+check("Sling", "Speed after coasting to the second engine start", a2["v_m_s"], math.sqrt(a1["v_m_s"] ** 2 + 2 * MU_EARTH * 1e9 * (1 / (R_EARTH * 1e3 + a2["h_km"] * 1e3) - 1 / (R_EARTH * 1e3 + a1["h_km"] * 1e3))), "m/s", 0.001, "formula", "energy is kept without engine and air")
+
 # ---- debris
 f = d.fragments("collision", 5000, 0.1, False, np.random.default_rng(2), 100000)
 check("Debris", "Fragments over 20 cm in a simulated break-up", np.sum(f["size_m"] >= 0.2), len(f["size_m"]) * (0.2 ** -1.71 - 1) / (0.1 ** -1.71 - 1), "pieces", 0.08, "formula", "NASA Standard Breakup Model")
@@ -178,6 +189,7 @@ GAPS = [
     ("Break-up clouds", "Without the solar cycle, sunlight pressure and tumbling, too many fragments are lost early and too many fly high.", "The two rows marked 'differs' show how much."),
     ("Rocket details", "Empty masses, motor efficiency, drag and steering of the SSLV are not published and were estimated.", "The flight fits the real one, but is not a mission design. Wind, bending and vibration are missing."),
     ("Strength limits", "Allowed loads of mirror, bearings, bolts and walls are typical values. No structural analysis was made.", "The sling's verdict is safe, because loads exceed the limits 6 to 77 times. A real design needs tests."),
+    ("Sling details", "The projectile's masses, engines and drag, the arm's material and the clamp that stops the tumbling are our estimates. No sling has reached orbit.", "The flight shows what would be needed, not that it can be built."),
     ("Spacecraft design", "Part masses and efficiencies are typical assumptions. Nothing has been built, tested or reviewed by a space agency.", "It is a first concept with 14 % margin."),
     ("AI risk models", "One automatic test fails, because the trained model files on this computer are older than the code.", "Predictions work, but these files should be renewed."),
 ]

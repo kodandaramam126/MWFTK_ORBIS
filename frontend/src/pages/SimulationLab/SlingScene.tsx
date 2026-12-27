@@ -5,6 +5,7 @@ import { Suspense, useEffect, useMemo, useRef, type MutableRefObject } from "rea
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { Environment, Lightformer, OrbitControls, useGLTF } from "@react-three/drei";
 import * as THREE from "three";
+import { mergeVertices } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { World } from "./LaunchScene";
 import { Plume, type PlumeLook } from "./Plume";
 import type { SlingRow, SlingStudy } from "./types";
@@ -58,14 +59,20 @@ function Hillside() {
     const nm = g.getAttribute("normal"), col = new Float32Array(p.count * 3), c = new THREE.Color(), grass = new THREE.Color("#4c5c2c"), dry = new THREE.Color("#7c7344"), rock = new THREE.Color("#6d6255"), sand = new THREE.Color("#b8a67c");
     for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), work = 1 - Math.min(1, Math.max(smooth(Math.abs(z), 62, 84), smooth(-x, 122, 140), smooth(x, 62, 76))); c.copy(grass).lerp(dry, smooth(fbm(x / 40, z / 40), 0.35, 0.65)).lerp(rock, Math.max(0.85 * smooth(1 - nm.getY(i), 0.3, 0.6), 0.8 * work)).lerp(sand, 1 - smooth(y, SEA + 2, SEA + 9)); c.multiplyScalar(0.82 + 0.4 * noise(x / 3, z / 3)); c.toArray(col, i * 3); }
     g.setAttribute("color", new THREE.BufferAttribute(col, 3));
-    const crown = new THREE.IcosahedronGeometry(1, 1), cp = crown.getAttribute("position") as THREE.BufferAttribute, cc = new Float32Array(cp.count * 3);
+    const ico = new THREE.IcosahedronGeometry(1, 2); ico.deleteAttribute("normal"); ico.deleteAttribute("uv"); const crown = mergeVertices(ico, 1e-3), cp = crown.getAttribute("position") as THREE.BufferAttribute, cc = new Float32Array(cp.count * 3);
     for (let i = 0; i < cp.count; i++) { const x = cp.getX(i), y = cp.getY(i), z = cp.getZ(i), k = 0.78 + 0.5 * noise(x * 3 + 9, z * 3 + y * 2 + 5); cp.setXYZ(i, x * k, y * k * 1.15 + 0.95, z * k); const l = 0.45 + 0.55 * smooth(y, -0.9, 0.8); cc.set([l, l, l], i * 3); }
     crown.setAttribute("color", new THREE.BufferAttribute(cc, 3)); crown.computeVertexNormals();
-    const M = 9000, t = new THREE.InstancedMesh(crown, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95 }), M), m = new THREE.Matrix4(), q = new THREE.Quaternion(), Y = new THREE.Vector3(0, 1, 0); let k = 0, a = 1;
+    const leaves = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95 });
+    leaves.onBeforeCompile = (x) => { // foliage: fine light and dark clumps and a ragged surface, fixed to each tree
+      x.vertexShader = x.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 vTree;").replace("#include <begin_vertex>", "#include <begin_vertex>\nvTree = position * 3.4 + instanceMatrix[3].xyz * 0.37;");
+      x.fragmentShader = x.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec3 vTree; float lh(vec3 p){ p=fract(p*.3183+.1); p*=17.; return fract(p.x*p.y*p.z*(p.x+p.y+p.z)); } float ln(vec3 x){ vec3 i=floor(x),f=fract(x); f=f*f*(3.-2.*f); return mix(mix(mix(lh(i),lh(i+vec3(1,0,0)),f.x),mix(lh(i+vec3(0,1,0)),lh(i+vec3(1,1,0)),f.x),f.y),mix(mix(lh(i+vec3(0,0,1)),lh(i+vec3(1,0,1)),f.x),mix(lh(i+vec3(0,1,1)),lh(i+vec3(1,1,1)),f.x),f.y),f.z); }")
+        .replace("#include <color_fragment>", "#include <color_fragment>\nfloat leaf = .55*ln(vTree*1.6)+.45*ln(vTree*4.1); diffuseColor.rgb *= .35 + 1.25*leaf;")
+        .replace("#include <normal_fragment_maps>", "#include <normal_fragment_maps>\nnormal = normalize(normal + .9*(vec3(ln(vTree*2.7+3.), ln(vTree*2.7+11.), ln(vTree*2.7+23.))-.5));"); };
+    const M = 12000, t = new THREE.InstancedMesh(crown, leaves, M), m = new THREE.Matrix4(), q = new THREE.Quaternion(), Y = new THREE.Vector3(0, 1, 0); let k = 0, a = 1;
     const rnd = () => { a = (a * 16807) % 2147483647; return a / 2147483647; };
-    for (let tries = 0; k < M && tries < 90000; tries++) { const d = 30 + 1100 * rnd() ** 1.35, f = rnd() * TAU, x = d * Math.cos(f), z = d * Math.sin(f), y = hill(x, z);
+    for (let tries = 0; k < M && tries < 110000; tries++) { const d = 30 + 1100 * rnd() ** 1.35, f = rnd() * TAU, x = d * Math.cos(f), z = d * Math.sin(f), y = hill(x, z);
       if ((x > -134 && x < 74 && Math.abs(z) < 82) || (x > -20 && x < 130 && Math.abs(z - 50) < 20) || y < SEA + 10 || fbm(x / 60 + 40, z / 60) < 0.36) continue;
-      const w = 2.6 + 3.6 * rnd(); m.compose(new THREE.Vector3(x, y - 0.4, z), q.setFromAxisAngle(Y, rnd() * TAU), new THREE.Vector3(w, w * (0.9 + 0.5 * rnd()), w)); t.setMatrixAt(k, m); t.setColorAt(k++, c.setHSL(0.22 + 0.07 * rnd(), 0.36 + 0.14 * rnd(), 0.16 + 0.1 * rnd())); }
+      const w = 1.9 + 2.7 * rnd() ** 1.5; m.compose(new THREE.Vector3(x, y - 0.4, z), q.setFromAxisAngle(Y, rnd() * TAU), new THREE.Vector3(w, w * (0.9 + 0.5 * rnd()), w)); t.setMatrixAt(k, m); t.setColorAt(k++, c.setHSL(0.22 + 0.07 * rnd(), 0.34 + 0.16 * rnd(), 0.13 + 0.08 * rnd())); }
     t.count = k; t.castShadow = true; t.receiveShadow = true; t.frustumCulled = false;
     return { ground: g, trees: t };
   }, []);
@@ -95,11 +102,11 @@ function Machine({ s, clock, roof }: { s: SlingStudy; clock: MutableRefObject<Sl
     return { ...o, fade };
   }, [scene]);
   useEffect(() => () => m.fade.forEach((x) => x.dispose()), [m]);
-  const ground = useRef<THREE.Group>(null), arm = useRef<THREE.Group>(null), craft = useRef<THREE.Group>(null), counter = useRef<THREE.Group>(null), blur = useRef<THREE.Mesh>(null), lamps = useRef<THREE.Group>(null), sun = useRef<THREE.DirectionalLight>(null), p1 = useRef(0), p2 = useRef(0), at = useMemo(() => new THREE.Vector3(), []), was = useRef<SlingView | "">(""), look = useMemo(() => new THREE.Vector3(), []), seen = useRef(0), turned = useRef(0);
+  const ground = useRef<THREE.Group>(null), arm = useRef<THREE.Group>(null), craft = useRef<THREE.Group>(null), counter = useRef<THREE.Group>(null), blur = useRef<THREE.Mesh>(null), lamps = useRef<THREE.Group>(null), sun = useRef<THREE.DirectionalLight>(null), p1 = useRef(0), p2 = useRef(0), at = useMemo(() => new THREE.Vector3(), []), was = useRef<SlingView | "">(""), look = useMemo(() => new THREE.Vector3(), []), seen = useRef(0), turned = useRef(0), burst = useRef(false);
   const disc = useMemo(() => new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, uniforms: { a: { value: 0 }, turn: { value: 0 }, load: { value: 1 } }, vertexShader: "#include <common>\n#include <logdepthbuf_pars_vertex>\nvarying vec2 p; void main(){ p=position.xy; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);\n#include <logdepthbuf_vertex>\n}",
-    fragmentShader: "#include <common>\n#include <logdepthbuf_pars_fragment>\nuniform float a,turn,load; varying vec2 p; void main(){\n#include <logdepthbuf_fragment>\nfloat r=length(p), th=atan(p.y,p.x)-turn; float streak=.72+.28*sin(th*2.+r*.05)*sin(th*5.-r*.03); float blade=clamp(2.4/(r*.35+1.6),0.,.8)*smoothstep(49.5,48.,r); float rim=load*smoothstep(1.,.35,abs(r-50.)); float d=max(blade*.75,rim*.62)*streak; gl_FragColor=vec4(mix(vec3(.045,.05,.06),vec3(.012),rim),d*a);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}" }), []);
+    fragmentShader: "#include <common>\n#include <logdepthbuf_pars_fragment>\nuniform float a,turn,load; varying vec2 p; void main(){\n#include <logdepthbuf_fragment>\nfloat r=length(p), th=atan(p.y,p.x)-turn; float streak=.72+.28*sin(th*2.+r*.05)*sin(th*5.-r*.03); float blade=clamp(2.4/(r*.35+1.6),0.,.8)*smoothstep(49.5,48.,r); float rim=load*smoothstep(1.,.35,abs(r-50.)); float d=max(blade*.9,rim*.8)*streak; gl_FragColor=vec4(mix(vec3(.045,.05,.06),vec3(.012),rim),d*a);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}" }), []);
   const heat = useMemo(() => new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, uniforms: { a: { value: 0 }, time: { value: 0 } }, vertexShader: "#include <common>\n#include <logdepthbuf_pars_vertex>\nvarying vec3 p, n, v; void main(){ p=position; n=normalize(normalMatrix*normal); vec4 q=modelViewMatrix*vec4(position,1.); v=normalize(-q.xyz); gl_Position=projectionMatrix*q;\n#include <logdepthbuf_vertex>\n}",
-    fragmentShader: "#include <common>\n#include <logdepthbuf_pars_fragment>\nuniform float a,time; varying vec3 p,n,v; void main(){\n#include <logdepthbuf_fragment>\nfloat x=clamp(-p.y/16.,0.,1.), rim=pow(1.-abs(dot(n,v)),1.6); float s=.8+.2*sin(p.y*5.+time*90.)*sin(atan(p.z,p.x)*7.+time*13.); vec3 c=mix(vec3(1.,.93,.8),vec3(1.,.42,.12),smoothstep(0.,.18,x)); c=mix(c,vec3(.55,.68,1.),smoothstep(.12,.7,x)); gl_FragColor=vec4(c*a*s*(rim*.75+.12)*(exp(-x*9.)*1.7+.16*(1.-x)),1.);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}" }), []);
+    fragmentShader: "#include <common>\n#include <logdepthbuf_pars_fragment>\nuniform float a,time; varying vec3 p,n,v; void main(){\n#include <logdepthbuf_fragment>\nfloat x=clamp(-p.y/16.,0.,1.), rim=pow(1.-abs(dot(n,v)),1.6); float s=.8+.2*sin(p.y*5.+time*90.)*sin(atan(p.z,p.x)*7.+time*13.); vec3 c=mix(vec3(1.,.93,.8),vec3(1.,.42,.12),smoothstep(0.,.18,x)); c=mix(c,vec3(.55,.68,1.),smoothstep(.12,.7,x)); gl_FragColor=vec4(c*a*s*(rim*.75+.12)*(exp(-x*9.)*1.7+.05*(1.-x)*(1.-x)),1.);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}" }), []);
   const shock = useMemo(() => new THREE.LatheGeometry(Array.from({ length: 40 }, (_, i) => { const x = (i / 39) ** 1.7 * 16; return new THREE.Vector2(0.03 + 0.24 * Math.sqrt(x) + 0.135 * x, 0.12 - x); }), 48), []);
   useEffect(() => () => { disc.dispose(); heat.dispose(); shock.dispose(); }, [disc, heat, shock]);
   useFrame(({ clock: k }, raw) => {
@@ -128,10 +135,13 @@ function Machine({ s, clock, roof }: { s: SlingStudy; clock: MutableRefObject<Sl
     if (sun.current) { const w = chase && at.length() > 400 ? 14 : 175, c = sun.current.shadow.camera; if (c.right !== w) { c.left = c.bottom = -w; c.right = c.top = w; c.updateProjectionMatrix(); } }
     const o = controls as any, cam = camera as THREE.PerspectiveCamera, fresh = was.current !== view; was.current = view;
     const fov = (f: number) => { if (Math.abs(cam.fov - f) > 1e-3) { cam.fov = f; cam.updateProjectionMatrix(); } };
-    if (view === "inside") { if (o) o.enabled = false; fov(68); cam.position.set(-14, 3.75, 33.5).applyAxisAngle(Z, tilt); cam.up.set(-Math.sin(tilt), Math.cos(tilt), 0); cam.lookAt(look.set(20, -1.6, 46).applyAxisAngle(Z, tilt)); }
+    if (view === "inside") { if (o) o.enabled = false; const wide = t < -9 || t > 1; fov(wide ? 62 : 68); cam.position.set(wide ? -33 : -14, wide ? 4.0 : 3.75, wide ? -31 : 33.5).applyAxisAngle(Z, tilt); cam.up.set(-Math.sin(tilt), Math.cos(tilt), 0); cam.lookAt((wide ? look.set(6, -3.2, 12) : look.set(20, -1.6, 46)).applyAxisAngle(Z, tilt)); }
     else if (view === "site") {
       if (fresh || cam.up.x !== 0) { cam.up.set(0, 1, 0); cam.position.set(-118, 96, 205); if (o) { o.target.set(4, 0, 6); o.enabled = true; o.minDistance = 90; o.maxDistance = 700; o.update(); } fov(36); }
-      if (t > mouth) { if (o) o.enabled = false; const d = at.distanceTo(cam.position), near = Math.min(1, (t - mouth) / 0.25); cam.lookAt(look.set(4, 0, 6).lerp(at, near)); fov(THREE.MathUtils.lerp(36, THREE.MathUtils.clamp(THREE.MathUtils.radToDeg(2 * Math.atan(38 / d)), 0.4, 36), near)); } else if (o && !o.enabled) { o.enabled = true; fov(36); }
+      if (t > 0.012) { // from the ridge beside the mouth of the tunnel: the burst, then the projectile through a zoom lens
+        if (o) o.enabled = false; cam.position.set(4, 72, 104); const d = at.distanceTo(cam.position), u = smooth(t, 0.15, 0.4);
+        cam.lookAt(look.set(48, 46, 50).lerp(at, u)); fov(THREE.MathUtils.lerp(42, THREE.MathUtils.clamp(THREE.MathUtils.radToDeg(2 * Math.atan(26 / d)), 0.4, 42), u)); burst.current = true;
+      } else if (burst.current) { burst.current = false; was.current = ""; if (o) o.enabled = true; fov(36); }
     } else { fov(40); if (fresh) { cam.up.set(0, 1, 0); if (o) { o.minDistance = 4; o.maxDistance = 400; o.target.set(0, 0, 0); o.enabled = true; } cam.position.set(4, 5, 21); o?.update(); } if (o && !free) o.target.set(0, 0, 0); }
   }, -1);
   const shells = useMemo(() => { let n = 0; for (const k of ["shell_L", "shell_R"] as const) m[k].traverse((x) => { if (x instanceof THREE.Mesh) n++; }); return n; }, [m]);
@@ -140,7 +150,7 @@ function Machine({ s, clock, roof }: { s: SlingStudy; clock: MutableRefObject<Sl
       <group ref={arm}><primitive object={m.arm} /><group position={[0, 0, s.arm_m]}><primitive object={m.clamp_L} /><primitive object={m.clamp_R} /></group></group>
       <group ref={counter}><primitive object={m.counter} /></group>
       <mesh ref={blur} material={disc} rotation={[-Math.PI / 2, 0, 0]} renderOrder={5}><ringGeometry args={[3, 51.5, 160, 1]} /></mesh>
-      <group ref={lamps}>{[[0, 3.6, 30], [28, 3.6, 34], [-30, 3.6, 24], [30, 3.6, -14], [-24, 3.6, -26]].map((p, i) => <pointLight key={i} position={p as [number, number, number]} intensity={420} distance={90} decay={1.7} color="#fff4e2" />)}</group>
+      <group ref={lamps}>{[[0, 3.6, 30], [28, 3.6, 34], [-30, 3.6, 24], [30, 3.6, -14], [-24, 3.6, -26]].map((p, i) => <pointLight key={i} position={p as [number, number, number]} intensity={170} distance={90} decay={1.7} color="#fff4e2" />)}</group>
     </group><Burst s={s} clock={clock} /></group>
     <group ref={craft}>{[m.shell_L, m.shell_R, m.one, m.two, m.cargo].map((o, i) => <primitive key={i} object={o} />)}
       <group position={[-6.5, 0, 0]} rotation={[0, 0, -Math.PI / 2]}><Plume look={FIRST} level={p1} /></group><group position={[1.38, 0, 0]} rotation={[0, 0, -Math.PI / 2]}><Plume look={SECOND} level={p2} /></group>

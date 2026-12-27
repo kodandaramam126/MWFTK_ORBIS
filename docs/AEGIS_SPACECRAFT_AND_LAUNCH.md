@@ -47,9 +47,31 @@ The arm would have to be 3.8 km long for the satellite to survive. Stronger wall
 
 The strength limits are typical values. The mirror, bearing, bolt and tank figures need a real structural analysis before anyone builds this.
 
+## The slingshot launch, live
+
+The page **The launch → The slingshot launch** shows a 100 m kinetic launcher from the first turn of the arm to orbit. Calculation: `backend/app/aegis/sling.py`. Scene: `SlingScene.tsx`. Model: `sling.glb`, built by `scripts/blender/build_aegis.py -- --only sling`.
+
+**Published:** the 100 m chamber, 8,000 km/h and about 200 kg of cargo. **Estimated by us:** everything else, above all the 10-tonne projectile and engines that survive 10,000 g.
+
+| | |
+|---|---|
+| Speed of the arm | 424 turns a minute |
+| Pull of the projectile | about 100,000 tonnes |
+| Carbon fibre in the arm | 100 t |
+| Electricity | 30 MWh, before losses |
+| Air pressure on the nose at the exit | 3.0 MPa |
+| Orbit | 450 km, 200 kg of cargo, 186 kg of propellant left |
+| Propellant | 6.9 t |
+
+A release at 45° needs the least propellant. The throw alone cannot reach orbit: two small engine stages do most of the work.
+
+**Load AEGIS-01** puts our satellite into the sling. Its telescope mirror fails 47 seconds after the start, at 131 g.
+
+Hard problems we did not solve: the clamp must open within 39 millionths of a second; the projectile still turns seven times a second when it is let go; a 42-tonne counterweight must be dropped at the same instant. Safety along the flight path was not studied.
+
 ## The proof
 
-`scripts/physics-audit.py` checks 31 numbers against flight data, trusted models, exact formulas, random trials and the 3D model itself. 29 agree. Two do not, and stay in the list: the break-up model loses fragments too early (71 % left after 3.9 years, NASA counted 84 % and 80 %).
+`scripts/physics-audit.py` checks 34 numbers against flight data, trusted models, exact formulas, random trials and the 3D model itself. 32 agree. Two do not, and stay in the list: the break-up model loses fragments too early (71 % left after 3.9 years, NASA counted 84 % and 80 %).
 
 The audit found a real mistake: the calculations used 1.14 m² for the satellite's front, but the 3D model showed 1.65 m². The telescope, the shield's overhang and the boxes on top had been left out. The design now says 1.63 m², and the AEGIS-01 mission uses it.
 

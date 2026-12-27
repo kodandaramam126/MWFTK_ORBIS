@@ -1,5 +1,5 @@
 {
- "generated_utc": "2026-12-27T08:17:55+00:00",
+ "generated_utc": "2026-12-27T11:59:17+00:00",
  "rows": [
   {
    "area": "Orbits",
@@ -366,6 +366,48 @@
    "url": null
   },
   {
+   "area": "Sling",
+   "what": "Carbon fibre in the arm",
+   "ours": 100.03796813103874,
+   "reference": 100.03796709054696,
+   "unit": "t",
+   "error": 1.0400968974977332e-08,
+   "relative": true,
+   "limit": 0.001,
+   "ok": true,
+   "kind": "formula",
+   "source": "equal-stress arm, solved exactly",
+   "url": null
+  },
+  {
+   "area": "Sling",
+   "what": "Speed left at 60 km height",
+   "ours": 1745.37,
+   "reference": 1739.235348244424,
+   "unit": "m/s",
+   "error": 0.0035272119795450863,
+   "relative": true,
+   "limit": 0.02,
+   "ok": true,
+   "kind": "formula",
+   "source": "Allen-Eggers air braking plus the climb",
+   "url": null
+  },
+  {
+   "area": "Sling",
+   "what": "Speed after coasting to the second engine start",
+   "ours": 4392.77,
+   "reference": 4392.770760523539,
+   "unit": "m/s",
+   "error": 1.7313071409841285e-07,
+   "relative": true,
+   "limit": 0.001,
+   "ok": true,
+   "kind": "formula",
+   "source": "energy is kept without engine and air",
+   "url": null
+  },
+  {
    "area": "Debris",
    "what": "Fragments over 20 cm in a simulated break-up",
    "ours": 908.0,
@@ -461,6 +503,11 @@
    "topic": "Strength limits",
    "what": "Allowed loads of mirror, bearings, bolts and walls are typical values. No structural analysis was made.",
    "effect": "The sling's verdict is safe, because loads exceed the limits 6 to 77 times. A real design needs tests."
+  },
+  {
+   "topic": "Sling details",
+   "what": "The projectile's masses, engines and drag, the arm's material and the clamp that stops the tumbling are our estimates. No sling has reached orbit.",
+   "effect": "The flight shows what would be needed, not that it can be built."
   },
   {
    "topic": "Spacecraft design",

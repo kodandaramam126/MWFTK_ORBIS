@@ -10,17 +10,20 @@ const RATES: [number, string][] = [[0.02, "50× slower"], [1, "Real time"], [10,
 
 /** Pace of the guided show: the hour of spin-up runs fast, the release in extreme slow motion. */
 export function pace(s: SlingStudy, t: number, satellite: boolean) {
-  if (satellite) return 20;
-  if (t < -s.spin_s + 20) return 3;
-  if (t < -8) return Math.min(150, Math.max(1, (-t - 6) * 2));
-  if (t < -0.12) return Math.min(1, Math.max(0.02, -t * 0.8 - 0.07));
-  if (t < 0.07) return 0.02;
-  if (t < 0.5) return 0.1;
+  if (satellite) return t < -s.spin_s + 8 || s.breaking.some((b) => t > b.t - 1.5 && t < b.t + 3) ? 1 : 25; // real time while a part gives way
+  if (t < -s.spin_s + 12) return 1.5;
+  if (t < -8) return Math.min(150, 1.5 + (t + s.spin_s - 12) * 0.8, Math.max(1, (-t - 6) * 2));
+  if (t < -0.17) return Math.min(1, Math.max(0.02, -t * 0.8 - 0.11));
+  if (t < -0.1) return 0.02;
+  if (t < -0.016) return 0.06;
+  if (t < 0.045) return 0.008;
+  if (t < 0.17) return 0.04;
+  if (t < 0.6) return 0.15;
   if (t < 12) return 1;
   for (const e of [s.marks.shell, s.marks.on1, s.marks.sep1, s.marks.on2, s.marks.out2 + 40]) if (t > e - 1.5 && t < e + 6) return 1;
   return 12;
 }
-export function guide(s: SlingStudy, t: number): SlingView { return t < -s.spin_s + 130 ? "inside" : t < -1500 ? "site" : t < 0.02 ? "inside" : t < 1.6 ? "site" : "chase"; }
+export function guide(s: SlingStudy, t: number): SlingView { return t < -s.spin_s + 200 ? "inside" : t < -1500 ? "site" : t < 0.016 ? "inside" : t < 0.17 ? "site" : "chase"; }
 /** The slider gives the moment of release far more room than the hour before it. */
 export function toTime(s: SlingStudy, x: number) { const e = slingEnd(s); return x < 0.35 ? -s.spin_s + (s.spin_s - 4) * (x / 0.35) : x < 0.5 ? -4 * (1 - (x - 0.35) / 0.15) ** 3 : x < 0.62 ? 6 * ((x - 0.5) / 0.12) ** 3 : 6 + (e - 6) * ((x - 0.62) / 0.38); }
 export function toSlider(s: SlingStudy, t: number) { const e = slingEnd(s); return t < -4 ? (0.35 * (t + s.spin_s)) / (s.spin_s - 4) : t < 0 ? 0.35 + 0.15 * (1 - Math.cbrt(-t / 4)) : t < 6 ? 0.5 + 0.12 * Math.cbrt(t / 6) : 0.62 + (0.38 * (t - 6)) / (e - 6); }

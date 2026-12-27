@@ -1,3 +1,6 @@
+import { pace, toSlider, toTime } from "../pages/SimulationLab/Sling";
+import { armAngle, armSpeed } from "../pages/SimulationLab/SlingScene";
+import type { SlingStudy } from "../pages/SimulationLab/types";
 import * as THREE from "three";
 import { render, screen, waitFor, fireEvent, cleanup } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
@@ -117,5 +120,22 @@ describe("AEGIS laboratory", () => {
     const row = (t: number, h: number, stage: number) => ({ t, h_km: h, down_km: t, v_m_s: 7640, air_m_s: 7300, vr_m_s: 0, pitch_deg: 0, thrust_kn: 0, drag_kn: 0, q_kpa: 0, mach: 0, g: 0, mass_kg: 1000 - t, stage, fairing: false }), s = { rows: [row(0, 0, 0), row(10, 20, 1), row(20, 450, 2)] } as any;
     expect(stateAt(s, 5).h_km).toBeCloseTo(10); expect(stateAt(s, 5).mass_kg).toBe(1000); // a stage change is a jump, not a ramp
     const later = stateAt(s, 120); expect(later.h_km).toBe(450); expect((later.down_km - 20) / 100).toBeCloseTo((7640 / (1 + 450 / 6378.137) - 319) / 1000, 6);
+  });
+});
+
+describe("sling launch", () => {
+  const s = { spin_s: 3600, omega: 44.44, arm_m: 50, breaking: [{ t: -3553 }], marks: { shell: 48.5, on1: 56.5, out1: 169, sep1: 172, on2: 281, out2: 453 } } as unknown as SlingStudy;
+  it("gives every moment one place on the slider", () => {
+    for (const t of [-3600, -1800, -4.1, -3, -0.05, 0.01, 2, 5.9, 6.1, 200, 540]) expect(toTime(s, toSlider(s, t))).toBeCloseTo(t, 4);
+  });
+  it("slows down for the release and never stands still", () => {
+    for (let t = -3600; t < 540; t += 0.37) expect(pace(s, t, false)).toBeGreaterThan(0);
+    expect(pace(s, 0.001, false)).toBeLessThan(0.01);
+    expect(pace(s, -1800, false)).toBe(150);
+  });
+  it("points the arm at the exit at the release, at full speed", () => {
+    expect(armAngle(s, 0)).toBeCloseTo(0);
+    expect(armAngle(s, 0.001) - armAngle(s, -0.001)).toBeCloseTo(0.002 * 44.44, 5);
+    expect(armSpeed(s, -1800)).toBeCloseTo(44.44 * Math.SQRT1_2, 5);
   });
 });
