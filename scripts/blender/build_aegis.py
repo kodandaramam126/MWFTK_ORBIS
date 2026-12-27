@@ -1,20 +1,25 @@
 """Build AEGIS-01, the proposed spacecraft, and a cutaway of its plasma engine.
 
-    blender --background --factory-startup --python scripts/blender/build_aegis.py -- --out frontend/public/assets/models [--render <folder>]
+    blender --background --factory-startup --python scripts/blender/build_aegis.py -- --out frontend/public/assets/models [--render <folder>] [--only sling]
 
 Original work made entirely by this script: no third-party meshes, textures or fonts. All dimensions come from
 backend/app/aegis/spacecraft.py, so the picture, the laboratory and the tests describe the same spacecraft.
 
 Outputs   aegis-01.glb       every part is an empty named "part_<id>" with its meshes below it; wings unfold through nested hinges
           hall-cutaway.glb   the Hall thruster with a quarter removed; parts "engine_<id>"
+          sling.glb          a kinetic launcher (chamber, arm, tunnel, buildings) and its projectile; parts "sling_<id>"
           launcher.glb       a rocket of the SSLV class with separable stages, nose cone and pad: "stage_<id>", "fairing_L/R", "pad"
 Axes      Blender +X flight direction, +Z zenith, wings along Y. In glTF / three.js: forward +X, up +Y, wings along Z.
 """
+import json
 import math
+import os
 import random
+import subprocess
 import sys
 import tempfile
 from pathlib import Path
+from types import SimpleNamespace
 
 import bmesh
 import bpy
@@ -630,7 +635,7 @@ def merge(root):
     """Join meshes that share a parent and a material: far fewer draw calls, same picture."""
     bpy.context.view_layer.update()
     dep = bpy.context.evaluated_depsgraph_get()
-    keep = [o for o in root.children_recursive if o.type == "EMPTY" and (o.name.startswith(("part_", "wing_", "yoke_", "hinge_", "engine_", "stage_", "fairing_", "pad")))]
+    keep = [o for o in root.children_recursive if o.type == "EMPTY" and (o.name.startswith(("part_", "wing_", "yoke_", "hinge_", "engine_", "stage_", "fairing_", "pad", "sling_")))]
     groups = {}
     for o in [o for o in root.children_recursive if o.type == "MESH"]:
         p = o.parent
@@ -668,16 +673,18 @@ def export(root, path):
     print(f"EXPORTED {path.name}: {path.stat().st_size / 1e6:.2f} MB, {tris} triangles, {sum(o.type == 'MESH' for o in root.children_recursive)} meshes")
 
 
-craft = spacecraft_model()
-merge(craft)
-export(craft, OUT / "aegis-01.glb")
+ONLY = arg("--only")
+if not ONLY:
+    craft = spacecraft_model()
+    merge(craft)
+    export(craft, OUT / "aegis-01.glb")
 
-engine = empty("HALL_ENGINE", at=(30, 0, 0))
-comps = {k: empty(f"engine_{k}", engine) for k in ("channel", "anode", "magnet", "coil", "cathode")}
-hall_engine(None, 270.0, lambda k: comps[k])
-hollow_cathode(comps["cathode"], (0.0, 0.097, 0.018), (R(24), 0, 0))
-merge(engine)
-export(engine, OUT / "hall-cutaway.glb")
+    engine = empty("HALL_ENGINE", at=(30, 0, 0))
+    comps = {k: empty(f"engine_{k}", engine) for k in ("channel", "anode", "magnet", "coil", "cathode")}
+    hall_engine(None, 270.0, lambda k: comps[k])
+    hollow_cathode(comps["cathode"], (0.0, 0.097, 0.018), (R(24), 0, 0))
+    merge(engine)
+    export(engine, OUT / "hall-cutaway.glb")
 
 
 # ------------------------------------------------------------------ the launcher and its pad
@@ -768,9 +775,223 @@ def launcher():
     return root
 
 
-rocket = launcher()
-merge(rocket)
-export(rocket, OUT / "launcher.glb")
+if not ONLY:
+    rocket = launcher()
+    merge(rocket)
+    export(rocket, OUT / "launcher.glb")
+
+
+# ------------------------------------------------------------------ the sling (kinetic launcher)
+def loft(name, rings, mat, parent, at=(0, 0, 0), uv=0.5):
+    """Skin over closed rings of points (all with the same number of points), with end caps."""
+    bm = bmesh.new()
+    v = [[bm.verts.new(p) for p in r] for r in rings]
+    n = len(v[0])
+    for a, b in zip(v, v[1:]):
+        for i in range(n):
+            bm.faces.new((a[i], a[(i + 1) % n], b[(i + 1) % n], b[i]))
+    bm.faces.new(v[0]); bm.faces.new(v[-1])
+    layer = bm.loops.layers.uv.new("UVMap")
+    for f in bm.faces:
+        for l in f.loops:
+            l[layer].uv = ((l.vert.co.x + l.vert.co.z) * uv, l.vert.co.y * uv)
+    return finish(bm, name, mat, parent, at, smooth=40)
+
+
+def sling_model():
+    """A 100 m kinetic launcher. Sizes that matter (arm, tunnel, projectile) come from backend/app/aegis/sling.py; the look is ours.
+    The chamber lies flat here: +X is the throw, +Z the axis of the arm, the projectile lets go at y = -50. The page tilts it."""
+    code = "import json; from app.aegis import sling as s; print(json.dumps({**{k: getattr(s, k) for k in ('MASS', 'W', 'R', 'ANGLE', 'TUNNEL_M', 'DIAMETER', 'LENGTH', 'FIBRE')}, 'can': s.cargo()}))"
+    python = next(p for p in (ROOT / ".venv/Scripts/python.exe", ROOT / ".venv/bin/python") if p.exists())  # Blender's own Python has no scipy
+    env = {k: v for k, v in os.environ.items() if not k.startswith("PYTHON")}
+    sl = SimpleNamespace(**json.loads(subprocess.run([str(python), "-c", code], cwd=ROOT / "backend", env=env, capture_output=True, text=True, check=True).stdout))
+    root = empty("SLING", at=(200, 0, 0))
+    P = {k: empty(f"sling_{k}", root) for k in ("body", "roof", "arm", "counter", "clamp_L", "clamp_R", "tunnel", "cover", "legs", "town", "shell_L", "shell_R", "one", "two", "cargo")}
+    IN, H, gap0, gap1 = 53.0, 4.6, -80.0, -64.0
+    # floor and wall
+    b = P["body"]
+    lathe("floor", [(0, -H - 0.9), (IN + 1.6, -H - 0.9), (IN + 1.6, -H - 0.1), (IN, -H), (0, -H)], "white", b, seg=192)
+    for r0 in (12, 25, 38, 48):
+        lathe("floor_ring", [(r0 - 0.12, -H), (r0 - 0.1, -H + 0.05), (r0 + 0.1, -H + 0.05), (r0 + 0.12, -H)], "alu_dark", b, seg=160)
+    lathe("wall", [(IN, -H), (IN, H), (IN + 1.1, H), (IN + 1.1, -H)], "white", b, seg=192, sweep=360 - (gap1 - gap0), start=gap1, closed=True)
+    for k in range(72):
+        a = 2 * math.pi * (k + 0.5) / 72
+        d = math.degrees(a) - 360 if a > math.pi else math.degrees(a)
+        if not gap0 - 1 < d < gap1 + 1:
+            box("wall_rib_in", (0.35, 0.28, 2 * H), "alu", b, ((IN - 0.16) * math.cos(a), (IN - 0.16) * math.sin(a), 0), (0, 0, a), bevel=0)
+            box("wall_rib_out", (0.9, 0.35, 2 * H + 1.2), "white", b, ((IN + 1.5) * math.cos(a), (IN + 1.5) * math.sin(a), 0), (0, 0, a), bevel=0)
+            if k % 2 == 0:
+                box("lamp", (0.12, 1.9, 0.28), "lamp", b, ((IN - 0.1) * math.cos(a + 0.0436), (IN - 0.1) * math.sin(a + 0.0436), 2.9), (0, 0, a + 0.0436), bevel=0)
+    for z in (-H - 0.5, H + 0.5):
+        lathe("rim", [(IN + 1.0, z - 0.5), (IN + 2.5, z - 0.5), (IN + 2.5, z + 0.5), (IN + 1.0, z + 0.5)], "alu", b, seg=192, closed=True)
+    cyl("motor", 7.0, 4.0, "alu_dark", b, (0, 0, -H - 2.8), seg=64, bevel=0.3)
+    cyl("bearing", 3.6, 2.6, "steel", b, (0, 0, -H + 1.1), seg=64, bevel=0.15)
+    # catcher for the counterweight: a tunnel full of sand on the other side
+    box("catcher", (34, 9.5, 9.6), "concrete", b, (-64, 12, 0), bevel=0.5)
+    for x in (-52, -58, -64, -70, -76):
+        box("catcher_rib", (0.9, 10.3, 10.4), "concrete", b, (x, 12, 0), bevel=0.15)
+    # roof
+    t = P["roof"]
+    lathe("roof", [(0, H), (IN + 1.6, H), (IN + 1.6, H + 0.5), (IN - 2, H + 1.0), (8, H + 2.6), (0, H + 2.7)], "white", t, seg=192)
+    for k in range(36):
+        a = 2 * math.pi * k / 36
+        box("roof_beam", (45.5, 0.42, 1.0), "white", t, (29.6 * math.cos(a), 29.6 * math.sin(a), H + 2.05), (0, math.atan2(1.6, 45), a), bevel=0.04, seg=1)
+        box("roof_beam_in", (47, 0.22, 0.3), "alu", t, (28.5 * math.cos(a), 28.5 * math.sin(a), H - 0.12), (0, 0, a), bevel=0)
+    for r0, z in ((16, H + 2.45), (30, H + 1.95), (43, H + 1.5)):
+        lathe("roof_ring", [(r0 - 0.35, z - 0.4), (r0 - 0.35, z + 0.42), (r0 + 0.35, z + 0.42), (r0 + 0.35, z - 0.4)], "alu", t, seg=144, closed=True)
+    cyl("hub_house", 8.2, 2.6, "alu_dark", t, (0, 0, H + 3.7), seg=72, bevel=0.35)
+    cyl("hub_cap", 5.2, 1.8, "white", t, (0, 0, H + 5.7), seg=64, bevel=0.5)
+    for k in range(8):
+        a = 2 * math.pi * k / 8
+        tube("vacuum_pipe", [(8 * math.cos(a), 8 * math.sin(a), H + 3.6), (12 * math.cos(a), 12 * math.sin(a), H + 3.7), (14 * math.cos(a), 14 * math.sin(a), H + 2.6)], 0.42, "steel", t)
+    label("VYOMA", 13, t, (0, 25, H + 3.02), (R(2), 0, 0), "ink")
+
+    # the arm: carbon fibre, its section follows equal stress (sling.machine)
+    m, rho = P["arm"], sl.FIBRE
+    pull = sl.MASS * sl.W ** 2 * sl.R
+    rings = []
+    for r in np.linspace(2.4, 47.4, 26):
+        area = pull / rho["stress"] * math.exp(rho["density"] * sl.W ** 2 * (sl.R ** 2 - r * r) / (2 * rho["stress"]))
+        w = math.sqrt(area * 1.9) * 1.06  # wide along the motion, flat across it
+        h = area / w
+        ring = []
+        for q in range(20):
+            a = 2 * math.pi * q / 20
+            c, s = math.cos(a), math.sin(a)
+            ring.append((w / 2 * math.copysign(abs(c) ** 0.45, c), -r, h / 2 * math.copysign(abs(s) ** 0.45, s)))
+        rings.append(ring)
+    loft("blade", rings, "carbon", m)
+    cyl("hub", 3.0, 3.4, "titanium", m, seg=72, bevel=0.25)
+    cyl("hub_top", 1.7, 5.4, "steel", m, (0, 0, 1.6), seg=48, bevel=0.2)
+    for k in range(20):
+        a = 2 * math.pi * k / 20
+        cyl("hub_bolt", 0.13, 0.16, "steel", m, (2.55 * math.cos(a), 2.55 * math.sin(a), 1.75), seg=6)
+    box("short_arm", (2.6, 6.0, 1.7), "carbon", m, (0, 5.0, 0), bevel=0.2)
+    box("ballast", (7.6, 3.2, 3.9), "alu_dark", m, (0, 9.1, 0), bevel=0.3)
+    for k in range(9):
+        box("ballast_plate", (7.75, 0.12, 4.02), "steel", m, (0, 7.85 + 0.31 * k, 0), bevel=0.02)
+    box("fork", (2.3, 1.5, 1.0), "titanium", m, (0, -48.0, 0), bevel=0.12)
+    for x in (-3.4, 0, 3.4):
+        box("beam_foot", (0.55, 0.9, 0.7), "titanium", m, (x, -48.9, 0), bevel=0.06)
+    box("beam", (8.0, 0.5, 0.75), "titanium", m, (0, -48.75, 0), bevel=0.08)
+    box("counter", (4.6, 2.2, 3.0), "orange", P["counter"], (0, 0, 0), bevel=0.25)
+    for x in (-1.5, 0, 1.5):
+        box("counter_band", (0.3, 2.3, 3.1), "steel", P["counter"], (x, 0, 0), bevel=0.03)
+    for nm, sgn in (("clamp_L", 1), ("clamp_R", -1)):  # two jaws; they pivot at the beam
+        for x in (-3.4, 0, 3.4):
+            pts = [(x, -0.62 - 0.66 * math.sin(R(q)) + 0.0, sgn * (0.62 * math.cos(R(q)) if q > 0 else 0.62)) for q in (-55, -20, 15, 50, 80)]
+            tube("jaw", [(x, 0.45, sgn * 0.3)] + pts, 0.1, "steel", P[nm])
+
+    # exit tunnel along y = -50
+    u, T = P["tunnel"], sl.TUNNEL_M
+    lathe("tube", [(2.2, 13.0), (2.2, T), (2.6, T), (2.6, 13.0)], "white", u, (0, -50, 0), "x", seg=72, closed=True)
+    for x in np.arange(24.5, T - 1, 3.5):
+        lathe("hoop", [(2.6, x - 0.16), (2.95, x - 0.16), (2.95, x + 0.16), (2.6, x + 0.16)], "alu", u, (0, -50, 0), "x", seg=72, closed=True)
+    for x in (31.0, 45.0):  # fast doors that shut behind the projectile
+        for sgn in (-1, 1):
+            box("door_drive", (1.5, 2.6, 4.6), "alu_dark", u, (x, -50, sgn * 4.7), bevel=0.2)
+            box("door_band", (1.6, 2.7, 0.35), "orange", u, (x, -50, sgn * 5.3), bevel=0.05)
+    lathe("mouth", [(2.2, T - 0.1), (2.2, T + 0.3), (3.3, T + 0.3), (3.3, T - 1.3), (2.6, T - 1.3)], "orange", u, (0, -50, 0), "x", seg=72, closed=True)
+    for k in range(24):
+        a = 2 * math.pi * k / 24
+        cyl("mouth_bolt", 0.09, 0.14, "steel", u, (T + 0.36, -50 + 2.95 * math.cos(a), 2.95 * math.sin(a)), "x", seg=6)
+    lathe("cover", [(0, T + 0.12), (2.3, T + 0.04), (2.3, T), (0, T + 0.08)], "cloth", P["cover"], (0, -50, 0), "x", seg=72)
+
+    # legs and buildings stand upright on the hillside: +Z is up here, the origin is the middle of the chamber
+    g = P["legs"]
+    c = math.cos(R(sl.ANGLE))
+    for sx in (-42, -21, 0, 21, 42):
+        half = math.sqrt(max(0, 50 ** 2 - sx * sx))
+        for y in np.linspace(-half, half, 5 if abs(sx) < 40 else 3):
+            x = sx * c + 6.2 * c
+            top = sx * c - 6.2 * c
+            cyl("leg", 0.95, 24, "concrete", g, (x, y, top - 11.5), seg=20)
+            cyl("leg_head", 1.6, 0.8, "alu_dark", g, (x, y, top + 0.1), seg=20)
+    for d in (28, 42, 56):
+        cyl("tunnel_leg", 0.6, 20, "concrete", g, (d * c + 1.9, -50, d * c - 11.8), seg=16)
+    w = P["town"]  # a terrace at the foot of the dish; its ground is at z = -53
+    Z0 = -53.0
+    box("terrace", (78, 150, 7), "concrete", w, (-86, 0, Z0 - 3.5), bevel=0.3)
+    box("hall", (30, 66, 15), "white", w, (-72, -6, Z0 + 7.5), bevel=0.3)
+    box("hall_roof", (31, 67, 0.8), "alu_dark", w, (-72, -6, Z0 + 15.3), bevel=0.15)
+    for k in range(13):
+        box("hall_fin", (0.6, 0.5, 14.4), "alu", w, (-87.2, -36 + 5 * k, Z0 + 7.3), bevel=0)
+        if k < 12:
+            box("window", (0.25, 3.6, 3.0), "glass", w, (-87.05, -33.5 + 5 * k, Z0 + 10.2), bevel=0)
+            box("window", (0.25, 3.6, 3.0), "glass", w, (-87.05, -33.5 + 5 * k, Z0 + 4.6), bevel=0)
+    for k in range(5):
+        box("skylight", (22, 2.2, 1.0), "glass", w, (-72, -30 + 12 * k, Z0 + 16.0), bevel=0.1)
+    box("lift_shaft", (12, 13, 26), "alu_dark", w, (-52, -20, Z0 + 11), (0, R(20), 0), bevel=0.3)
+    box("office", (15, 30, 21), "white", w, (-78, 46, Z0 + 10.5), bevel=0.3)
+    for f in range(5):
+        box("office_glass", (15.2, 28, 2.2), "glass", w, (-78, 46, Z0 + 3 + 4 * f), bevel=0)
+    for k in range(4):  # flywheels that store the energy for the spin-up
+        cyl("store", 5.2, 7, "white", w, (-108, -50 + 13 * k, Z0 + 3.5), seg=48, bevel=0.4)
+        cyl("store_cap", 3.2, 1.2, "alu_dark", w, (-108, -50 + 13 * k, Z0 + 7.5), seg=40, bevel=0.2)
+    for k in range(3):
+        cyl("tank", 3.2, 11, "alu", w, (-108, 22 + 9 * k, Z0 + 5.5), seg=40, bevel=0.8)
+    lathe("mast", [(0.5, Z0), (0.14, Z0 + 42), (0, Z0 + 46)], "alu", w, (-58, 62, 0), seg=10)
+    for x, y in ((-99, 57), (-103, 57), (-107, 57), (-99, 64), (-107, 64)):
+        box("car", (2.0, 4.4, 1.5), "ink" if x % 2 else "white", w, (x, y, Z0 + 0.8), bevel=0.35)
+
+    # the projectile: nose along +X, origin at its middle
+    rad, L = sl.DIAMETER / 2, sl.LENGTH / 2
+    ogive = [(rad, -5.4), (rad, 2.9)] + [(rad * (1 - q ** 1.8), 2.9 + (L - 2.9) * q) for q in np.linspace(0.06, 0.985, 22)]
+    tail = [(0.40, -L), (rad, -5.4)]
+    inner = [(max(0.0, r - 0.03), x) for r, x in tail + ogive]
+    for nm, st in (("shell_L", 0.0), ("shell_R", 180.0)):
+        p = P[nm]
+        lathe("shell", tail + ogive, "carbon", p, axis="x", seg=72, sweep=180.0, start=st, smooth=50)
+        lathe("lining", list(reversed(inner)), "cloth", p, axis="x", seg=72, sweep=180.0, start=st, smooth=50)
+        lathe("tip", [(0.075, L - 0.42), (0.04, L - 0.12), (0.0, L)], "niobium", p, axis="x", seg=32, sweep=180.0, start=st, smooth=60)
+        for a in (st + 45, st + 135):
+            bm = bmesh.new()
+            prof = [(0.44, -L + 0.05), (1.12, -L - 0.15), (1.12, -L + 0.55), (rad - 0.01, -L + 2.3)]
+            v = [[bm.verts.new((x, r, q)) for r, x in prof] for q in (-0.022, 0.022)]
+            bm.faces.new(v[0]); bm.faces.new(v[1])
+            for i in range(4):
+                bm.faces.new((v[0][i], v[0][(i + 1) % 4], v[1][(i + 1) % 4], v[1][i]))
+            finish(bm, "fin", "alu_dark", p, rot=(R(a), 0, 0), smooth=0)
+    for y, turn, nm in ((-rad - 0.004, 0, "shell_R"), (rad + 0.004, 180, "shell_L")):
+        label("VYOMA", 0.55, P[nm], (-1.6, y, 0), (R(90), 0, R(turn)), "ink_white")
+
+    def bell(p, r0, r1, x, h):
+        wall = [(r0 + (r1 - r0) * math.sqrt(q), x - h * q) for q in np.linspace(0, 1, 14)]
+        lathe("bell", [(r0 * 1.6, x + 0.1)] + [(r + 0.012, q) for r, q in wall] + list(reversed(wall)), "niobium", p, axis="x", seg=56, smooth=60)
+    p = P["one"]
+    bell(p, 0.09, 0.33, -5.75, 0.75)
+    lathe("tank", [(0.1, -5.7), (0.36, -5.62), (0.49, -5.35), (0.49, 1.3)], "carbon", p, axis="x", seg=72)
+    for x in np.arange(-5.0, 1.3, 0.9):
+        lathe("tank_hoop", [(0.49, x - 0.03), (0.502, x - 0.02), (0.502, x + 0.02), (0.49, x + 0.03)], "titanium", p, axis="x", seg=72)
+    lathe("interstage", [(0.49, 1.3), (0.5, 1.32), (0.5, 2.0), (0.47, 2.0), (0.47, 1.3)], "alu_dark", p, axis="x", seg=72)
+    p = P["two"]
+    bell(p, 0.05, 0.27, 1.98, 0.6)
+    lathe("tank", [(0.05, 1.95), (0.34, 2.03), (0.49, 2.25), (0.49, 2.95), (0.478, 3.6), (0.455, 3.95), (0.3, 4.06), (0, 4.08)], "white", p, axis="x", seg=72)
+    lathe("tank_band", [(0.493, 2.4), (0.493, 2.62)], "gold", p, axis="x", seg=72)
+    p, k = P["cargo"], sl.can
+    r0 = k["diameter_m"] / 2
+    n = k["count"]
+    lathe("deck", [(0, 4.09), (0.44, 4.09), (0.44, 4.13), (0, 4.13)], "alu", p, axis="x", seg=48)
+    lathe("post", [(0.02, 4.1), (0.02, 4.82)], "alu", p, axis="x", seg=12)
+    for q in range(n):
+        layer, q7 = divmod(q, 7)
+        a = 2 * math.pi * q7 / 6 + layer * math.pi / 6
+        rr = 0.0 if q7 == 6 else 0.27
+        x = 4.28 + 0.30 * layer
+        prof = [(r0 * math.sin(e), -r0 * math.cos(e)) for e in np.linspace(0, math.pi, 25)]
+        lathe("canister", prof, "titanium", p, (x, rr * math.cos(a), rr * math.sin(a)), "x", seg=32, smooth=80)
+        lathe("belt", [(r0 + 0.001, -0.016), (r0 + 0.006, -0.012), (r0 + 0.006, 0.012), (r0 + 0.001, 0.016)], "orange", p, (x, rr * math.cos(a), rr * math.sin(a)), "x", seg=32)
+    for q in range(3):
+        a = 2 * math.pi * q / 3 + 0.26
+        tube("cage", [(4.1, 0.43 * math.cos(a), 0.43 * math.sin(a)), (4.45, 0.42 * math.cos(a), 0.42 * math.sin(a)), (4.8, 0.25 * math.cos(a), 0.25 * math.sin(a))], 0.012, "alu", p)
+    return root
+
+
+MAT["concrete"] = material("concrete", (0.46, 0.455, 0.44), 0.0, 0.88)
+MAT["lamp"] = material("lamp", (1, 1, 1), 0.0, 0.5, emit=(1.0, 0.97, 0.9))
+sling = sling_model()
+merge(sling)
+export(sling, OUT / "sling.glb")
 
 
 # ------------------------------------------------------------------ pictures

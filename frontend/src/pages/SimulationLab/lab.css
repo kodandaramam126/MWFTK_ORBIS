@@ -49,3 +49,5 @@
 .launch-events { list-style: none; margin: 12px 0 8px; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; } .lab .launch-events button { display: grid; text-align: left; font-size: 12.5px; padding: 5px 10px; line-height: 1.3; } .launch-events small { color: var(--soft); font-variant-numeric: tabular-nums; } .lab .launch-events button.done { border-color: #7952cc; } .lab .launch-events button[aria-current] { background: #7952cc73; border-color: #a58cf0; }
 .sling { width: 100%; max-height: 330px; } .lab-list { margin: 0; padding-left: 18px; display: grid; gap: 6px; } .lab-card.good { border-color: #0aac2370; background: #0d1f1a; }
 .lab td.wrap { white-space: normal; min-width: 260px; }
+.sling-parts { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 3px; font-size: 13.5px; color: #9fe0a8; } .sling-parts li { display: flex; gap: 6px; } .sling-parts li.bad { color: #ffb08a; } .sling-parts span { margin-left: auto; font-variant-numeric: tabular-nums; color: #b9c6de; }
+.show-stage.launch[aria-label="Sling launch"] { height: clamp(420px, calc(100vh - 306px), 860px); }

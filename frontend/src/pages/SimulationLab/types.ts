@@ -90,3 +90,11 @@ export interface LaunchStudy {
   steadiness: { max_q_kpa: number; nozzle_deg: number; nozzle_limit_deg: number; gravity_torque_mn_m: number; air_torque_mn_m: number; wheel_torque_mn_m: number; momentum_per_orbit: number; wheel_momentum: number };
 }
 export interface Audit { generated_utc: string; rows: { area: string; what: string; ours: number; reference: number; unit: string; error: number; relative: boolean; ok: boolean; kind: string; source: string; url: string | null }[]; gaps: { topic: string; what: string; effect: string }[] }
+export interface SlingRow { t: number; h_km: number; down_km: number; v_m_s: number; air_m_s: number; pitch_deg: number; thrust_kn: number; drag_kn: number; q_kpa: number; mach: number; g: number; mass_kg: number }
+export interface SlingStudy {
+  site: { name: string; lat_deg: number; lon_deg: number; height_m: number; azimuth_deg: number }; angle_deg: number; spin_s: number; omega: number; arm_m: number; counter_m: number; tunnel_m: number; mass_kg: number; shell_kg: number; cargo_kg: number;
+  machine: { rpm: number; turns_per_s: number; g: number; pull_tonnes: number; arm_kg: number; arm_root_m2: number; arm_tip_m2: number; counterweight_kg: number; counter_release_kg: number; counter_release_gj: number; energy_gj: number; energy_mwh: number; power_mw: number; tunnel_ms: number; turn_in_tunnel_deg: number; timing_us: number; tank_mpa: number };
+  cargo: { xenon_kg: number; diameter_m: number; wall_mm: number; shell_kg: number; count: number; xenon_total_kg: number; satellite_refills: number }; breaking: { part: string; why: string; g: number; t: number; after_s: number; rpm: number }[];
+  marks: { shell: number; on1: number; out1: number; sep1: number; on2: number; out2: number }; rows: SlingRow[]; events: { id: string; name: string; t: number; say: string }[]; peak_q_kpa: number; coast_loss_m_s: number; propellant_left_kg: number; propellant_kg: number; rocket_propellant_kg: number; delta_v_m_s: number;
+  final: { h_km: number; v_m_s: number; circular_m_s: number }; published: { source: { title: string; url: string } }; assumed: string[];
+}

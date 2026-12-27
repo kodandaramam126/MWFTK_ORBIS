@@ -9,7 +9,7 @@ from typing import Literal
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field
 
-from app.aegis import debris, decision, lab, launch, spacecraft
+from app.aegis import debris, decision, lab, launch, sling, spacecraft
 from app.aegis.catalogue import LIMITS, OTHERS, SCENARIOS, SOURCES, THRUSTERS, TRACKABLE_M
 from app.core.config import REPO_ROOT, get_settings
 
@@ -212,6 +212,12 @@ async def the_spacecraft():
 @router.get("/launch")
 def the_launch():
     return _study("launch", {}, lambda _: launch.study())
+
+
+@router.get("/sling")
+def the_sling():
+    """A sling launch from the first turn of the arm to orbit, carrying xenon canisters."""
+    return _study("sling", {}, lambda _: sling.study())
 
 
 @router.get("/proof")
