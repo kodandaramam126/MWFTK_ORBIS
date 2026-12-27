@@ -339,3 +339,13 @@ read its Close approaches list). Everything starts from real public data; nothin
 - **Avoidance planner finds no path**: the warning time is too short for the burn limit (1 m/s). Start the practice
   copy earlier (more minutes before the meeting).
 - **Digital Twin or Decision Center are empty**: no practice copy is loaded. Use **Plan avoidance** in the Simulator.
+
+## AEGIS debris laboratory
+
+Open **Laboratory** in the Home menu, or the link in the Simulator (`/simulation-lab`). It is separate from the live mission, and everything in it is hypothetical.
+
+1. Pick a scenario, A to I. Every strategy (plasma, chemical, drag, ducking, shield, and concepts) is simulated at once.
+2. The banner shows the recommended answer, or says that nothing works.
+3. Compare two strategies side by side: choose them above the two pictures, press play, and switch between **Encounter** (close up) and **Orbit**.
+4. Move the sliders and press **Run experiment**. **What matters most** changes the ranking, not the physics.
+5. Record your review and save the experiment as a file. LLUVIA can explain the latest result.

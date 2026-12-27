@@ -195,6 +195,7 @@ export function SpaceSimulator() {
           {features.eclipse_visualization && <Sunlight />}
         </>}
         <label className="cosmic-switch"><input type="checkbox" checked={cosmic} onChange={(e) => setCosmic(e.target.checked)} /> Cosmic background</label>
+        <Link className="hud-lab" to="/simulation-lab">AEGIS debris laboratory →</Link>
         <TwinHud />
         {!live && <div className="hud-toggles">
           {(["labels", "trajectories", "velocity", "tca", "uncertainty"] as (keyof Overlays)[]).map((k) => (

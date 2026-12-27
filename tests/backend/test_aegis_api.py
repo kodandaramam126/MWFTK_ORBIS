@@ -1,0 +1,60 @@
+import copy
+
+import pytest
+from fastapi.testclient import TestClient
+
+from app.core.config import get_settings
+from app.main import app
+
+
+@pytest.fixture
+def client():
+    with TestClient(app) as c:
+        yield c
+
+
+def test_config_lists_nine_labelled_scenarios(client):
+    b = client.get("/api/aegis/config").json()
+    assert [s["id"] for s in b["scenarios"]] == list("ABCDEFGHI")
+    for s in b["scenarios"]:
+        for k, (lo, hi) in b["limits"].items():
+            assert lo <= s["params"][k] <= hi, (s["id"], k)
+    assert b["others"]["laser"]["status"] == "concept" and b["others"]["abep"]["status"] == "experimental"
+
+
+def test_an_experiment_never_touches_the_mission(client):
+    s = app.state.sessions.default
+    s.load_scenario("SYN-A")
+    before = (s.revision, s.generation, len(s.manoeuvres), copy.deepcopy([(o.r, o.v) for o in s.objects.values()]))
+    r = client.post("/api/aegis/run", json={"scenario": "C"})
+    assert r.status_code == 200 and r.json()["provenance"] == "hypothetical_simulation" and r.json()["assumptions"]
+    assert (s.revision, s.generation, len(s.manoeuvres), [(o.r, o.v) for o in s.objects.values()]) == before
+
+
+def test_weights_change_the_choice_not_the_physics(client):
+    run = lambda w: client.post("/api/aegis/run", json={"scenario": "B", "weights": w}).json()  # noqa: E731
+    zero = dict.fromkeys(("risk", "propellant", "energy", "disruption", "orbit_change"), 0)
+    fuel, power = run({**zero, "propellant": 1}), run({**zero, "energy": 1})
+    assert fuel["selection"]["chosen"] == "ion" and power["selection"]["chosen"] == "chemical"
+    assert [s["pc"] for s in fuel["strategies"]] == [s["pc"] for s in power["strategies"]]
+
+
+@pytest.mark.parametrize("bad", [{"mass_kg": 5}, {"mass_kg": True}, {"nope": 1}, {"thrusters": ["warp"]}, {"thrusters": [[]]}, {"miss_rtn_m": [1, 2]},
+                                 {"sigma_sat_rtn_m": [0, 1, 1]}, {"area_min_m2": 10}, {"abep": 1}])
+def test_bad_parameters_are_refused(client, bad):
+    assert client.post("/api/aegis/run", json={"scenario": "A", "params": bad}).status_code == 422
+
+
+def test_unknown_scenario_weights_and_flag(client, monkeypatch):
+    assert client.post("/api/aegis/run", json={"scenario": "Z"}).status_code == 404
+    assert client.post("/api/aegis/run", json={"scenario": "C", "weights": {"luck": 1}}).status_code == 422
+    monkeypatch.setattr(get_settings(), "orbis_feature_aegis_lab", False)
+    assert client.get("/api/aegis/config").status_code == 404
+
+
+def test_lluvia_can_explain_the_latest_experiment(client):
+    from app.agent.tools import run_tool
+    client.post("/api/aegis/run", json={"scenario": "C"})
+    out, commands = run_tool("get_aegis_experiment", {}, app.state.sessions.default, app.state.live)
+    r = out["result"]
+    assert not commands and r["hypothetical"] and r["scenario"] == "C" and r["selection"]["verdict"] == "no_feasible_mitigation"

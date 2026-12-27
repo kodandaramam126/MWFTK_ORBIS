@@ -1,0 +1,54 @@
+import type { Vec3 } from "../../types/mission";
+
+export type Outcome = "meets_target" | "reduces_risk" | "no_benefit" | "not_possible" | "concept_only" | "survives_impact";
+export interface Strategy {
+  id: string; name: string; maturity: "operational" | "demonstrated" | "experimental" | "concept"; source: string | null; outcome: Outcome; reasons: string[];
+  pc: number | null; miss_km: number | null; delta_v_m_s: number; propellant_g: number; propellant_left_kg: number | null; energy_wh: number; action_h: number;
+  start_h: number | null; direction: string | null; delta_a_km: number; displacement_rtn_m: Vec3; intervals_h: [number, number][];
+  secondary: { nearest_km: number | null; at_h: number | null; new: number } | null; separation_km?: number[];
+  battery?: { start_h: number; step_h: number; soc: number[] }; detail: Record<string, any>;
+}
+export interface Params { [k: string]: any; miss_rtn_m: Vec3; sigma_sat_rtn_m: Vec3; sigma_debris_rtn_m: Vec3; thrusters: string[] }
+export interface Ranked { id: string; name: string; cost: number; parts: Record<string, number>; pareto: boolean }
+export interface LabResult {
+  scenario: string; params: Params; tracked: boolean; epoch_utc: string; strategies: Strategy[]; assumptions: string[]; seconds: number;
+  baseline: { pc: number; miss_km: number; tca_h: number; relative_speed_km_s: number; debris_offset_rtn_m: Vec3; relative_velocity_rtn_km_s: Vec3; period_min: number };
+  selection: { verdict: "strategy_found" | "no_feasible_mitigation" | "no_action_needed" | "protected"; chosen: string | null; best_partial?: string | null; ranking: Ranked[]; why: string[] };
+  replay: { t_h: number[]; sat_km: Vec3[]; deb_km: Vec3[]; grid_h: number[]; path_h: number[]; path_km: Vec3[]; sun_unit: Vec3; eclipses_h: [number, number][] };
+  lifetime: { id: string; name: string; years: number; avoidance_kg_per_year: number; drag_makeup_kg_per_year: number }[];
+}
+export interface LabConfig {
+  scenarios: { id: string; title: string; question: string; params: Params }[]; limits: Record<string, [number, number]>;
+  thrusters: Record<string, { name: string; thrust_n: number; isp_s: number; power_w: number | null; status: string; source: string; basis: string }>;
+  others: Record<string, { name: string; status: string; source: string | null }>; sources: Record<string, { title: string; url: string }>; weights: Record<string, number>; trackable_m: number;
+}
+
+export const OUTCOMES: Record<Outcome, { label: string; tone: "good" | "warn" | "bad" | "info" }> = {
+  meets_target: { label: "✓ Meets the target", tone: "good" }, survives_impact: { label: "✓ Survives the impact", tone: "good" }, reduces_risk: { label: "◐ Helps, not enough", tone: "warn" },
+  no_benefit: { label: "– No real benefit", tone: "bad" }, not_possible: { label: "✕ Not possible", tone: "bad" }, concept_only: { label: "◇ Concept only", tone: "info" },
+};
+export const PARTS: { key: string; label: string; hint: string; color: string }[] = [
+  { key: "risk", label: "Remaining risk", hint: "share of the allowed risk that remains", color: "#338ced" }, { key: "propellant", label: "Propellant", hint: "share of the tank per year, out and back", color: "#e76624" },
+  { key: "energy", label: "Electrical energy", hint: "share of the usable battery", color: "#00a888" }, { key: "disruption", label: "Interruption", hint: "hours of interrupted work", color: "#d28e05" },
+  { key: "orbit_change", label: "Orbit change", hint: "kilometres of altitude shift", color: "#e24d8b" },
+];
+
+const nice = (x: number, d: number) => x.toLocaleString("en-US", { maximumFractionDigits: d });
+/** "1 in 24,600": easier to grasp than 4.07e-5. */
+export function odds(p: number | null): string {
+  if (p == null) return "—";
+  if (p < 1e-12) return "practically zero";
+  const n = 1 / p, k = 10 ** (Math.floor(Math.log10(n)) - 2);
+  return n >= 1e9 ? `1 in ${nice(n / 1e9, n < 1e10 ? 1 : 0)} billion` : n >= 1e6 ? `1 in ${nice(n / 1e6, n < 1e7 ? 1 : 0)} million` : `1 in ${nice(Math.round(n / k) * k, 0)}`;
+}
+export const metres = (km: number | null) => (km == null ? "—" : km < 10 ? `${nice(km * 1000, 0)} m` : `${nice(km, 1)} km`);
+export const grams = (g: number) => (g === 0 ? "0" : g < 0.01 ? "< 0.01 g" : g < 1000 ? `${nice(g, g < 10 ? 2 : 0)} g` : `${nice(g / 1000, 2)} kg`);
+export const duration = (s: number) => (s <= 0 ? "—" : s < 1 ? "< 1 s" : s < 120 ? `${nice(s, s < 10 ? 1 : 0)} s` : s < 7200 ? `${nice(s / 60, 0)} min` : `${nice(s / 3600, 1)} h`);
+export const years = (y: number) => (y > 50 ? "over 50 years" : y >= 1 ? `${nice(y, 1)} years` : y * 365 >= 1 ? `${nice(y * 365, 0)} days` : "under a day");
+export const speed = (v: number) => (v === 0 ? "0" : v < 1 ? `${nice(v * 1000, v < 0.01 ? 2 : 1)} mm/s` : `${nice(v, 2)} m/s`);
+
+/** Propulsion bench: the rocket equation, and the time at constant thrust. */
+export function burn(mass: number, dv: number, tank: number, thrust: number, isp: number) {
+  const ve = isp * 9.80665, need = mass * (1 - Math.exp(-dv / ve)), flow = thrust / ve;
+  return { need_kg: need, seconds: need / flow, accel: thrust / mass, left_kg: tank - need, enough: need <= tank };
+}

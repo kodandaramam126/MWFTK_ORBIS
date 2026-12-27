@@ -54,10 +54,11 @@ class Settings(BaseSettings):
     orbis_feature_realistic_environment: bool = True
     orbis_feature_extended_solar_system: bool = True
     orbis_feature_eclipse_visualization: bool = True
+    orbis_feature_aegis_lab: bool = True  # Phase 12: the separate debris-mitigation laboratory at /simulation-lab
 
     @property
     def features(self) -> dict[str, bool]:
-        return {k: getattr(self, f"orbis_feature_{k}") for k in ("realistic_environment", "extended_solar_system", "eclipse_visualization")}
+        return {k: getattr(self, f"orbis_feature_{k}") for k in ("realistic_environment", "extended_solar_system", "eclipse_visualization", "aegis_lab")}
 
     @property
     def operator_token_is_default(self) -> bool:

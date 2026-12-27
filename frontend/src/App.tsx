@@ -1,6 +1,7 @@
 import { Route, Routes } from "react-router-dom";
 import { Home } from "./pages/Home/Home";
 import { SpaceSimulator } from "./pages/SpaceSimulator/SpaceSimulator";
+import { SimulationLab } from "./pages/SimulationLab/SimulationLab";
 import { StatusBadges } from "./components/StatusBadges";
 import { EventFeed, StateReadout } from "./components/StateReadout";
 import { GroundStationLayout, ModulePlaceholder } from "./pages/GroundStation/GroundStationLayout";
@@ -20,6 +21,7 @@ export function App() {
     <Routes>
       <Route path="/" element={<Home />} />
       <Route path="/simulator" element={<SpaceSimulator />} />
+      <Route path="/simulation-lab" element={<SimulationLab />} />
       <Route path="/ground-station" element={<GroundStationLayout />}>
         <Route index element={<MissionOverview />} />
         <Route path="cdm" element={<CdmIntelligence />} />
