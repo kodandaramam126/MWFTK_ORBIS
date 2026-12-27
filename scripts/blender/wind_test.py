@@ -118,6 +118,10 @@ first = {**blow(tree, R, 0), "area": silhouette(tree, R, 0)}
 tree, R = load("aegis-01.glb", 40)
 sun = [silhouette(tree, R, 0, z) for z in (0, 45, 90)]
 rays += N
-json_out = {"rays": rays, "speed_m_s": V, "accommodation": ACCOMMODATION, "pitch": PITCH, "wing": WING, "manta": {**grid, **out}, "aegis01": {"drag": round(first["drag"], 4), "area": round(first["area"], 4), "area_wings_to_sun": [round(q, 3) for q in sun]}}
+tree, R = load("aegis-01.glb", 0)
+duck = [silhouette(tree, R, 0, z) for z in (0, 45, 90)]  # the box with its wings edge-on
+tree, R = load("aegis-02.glb", 40)
+out["around_wings_to_sun"] = [{"azimuth": z, "area": round(silhouette(tree, R, 0, z), 4)} for z in (0, 30, 60, 90)]
+json_out = {"rays": rays, "speed_m_s": V, "accommodation": ACCOMMODATION, "pitch": PITCH, "wing": WING, "manta": {**grid, **out}, "aegis01": {"drag": round(first["drag"], 4), "area": round(first["area"], 4), "area_wings_to_sun": [round(q, 3) for q in sun], "area_ducking": [round(q, 3) for q in duck]}}
 (ROOT / "backend/app/aegis/manta_wind.json").write_text(json.dumps(json_out, indent=1), encoding="utf-8")
 print("WIND", json.dumps(json_out))

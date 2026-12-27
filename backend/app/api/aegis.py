@@ -189,8 +189,7 @@ class Dodge(BaseModel):
     azimuth_deg: float = Field(45, ge=0, le=90)
     miss_up_m: float = Field(10, ge=-500, le=500)
     miss_side_m: float = Field(40, ge=-2000, le=2000)
-    sigma_up_m: float = Field(0, ge=0, le=2000)  # 0: the typical value of real warnings
-    sigma_side_m: float = Field(0, ge=0, le=50000)
+    data_age_h: float = Field(8, ge=0, le=120)  # how many hours before the encounter the last radar warning was made
     debris_m: float = Field(0.5, ge=0.01, le=10)
     altitude_km: float = Field(550, ge=250, le=1200)
     target: float = Field(1e-6, ge=1e-7, le=1e-4)

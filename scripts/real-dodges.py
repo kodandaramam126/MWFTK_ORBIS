@@ -68,11 +68,10 @@ def _rect(m, C, w, h):
     return float((k * np.exp(-q / 2) * np.outer(W, W)).sum() * w * h / 4)
 
 
-# the real threats: last warning within a day and a chance of 1 in 100,000 or more for a satellite with a 5 m collision radius
-rows, S = [], manta.SHAPES
-for eid, e in last[(last.time_to_tca < 1) & (last.risk >= -5)].iterrows():
+def frame(e):
+    """Expected miss and its error in the plane across the approach (side, up), both satellites' own errors included."""
     vr, x = np.array([e[f"relative_velocity_{k}"] for k in KEYS]), np.array([e[f"relative_position_{k}"] for k in KEYS])
-    vo = math.sqrt(398600.4418e9 / (e.t_j2k_sma * 1000))
+    vo = math.sqrt(398600.4418e9 / (e["t_j2k_sma"] * 1000))
     T = vr + [0, vo, 0]
     T /= np.linalg.norm(T)
     N = np.cross([1, 0, 0], T)
@@ -83,23 +82,76 @@ for eid, e in last[(last.time_to_tca < 1) & (last.risk >= -5)].iterrows():
     up = np.array([1.0, 0, 0]) - s[0] * s
     up /= np.linalg.norm(up)
     B = np.stack([np.cross(s, up), up])
-    m, C2 = B @ x, B @ C @ B.T
-    if not np.isfinite(C2).all() or np.linalg.det(C2) <= 0 or C2[0, 0] > 1e10:
+    C2 = B @ C @ B.T
+    good = np.isfinite(C2).all() and np.linalg.det(C2) > 0 and C2[0, 0] < 1e10
+    return (B @ x, C2, abs(math.degrees(math.atan2(s[2], -s[1])))) if good else None
+
+
+def after(m, C, az, shape, d):
+    """Chance of a hit after a jump by d metres that comes out a little too short or too long."""
+    return chance(m - [0, d], C + np.diag([0, (manta.AIM * d) ** 2]), manta.SHAPES[shape](az))
+
+
+def plan(m, C, az, shape, target=1e-6):
+    """Smallest safe jump, up or down; None if none within 3 km."""
+    if after(m, C, az, shape, 0) <= target:
+        return 0.0
+    for d in np.concatenate([np.arange(5, 400, 5), np.arange(400, 3001, 25)]):
+        ok = [q for q in (d, -d) if after(m, C, az, shape, q) <= target]
+        if ok:
+            return float(min(ok, key=lambda q: after(m, C, az, shape, q)))
+    return None
+
+
+# the real threats: last warning within a day and a chance of 1 in 100,000 or more for a satellite with a 5 m collision radius
+rows = []
+for eid, e in last[(last.time_to_tca < 1) & (last.risk >= -5)].iterrows():
+    f = frame(e)
+    if f is None:
         continue
-    az = abs(math.degrees(math.atan2(s[2], -s[1])))
-    p = {k: chance(m, C2, f(az)) for k, f in S.items()}
-    jump = {}
-    for target in (1e-5, 1e-6):
-        for sgn in (1, -1):  # up or down, whichever is shorter
-            for dist in np.arange(0, 6001, 5.0):
-                if chance(m + [0, -sgn * dist], C2, S["flat"](az)) <= target:
-                    jump[target] = min(jump.get(target, 1e9), dist)
-                    break
-    rows.append({**p, "sig_up": math.sqrt(C2[1, 1]), "sig_side": math.sqrt(C2[0, 0]), "j5": jump.get(1e-5), "j6": jump.get(1e-6)})
+    m, C2, az = f
+    rows.append({**{k: after(m, C2, az, k, 0) for k in manta.SHAPES}, "sig_up": math.sqrt(C2[1, 1]), "sig_side": math.sqrt(C2[0, 0]), "jump": plan(m, C2, az, "turned"), "jump_box": plan(m, C2, az, "ducking")})
 r = pd.DataFrame(rows)
 print(r.describe(percentiles=[.1, .5, .9]).T.to_string())
-n6 = r.j6.dropna()
-out["threats"] = {"count": int(len(r)), "sigma_up_m": float(r.sig_up.median()), "sigma_side_m": float(r.sig_side.median()), "thinner": float((r.flat / r.boxy).median()), "total_circle": float(r.circle.sum()), "total_boxy": float(r.boxy.sum()), "boxy_safe": float((r.boxy <= 1e-6).mean()), "total_flat": float(r.flat.sum()),
-                  "safe_without_moving": float((r.flat <= 1e-6).mean()), "jump_m": {str(q): float(np.percentile(n6, q)) for q in (50, 75, 90, 95)}, "jump_possible": float(r.j6.notna().mean()), "jumps": [float(q) for q in np.percentile(n6, np.arange(0, 101, 2))]}
+out["threats"] = {"count": int(len(r)), "sigma_up_m": float(r.sig_up.median()), "sigma_side_m": float(r.sig_side.median()), "total": {k: float(r[k].sum()) for k in manta.SHAPES}, "safe_without_moving": {k: int((r[k] <= 1e-6).sum()) for k in manta.SHAPES},
+                  "jump_m": {str(q): float(np.percentile(r.jump.abs(), q)) for q in (50, 75, 90, 100)}, "jump_box_max_m": float(r.jump_box.abs().max()), "jump_possible": float(r.jump.notna().mean()), "jumps": [float(q) for q in np.percentile(r.jump.abs(), np.arange(0, 101, 2))]}
+
+# how old is the newest warning when the encounter comes?
+age = last.time_to_tca * 24
+gap = d.groupby("event_id").time_to_tca.diff().dropna() * 24
+out["age"] = {"median_h": float(age.median()), "between_updates_h": float(gap.median()), "within_1h": float((age < 1).mean()), "within_6h": float((age < 6).mean()), "within_24h": float((age < 24).mean())}
+own = d[d.time_to_tca < 1]
+out["own"] = {f"{n}_m": float(own[f"t_sigma_{k}"].median()) for n, k in (("up", "r"), ("along", "t"), ("side", "n"))}
+
+# the blind test: choose the jump with an old warning, then judge it with the last one, which the satellite did not see
+judge = last[last.time_to_tca < 0.25]
+blind, groups = [], dict(tuple(d[d.event_id.isin(judge.index)].groupby("event_id")))
+sets = {h: [i for i, g in groups.items() if ((g.time_to_tca >= h / 24) & (g.time_to_tca < (h + 12) / 24)).any()] for h in (8, 16, 24, 48, 72)}
+common = sorted(set.intersection(*map(set, sets.values())))  # the same events for every waiting time
+end = {i: frame(judge.loc[i]) for i in common}
+common = [i for i in common if end[i] is not None]
+need = {i: after(*end[i], "turned", 0) > 1e-6 for i in common}
+for h in (72, 48, 24, 16, 8):
+    n = {"jumps": 0, "needless": 0, "needed": 0, "held": 0, "missed": 0, "no_plan": 0}
+    risk, sizes = 0.0, []
+    for i in common:
+        g = groups[i]
+        e = g[g.time_to_tca >= h / 24].iloc[0].to_dict()
+        f = frame(e)
+        dist = plan(*f, "turned") if f is not None else None
+        if dist is None:
+            n["no_plan"] += 1
+            dist = 0.0
+        if dist:
+            n["jumps"] += 1
+            sizes.append(abs(dist))
+            n["needless"] += not need[i]
+        risk += after(*end[i], "turned", dist)
+        if need[i]:
+            n["needed"] += 1
+            n["held" if dist and after(*end[i], "turned", dist) <= 1e-6 else "missed"] += 1
+    blind.append({"h": h, **n, "risk": risk, "median_m": float(np.median(sizes)) if sizes else 0.0, "p90_m": float(np.percentile(sizes, 90)) if sizes else 0.0})
+out["blind"] = {"events": len(common), "needed": int(sum(need.values())), "risk_if_nothing": float(sum(after(*end[i], "turned", 0) for i in common)), "rows": blind}
+print(json.dumps({k: out[k] for k in ("age", "own", "blind")}, indent=0))
+print(json.dumps({k: v for k, v in out["threats"].items() if k != "jumps"}))
 (ROOT / "backend/app/aegis/real_warnings.json").write_text(json.dumps(out, indent=1, ensure_ascii=False), encoding="utf-8")
-print(json.dumps({k: v for k, v in out.items() if k != "errors"}, indent=0)[:3000])

@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef, type MutableRefObject } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
 import { Line, OrbitControls } from "@react-three/drei";
 import * as THREE from "three";
-import { CosmicSky } from "../../rendering/CosmicSky";
+import { StillSky } from "./Space";
 import { EnhancedEarth } from "../../rendering/environment/EnhancedEarth";
 import { eciToScene } from "../../simulation/orbit";
 import type { Vec3 } from "../../types/mission";
@@ -56,7 +56,7 @@ export function CloudScene({ c, epoch, playing }: { c: Cloud; epoch: MutableRefO
   const orbit = useMemo(() => Array.from({ length: 129 }, (_, k) => new THREE.Vector3(...eciToScene(position(6378.137 + c.params.altitude_km, 0, (c.params.inclination_deg * Math.PI) / 180, Math.PI / 6, 0, (k / 128) * 2 * Math.PI, 0)))), [c]);
   const orientation = useRef({ gmst: 0, sun: new THREE.Vector3(1, 0.35, 0.8) });
   return <Canvas dpr={[1, 1.5]} gl={{ antialias: true, logarithmicDepthBuffer: true, powerPreference: "high-performance" }} camera={{ fov: 42, near: 0.01, far: 6000, position: [15, 7, 15] }} style={{ background: "#04070e" }}>
-    <CosmicSky /><EnhancedEarth radius={6.371} segments={72} orientation={orientation} layers={{ atmosphere: true, clouds: true, lights: true }} />
+    <StillSky /><EnhancedEarth radius={6.371} segments={72} orientation={orientation} layers={{ atmosphere: true, clouds: true, lights: true }} />
     <Line points={orbit} color="#9fb4d8" lineWidth={1} transparent opacity={0.45} /><Fragments c={c} epoch={epoch} playing={playing} />
     <OrbitControls makeDefault enablePan={false} minDistance={7.5} maxDistance={70} />
   </Canvas>;

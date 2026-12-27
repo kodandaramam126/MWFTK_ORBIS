@@ -1,5 +1,5 @@
 {
- "generated_utc": "2026-12-27T14:30:30+00:00",
+ "generated_utc": "2026-12-27T15:16:18+00:00",
  "rows": [
   {
    "area": "Orbits",
@@ -522,10 +522,10 @@
   {
    "area": "AEGIS-02",
    "what": "Hits among 14 million futures",
-   "ours": 1017.0,
-   "reference": 975.45711170871,
+   "ours": 495.0,
+   "reference": 496.5517887360404,
    "unit": "futures",
-   "error": 0.042588123857664195,
+   "error": 0.0031251296868559653,
    "relative": true,
    "limit": 0.12,
    "ok": true,
@@ -642,7 +642,7 @@
   },
   {
    "topic": "Late dodging",
-   "what": "Position errors are those the warnings state; real ones are often larger. Only one or two objects are checked, not all traffic, and flight rules for decisions on board do not exist yet.",
+   "what": "Position errors are those the warnings state; real ones are often larger. In the blind test one of six real threats was not solved with data 8 hours old, and six is a small number. Only one or two objects are checked, not all traffic, and flight rules for decisions on board do not exist yet.",
    "effect": "The physics of the jump is right. Whether operators would allow it is open."
   },
   {

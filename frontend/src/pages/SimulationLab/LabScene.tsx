@@ -5,7 +5,7 @@ import { Suspense, useEffect, useMemo, useRef, type MutableRefObject } from "rea
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { Line, OrbitControls, useGLTF } from "@react-three/drei";
 import * as THREE from "three";
-import { CosmicSky } from "../../rendering/CosmicSky";
+import { StillSky } from "./Space";
 import { EnhancedEarth } from "../../rendering/environment/EnhancedEarth";
 import { gmst } from "../../simulation/environment/timeline";
 import { eciDirToScene, eciToScene } from "../../simulation/orbit";
@@ -129,7 +129,7 @@ function Orbit({ r, s, play, color }: { r: LabResult; s: Strategy | null; play: 
     orientation.current.gmst = gmst(Date.parse(r.epoch_utc) / 1000 + (p.t_h[i] + (p.t_h[i + 1] - p.t_h[i]) * (x - i)) * 3600);
   });
   return <>
-    <CosmicSky />
+    <StillSky />
     <EnhancedEarth radius={6.371} segments={72} orientation={orientation} layers={{ atmosphere: true, clouds: true, lights: true }} />
     <Line points={lines.sat} color="#9fb4d8" lineWidth={1.2} transparent opacity={0.65} /><Line points={lines.deb} color="#ff8b6b" lineWidth={1.2} transparent opacity={0.65} />
     {acts.map((a, i) => (a.length > 1 ? <Line key={i} points={a} color={color} lineWidth={5} /> : null))}

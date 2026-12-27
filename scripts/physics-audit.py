@@ -196,9 +196,9 @@ check("AEGIS-02", "Target seen from ahead, design against 3D model", sum(k_ * w_
 check("AEGIS-02", "Target seen from the side, design against 3D model", sum(k_ * w_ * h_ for k_, w_, h_ in mt.shape(90, 0)), W["manta"]["around"][6]["area"], "m²", 0.13, "geometry", "rays shot at the finished model")
 warm = math.sqrt(0.95 * 2 * 2 * 1.380649e-23 * 300 / (16 * 1.66053907e-27) / 7700 ** 2 + 0.05)
 check("AEGIS-02", "Drag coefficient broadside to the wind", W["manta"]["drag"][0][-1] / W["manta"]["area"][0][-1], 2 * (1 + 2 / 3 * warm), "", 0.04, "formula", "flat plate in free-molecular flow")
-fu = mt.futures({"minutes": 40, "azimuth_deg": 45, "miss_up_m": 10, "miss_side_m": 40, "sigma_up_m": 0, "sigma_side_m": 0, "debris_m": 0.5, "altitude_km": 550, "target": 1e-6, "second": False, "second_up_m": 0})
+fu = mt.futures({"minutes": 40, "azimuth_deg": 45, "miss_up_m": 10, "miss_side_m": 40, "data_age_h": 8, "debris_m": 0.5, "altitude_km": 550, "target": 1e-6, "second": False, "second_up_m": 0})
 cut = lambda half, mu, s: 0.5 * (math.erf((half - mu) / s / math.sqrt(2)) - math.erf((-half - mu) / s / math.sqrt(2)))  # noqa: E731
-check("AEGIS-02", "Hits among 14 million futures", fu["stay"], mt.FUTURES * sum(k_ * cut(w_ / 2, 40, fu["sigma_side_m"]) * cut(h_ / 2, 10, fu["sigma_up_m"]) for k_, w_, h_ in mt.shape(45, 0.5)), "futures", 0.12, "formula", "exact integral of the same errors")
+check("AEGIS-02", "Hits among 14 million futures", fu["stay"], mt.FUTURES * sum(k_ * cut(w_ / 2, 40, fu["sigma_side_m"]) * cut(h_ / 2, 10, fu["sigma_up_m"]) for k_, w_, h_ in mt.turned(45, 0.5)), "futures", 0.12, "formula", "exact integral of the same errors")
 
 # ---- debris
 f = d.fragments("collision", 5000, 0.1, False, np.random.default_rng(2), 100000)
@@ -218,7 +218,7 @@ GAPS = [
     ("Strength limits", "Allowed loads of mirror, bearings, bolts and walls are typical values. No structural analysis was made.", "The sling's verdict is safe, because loads exceed the limits 6 to 77 times. A real design needs tests."),
     ("Sling details", "The projectile's masses, engines and drag, the arm's material and the clamp that stops the tumbling are our estimates. No sling has reached orbit.", "The flight shows what would be needed, not that it can be built."),
     ("Xenon veil", "The shape of the jet, the speed of the valve and the precision of the flyby are assumed. How the push turns the dead object, and whether the new path is free, is not calculated.", "The size of the effect is right; that it can be done with this precision has not been shown."),
-    ("Late dodging", "Position errors are those the warnings state; real ones are often larger. Only one or two objects are checked, not all traffic, and flight rules for decisions on board do not exist yet.", "The physics of the jump is right. Whether operators would allow it is open."),
+    ("Late dodging", "Position errors are those the warnings state; real ones are often larger. In the blind test one of six real threats was not solved with data 8 hours old, and six is a small number. Only one or two objects are checked, not all traffic, and flight rules for decisions on board do not exist yet.", "The physics of the jump is right. Whether operators would allow it is open."),
     ("Spacecraft design", "Part masses and efficiencies are typical assumptions. Nothing has been built, tested or reviewed by a space agency.", "Both are first concepts, with 14 % and 9 % margin."),
     ("AI risk models", "One automatic test fails, because the trained model files on this computer are older than the code.", "Predictions work, but these files should be renewed."),
 ]

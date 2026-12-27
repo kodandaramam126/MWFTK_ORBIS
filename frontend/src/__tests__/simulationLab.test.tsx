@@ -2,6 +2,7 @@ import { pace, toSlider, toTime } from "../pages/SimulationLab/Sling";
 import { armAngle, armSpeed, GROUND, place, standing } from "../pages/SimulationLab/SlingScene";
 import { LAUNCH_DAY, skyTurn, sunAt, useZoom, ZoomButtons } from "../pages/SimulationLab/Space";
 import { FLYBY, guideView, moment, paths, SHOW, veilDensity } from "../pages/SimulationLab/VeilScene";
+import { oneIn } from "../pages/SimulationLab/Manta";
 import { T, trialPlace } from "../pages/SimulationLab/MantaScene";
 import { turnWings, type Craft } from "../pages/SimulationLab/craft";
 import type { Futures, SlingStudy, VeilStudy } from "../pages/SimulationLab/types";
@@ -205,4 +206,16 @@ describe("AEGIS-02 dodges", () => {
     turnWings({ wings: [L, R] } as unknown as Craft, 90); expect(L.rotation.z).toBeCloseTo(-Math.PI / 2); expect(R.rotation.z).toBeCloseTo(-Math.PI / 2);
     turnWings({ wings: [L, R] } as unknown as Craft, 0, 10); expect(L.rotation.z).toBeCloseTo(-R.rotation.z);
   });
+});
+
+describe("the simple way in", () => {
+  it("starts with one story and keeps the experiments one click away", async () => {
+    window.history.replaceState({}, "", "/simulation-lab"); serve(() => ({ body: result() })); open();
+    expect(await screen.findByText("A satellite that jumps out of the way of space junk")).toBeTruthy();
+    expect(screen.getByRole("navigation", { name: "Workspaces" }).querySelectorAll("button").length).toBe(6);
+    fireEvent.click(screen.getByRole("button", { name: "More experiments" }));
+    for (const name of [/Xenon Veil/, /Debris Dynamics/, /Mission AEGIS-01/, /Mitigation Arena/, /When to act/, /Physics checks/]) expect(screen.getByRole("button", { name })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: /Mitigation Arena/ })); expect(window.location.search).toBe("?view=arena"); expect(screen.getByRole("button", { name: /← More experiments/ })).toBeTruthy();
+  });
+  it("words chances so that anyone understands them", () => { expect(oneIn(1496, 14_000_605)).toBe("1 in 9,400"); expect(oneIn(5, 14_000_605)).toBe("1 in 2.8 million"); expect(oneIn(0, 14_000_605)).toBe("less than 1 in 14 million"); });
 });

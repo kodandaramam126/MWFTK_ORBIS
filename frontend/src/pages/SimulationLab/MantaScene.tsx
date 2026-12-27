@@ -26,7 +26,7 @@ export function trialPlace(f: Futures, u: number): [number, number] {
 }
 
 function Trial({ f, clock }: { f: Futures; clock: MutableRefObject<TrialClock> }) {
-  const craft = useCraft(MANTA_URL), sat = useRef<THREE.Group>(null), old = useRef<THREE.Group>(null), up = useRef(0), down = useRef(0), was = useRef(-1), wing = useRef(40), { controls } = useThree();
+  const craft = useCraft(MANTA_URL), sat = useRef<THREE.Group>(null), old = useRef<THREE.Group>(null), up = useRef(0), down = useRef(0), was = useRef(-1), wing = useRef(40), yaw = useRef(0), { controls } = useThree();
   const az = THREE.MathUtils.degToRad(f.params.azimuth_deg), from = useMemo(() => new THREE.Vector3(Math.cos(az), 0, Math.sin(az)), [az]), side = useMemo(() => new THREE.Vector3(-Math.sin(az), 0, Math.cos(az)), [az]);
   const { dots, streaks } = useMemo(() => {
     const all = f.show.flatMap((s, i) => s.map(([x, z]) => [x, z, i] as const)), n = all.length, p = new Float32Array(3 * n), c = new Float32Array(3 * n), k = new Float32Array(n), q = new Float32Array(6 * n), e = new Float32Array(2 * n), sd = new Float32Array(2 * n), v = new THREE.Vector3(), col = new THREE.Color();
@@ -46,6 +46,7 @@ function Trial({ f, clock }: { f: Futures; clock: MutableRefObject<TrialClock> }
   useFrame(({ camera, gl }, raw) => {
     const u = clock.current.u, dt = Math.min(raw, 0.05), [h, x] = trialPlace(f, u), jumpM = f.best_m ?? 0; sat.current!.position.set(x, h, 0);
     wing.current = glide(wing.current, u < T.calm + 0.8 || u > T.back - 1.2 ? 40 : 0, dt, 3.4); turnWings(craft, Math.abs(u - was.current) > 1 ? (u < T.calm + 0.8 || u > T.back - 1.2 ? 40 : 0) : wing.current);
+    const face = u > T.calm + 2 && u < T.back - 1.6 ? THREE.MathUtils.degToRad(f.turn_deg) : 0; yaw.current = Math.abs(u - was.current) > 1 ? face : glide(yaw.current, face, dt, 1.7); sat.current!.rotation.y = yaw.current; // a wing tip points at the debris
     const burn = (u > T.think && u < T.think + 0.9) || (u > T.back - 1.6 && u < T.back - 0.7), first = u < T.jump, wantUp = burn && jumpM !== 0 && (jumpM > 0) === first; // the second push stops the motion that the first one started
     up.current = glide(up.current, wantUp ? 1 : 0, dt, 16); down.current = glide(down.current, burn && jumpM !== 0 && !wantUp ? 1 : 0, dt, 16);
     const d = (dots.material as THREE.ShaderMaterial).uniforms, s = (streaks.material as THREE.ShaderMaterial).uniforms; d.show.value = smooth(u, T.snap, T.think - 1.5) * 1.1; d.fade.value = 1 - 0.75 * smooth(u, T.jump + 1, T.jump + 3) - 0.25 * smooth(u, T.pass, T.pass + 2); d.px.value = gl.getPixelRatio(); dots.visible = u > T.snap && u < T.pass + 2;
@@ -56,7 +57,7 @@ function Trial({ f, clock }: { f: Futures; clock: MutableRefObject<TrialClock> }
     if (o) { const aim = look.set(x * (0.5 + 0.5 * back) * (u > T.pass ? 1 : 1), h * (0.5 + 0.5 * back), 0); if (was.current < 0) camera.position.set(5.2, 2.4, 7.6); dir.copy(camera.position).sub(o.target).setLength(dist); if (key) o.target.copy(aim); else o.target.lerp(aim, 1 - Math.exp(-4 * dt)); camera.position.copy(o.target).add(dir); o.update(); }
     was.current = u;
   }, -1);
-  return <><group ref={sat}><primitive object={craft.root} />{[-1, 1].map((z) => <group key={z}><group position={[0, -0.17, z * 0.31]}><Plume look={CHEMICAL_PLUME} level={up} /></group><group position={[0, 0.17, z * 0.31]} rotation={[Math.PI, 0, 0]}><Plume look={CHEMICAL_PLUME} level={down} /></group></group>)}<group ref={tag}><Label at={new THREE.Vector3(0, -far * 0.075, 0)} text="AEGIS-02" color="#7fe39a" /><mesh renderOrder={14}><sphereGeometry args={[far * 0.012, 20, 14]} /><meshBasicMaterial color="#7fe39a" transparent opacity={0.45} depthWrite={false} blending={THREE.AdditiveBlending} /></mesh></group></group>
+  return <><group ref={sat}><primitive object={craft.root} />{[-1, 1].map((z) => <group key={z}><group position={[0, -0.17, z * 0.31]}><Plume look={CHEMICAL_PLUME} level={up} /></group><group position={[0, 0.17, z * 0.31]} rotation={[Math.PI, 0, 0]}><Plume look={CHEMICAL_PLUME} level={down} /></group></group>)}<group ref={tag}><Label at={new THREE.Vector3(0, -far * 0.075, 0)} text="Manta" color="#7fe39a" /><mesh renderOrder={14}><sphereGeometry args={[far * 0.012, 20, 14]} /><meshBasicMaterial color="#7fe39a" transparent opacity={0.45} depthWrite={false} blending={THREE.AdditiveBlending} /></mesh></group></group>
     <group ref={old}><Label at={new THREE.Vector3(0, far * 0.07, 0)} text="its old place" color="#8b96ab" /><mesh rotation={[-Math.PI / 2, 0, 0]}><ringGeometry args={[4.2, 4.5, 64]} /><meshBasicMaterial color="#9fb4d8" transparent opacity={0.65} side={THREE.DoubleSide} depthWrite={false} /></mesh></group>
     <primitive object={dots} /><primitive object={streaks} />{track.length > 1 && <group ref={line}><Line points={track} color="#7fe39a" lineWidth={1.6} transparent opacity={0.8} dashed dashSize={6} gapSize={4} /></group>}</>;
 }

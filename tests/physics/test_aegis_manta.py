@@ -11,7 +11,7 @@ from scipy.integrate import solve_ivp
 from app.aegis import manta as m
 
 ROOT = Path(__file__).resolve().parents[2]
-D = {"minutes": 40, "azimuth_deg": 45, "miss_up_m": 10, "miss_side_m": 40, "sigma_up_m": 0, "sigma_side_m": 0, "debris_m": 0.5, "altitude_km": 550, "target": 1e-6, "second": False, "second_up_m": 150}
+D = {"minutes": 40, "azimuth_deg": 45, "miss_up_m": 10, "miss_side_m": 40, "data_age_h": 8, "debris_m": 0.5, "altitude_km": 550, "target": 1e-6, "second": False, "second_up_m": 150}
 
 
 def fly(state, t):
@@ -55,9 +55,10 @@ def test_fourteen_million_futures_match_the_exact_integral():
     from math import erf, sqrt
     f = m.futures(D)
     phi = lambda lo, hi, mu, s: 0.5 * (erf((hi - mu) / s / sqrt(2)) - erf((lo - mu) / s / sqrt(2)))  # noqa: E731
-    exact = m.FUTURES * sum(k * phi(-w / 2, w / 2, 40, f["sigma_side_m"]) * phi(-h / 2, h / 2, 10, f["sigma_up_m"]) for k, w, h in m.shape(45, 0.5))
+    exact = m.FUTURES * sum(k * phi(-w / 2, w / 2, 40, f["sigma_side_m"]) * phi(-h / 2, h / 2, 10, f["sigma_up_m"]) for k, w, h in m.turned(45, 0.5))
     assert f["count"] == 14_000_605
     assert f["stay"] == pytest.approx(exact, abs=4 * math.sqrt(exact))
+    assert f["nothing"] > f["stay"] and f["turn_deg"] == 45
     assert f["best_m"] < 0 and f["best_hits"] <= 14 < f["stay"]  # expected above, so it jumps down
     assert f["jump"]["possible"] and f["path"][0]["up"] == 0 and abs(f["path"][-1]["up"]) < 1e-6
 
@@ -72,6 +73,9 @@ def test_silhouette_of_the_model_is_that_of_the_design():
     t = m.wind_table()
     for q in t["manta"]["around"]:
         assert q["area"] == pytest.approx(sum(k * w * h for k, w, h in m.shape(q["azimuth"], 0)), rel=0.13), q
+    for q in t["manta"]["around_wings_to_sun"]:
+        assert q["area"] == pytest.approx(sum(k * w * h for k, w, h in m.shape(q["azimuth"], 0, "sun")), rel=0.14), q
+    assert m.sizing()["duck_m2"] == pytest.approx(min(t["aegis01"]["area_ducking"]), rel=0.01)
     for z, area in zip((0, 45, 90), t["aegis01"]["area_wings_to_sun"]):
         assert m.boxy(z, 0)[0][1] ** 2 == pytest.approx(area, rel=0.05)
 
@@ -90,7 +94,24 @@ def test_real_warnings_support_the_design():
     assert w["events"] == 13154 and w["arrival_deg"]["50"] < 0.2 and w["within_5_deg"] > 0.95
     assert all(e["up_m"] < e["along_m"] / 5 for e in w["errors"])
     t = w["threats"]
-    assert t["count"] == 33 and max(t["jumps"]) <= 200 and t["total_flat"] < t["total_boxy"]
+    assert t["count"] == 33 and max(t["jumps"]) <= 200 and t["total"]["flat"] < t["total"]["boxy"]
+    assert 0.7 < t["total"]["turned"] / t["total"]["ducking"] < 1  # fair comparison: hardly better than a box that ducks
+
+
+def test_blind_test_rewards_waiting():
+    b = m.warnings()["blind"]
+    rows = {r["h"]: r for r in b["rows"]}
+    assert b["events"] > 4000 and rows[8]["jumps"] < rows[24]["jumps"] < rows[72]["jumps"]
+    assert rows[8]["needless"] < rows[24]["needless"] and rows[8]["held"] >= rows[24]["held"]
+    assert rows[8]["held"] + rows[8]["missed"] == b["needed"]
+
+
+def test_own_error_and_short_warnings():
+    f = m.futures(D)
+    assert f["sigma_up_m"] == pytest.approx(math.hypot(f["debris_up_m"], f["own_up_m"])) and f["own_up_m"] < 5
+    assert m.futures({**D, "data_age_h": 96})["sigma_side_m"] > 5 * f["sigma_side_m"]  # old tracking data blur the picture
+    late, soon = m.futures({**D, "azimuth_deg": 10, "minutes": 0.25}), m.futures({**D, "azimuth_deg": 10})
+    assert late["turn_deg"] == 0 and soon["turn_deg"] == 80 and late["stay"] > soon["stay"]  # no time to turn
 
 
 def test_budget_and_parts_match_the_model():

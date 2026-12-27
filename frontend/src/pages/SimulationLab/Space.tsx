@@ -66,6 +66,9 @@ export function DeepSky({ turn, show }: { turn: MutableRefObject<THREE.Quaternio
   return <group ref={ref}><mesh material={dome} renderOrder={-40} frustumCulled={false}><sphereGeometry args={[1, 64, 48]} /></mesh>{stars && <primitive object={stars} />}</group>;
 }
 
+/** The same sky for scenes that are drawn in fixed star directions already. */
+export function StillSky() { const turn = useRef(new THREE.Quaternion()); return <DeepSky turn={turn} />; }
+
 export const NEAREST = 12, WIDEST = 0.5;
 /** Magnification: where it is going. 1 = normal. */
 export type Zoom = MutableRefObject<number>;

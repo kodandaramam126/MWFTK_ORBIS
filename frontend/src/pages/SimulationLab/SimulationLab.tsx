@@ -8,19 +8,24 @@ import { Debris } from "./Debris";
 import { Decisions } from "./Decisions";
 import { Launch } from "./Launch";
 import { Mission } from "./Mission";
+import { Dodge, Evidence } from "./Manta";
 import { Showroom } from "./Showroom";
+import { More, Start } from "./Start";
 import { Proof } from "./Proof";
 import { Veil } from "./Veil";
 import type { LabConfig } from "./types";
 import "./lab.css";
 
-const SPACES = [{ id: "spacecraft", name: "The spacecraft", hint: "360° view, inside and out" }, { id: "launch", name: "The launch", hint: "From the pad to orbit, live" }, { id: "veil", name: "The Xenon Veil", hint: "Our idea: stop two dead objects colliding" }, { id: "mission", name: "Mission AEGIS-01", hint: "Protect one spacecraft, step by step" }, { id: "arena", name: "Mitigation Arena", hint: "Nine scenarios, every strategy at once" },
-  { id: "decisions", name: "When to act", hint: "Best moment and spacecraft lifetime" }, { id: "debris", name: "Debris Dynamics", hint: "Break-ups, re-entry, chain reactions" }, { id: "proof", name: "Proof", hint: "Our numbers against real data" }] as const;
-type Space = (typeof SPACES)[number]["id"];
+/** Five places in the menu tell one story; the rest waits under "More experiments". */
+const MENU = [{ id: "start", name: "Start here" }, { id: "spacecraft", name: "The satellite" }, { id: "dodge", name: "The dodge" }, { id: "evidence", name: "Is it true?" }, { id: "launch", name: "The launch" }, { id: "more", name: "More experiments" }] as const;
+const OTHERS = { veil: "The Xenon Veil", mission: "Mission AEGIS-01", arena: "Mitigation Arena", decisions: "When to act", debris: "Debris Dynamics", proof: "Physics checks" } as const;
+export type Space = (typeof MENU)[number]["id"] | keyof typeof OTHERS;
+const known = (v: string | null): v is Space => !!v && (MENU.some((m) => m.id === v) || v in OTHERS);
 
 export function SimulationLab() {
   const [config, setConfig] = useState<LabConfig | null>(null), [error, setError] = useState<string | null>(null);
-  const [space, setSpace] = useState<Space>(() => { const q = new URLSearchParams(location.search), v = q.get("view"); return SPACES.some((s) => s.id === v) ? (v as Space) : q.has("scenario") ? "arena" : "spacecraft"; });
+  const [space, setSpace] = useState<Space>(() => { const q = new URLSearchParams(location.search), v = q.get("view"); return known(v) ? v : q.has("scenario") ? "arena" : "start"; });
+  const go = (to: Space) => { setSpace(to); window.history.replaceState({}, "", `/simulation-lab?view=${to}`); window.scrollTo?.(0, 0); };
   useEffect(() => {
     let alive = true;
     fetch("/api/aegis/config").then(async (x) => { if (!x.ok) throw new Error(x.status === 404 ? "the laboratory is switched off on this server" : `the server answered ${x.status}`); return x.json() as Promise<LabConfig>; })
@@ -28,10 +33,11 @@ export function SimulationLab() {
     return () => { alive = false; };
   }, []);
   return <main className="lab">
-    <header className="lab-head"><Link to="/">← VYOMA</Link><div><h1>AEGIS <span>Debris Mitigation Laboratory</span></h1><p>What can a spacecraft physically do about debris, and what does each answer cost?</p></div><span className="lab-badge">HYPOTHETICAL · separate from the live mission</span></header>
-    <nav className="lab-spaces" aria-label="Workspaces">{SPACES.map((s) => <button key={s.id} aria-pressed={s.id === space} onClick={() => setSpace(s.id)}><b>{s.name}</b><span>{s.hint}</span></button>)}</nav>
+    <header className="lab-head"><Link to="/">← VYOMA</Link><div><h1>AEGIS <span>Debris Mitigation Laboratory</span></h1><p>How can a satellite avoid space junk?</p></div><span className="lab-badge">HYPOTHETICAL · separate from the live mission</span></header>
+    <nav className="lab-spaces" aria-label="Workspaces">{MENU.map((s) => <button key={s.id} aria-pressed={s.id === space || (s.id === "more" && space in OTHERS)} onClick={() => go(s.id)}>{s.name}</button>)}</nav>
+    {space in OTHERS && <p className="crumb"><button onClick={() => go("more")}>← More experiments</button><b>{OTHERS[space as keyof typeof OTHERS]}</b></p>}
     {!config ? <p className="lab-empty" role="status">{error ? `The laboratory cannot start: ${error}.` : "Opening the laboratory…"}</p>
-      : space === "spacecraft" ? <Showroom /> : space === "launch" ? <Launch /> : space === "veil" ? <Veil /> : space === "mission" ? <Mission config={config} onArena={() => setSpace("arena")} /> : space === "arena" ? <Arena config={config} /> : space === "decisions" ? <Decisions config={config} /> : space === "proof" ? <Proof /> : <Debris config={config} />}
+      : space === "start" ? <Start go={go} /> : space === "more" ? <More go={go} /> : space === "dodge" ? <Dodge onEvidence={() => go("evidence")} /> : space === "evidence" ? <Evidence onPhysics={() => go("proof")} /> : space === "spacecraft" ? <Showroom onDodge={() => go("dodge")} /> : space === "launch" ? <Launch /> : space === "veil" ? <Veil /> : space === "mission" ? <Mission config={config} onArena={() => go("arena")} /> : space === "arena" ? <Arena config={config} /> : space === "decisions" ? <Decisions config={config} /> : space === "proof" ? <Proof /> : <Debris config={config} />}
     <LluviaPanel />
   </main>;
 }

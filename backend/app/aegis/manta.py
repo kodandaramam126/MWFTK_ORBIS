@@ -1,8 +1,8 @@
 """AEGIS-02 "Manta": a flat satellite built around how debris really arrives. One definition for the 3D model, the page and the tests.
 
 Three findings from 13,154 real ESA warnings (scripts/real-dodges.py) shape it:
-  1. Objects come in horizontally: half of them within 0.2 degrees, 96 % within 5. So the satellite is thin seen from the side, armoured
-     only around its rim, and looks out all around.
+  1. Objects come in horizontally: half of them within 0.2 degrees, 96 % within 5. Expected for nearly round orbits, and confirmed here.
+     So the satellite is thin seen from the side, armoured only around its rim, and looks out all around.
   2. The vertical position is known best. So it dodges straight up or down, across its own thin side.
   3. Most alarms a day ahead turn out false, and some real ones come later. So it decides late.
 The dodge: a small vertical push. Orbital mechanics bring the satellite back to its old place after one orbit, where a second equal
@@ -39,6 +39,7 @@ SOURCES = {
     "drag": {"title": "Turco et al.: avoiding collisions with air drag", "url": "https://arxiv.org/abs/2302.06893"},
     "soar": {"title": "Crisp et al.: SOAR, aerodynamic control in very low orbit", "url": "https://discovery.ucl.ac.uk/id/eprint/10120732/1/2020-1%20Crisp%20SOAR.pdf"},
     "starlink": {"title": "Cité de l'espace: 355,000 Starlink manoeuvres in a year", "url": "https://en.cite-espace.com/space-news/starlink-more-than-355000-collision-avoidance-maneuvers-in-one-year/"},
+    "duck": {"title": "SpaceX: Starlink satellites turn their narrow side towards a close approach", "url": "https://space-safety.starlink.com/docs/space-safety-articles/starlink_cola_conops/"},
     "radial": {"title": "Colombo et al.: along the path for early warnings, radially for late ones", "url": "https://re.public.polimi.it/bitstream/11311/1251893/1/COLOC01-23.pdf"},
 }
 
@@ -68,11 +69,10 @@ def shape(azimuth_deg: float, debris: float = DEBRIS_M, wings: str = "flat"):
     each grown by the size of the debris. wings: "flat", or "sun" (turned towards the Sun, 40 degrees on average)."""
     c, s = abs(math.cos(math.radians(azimuth_deg))), abs(math.sin(math.radians(azimuth_deg)))
     w, h = math.hypot(BODY["width"] * c, BODY["length"] * s), BODY["thick"]
-    span, chord = math.hypot(SPAN * c, WING["root"] * s), WING["thick"]
-    if wings == "sun":
-        chord += WING["root"] * 0.77 * math.sin(math.radians(40)) * c + 0.35 * s
-    lo = min(h, chord)
-    return [(1, w + debris, h + debris), (1, span + debris, chord + debris), (-1, min(w, span) + debris, lo + debris)]
+    span, chord = max(w, math.hypot(SPAN * c, WING["root"] * s)), WING["thick"]
+    if wings == "sun" and span > w:
+        chord += wing_area() * math.sin(math.radians(40)) * c / (span - w)
+    return [(1, w + debris, h + debris), (1, span + debris, chord + debris), (-1, w + debris, chord + debris)]  # body, and the wings beside it
 
 
 def boxy(azimuth_deg: float, debris: float = DEBRIS_M):
@@ -84,13 +84,24 @@ def boxy(azimuth_deg: float, debris: float = DEBRIS_M):
     return [(1, q, q)]
 
 
+def ducking(azimuth_deg: float = 0.0, debris: float = DEBRIS_M):
+    """The same box when it ducks as well as it can: wings edge-on, narrow side towards the debris (1.2 m^2 on the 3D model)."""
+    return [(1, 1.226 + debris, 1.0 + debris)]
+
+
+def turned(azimuth_deg: float = 0.0, debris: float = DEBRIS_M):
+    """Manta after it has turned a wing tip towards the debris: the long line of the wings disappears behind the body."""
+    return shape(90.0, debris)
+
+
 def circle(azimuth_deg: float = 0.0, radius: float = 5.0):
     """What operators usually assume when they do not know the silhouette: a circle of 5 m radius, as a square of the same area."""
     q = radius * math.sqrt(math.pi)
     return [(1, q, q)]
 
 
-SHAPES = {"circle": circle, "boxy": boxy, "flat": shape}
+SHAPES = {"circle": circle, "boxy": boxy, "ducking": ducking, "sun": lambda az: shape(az, DEBRIS_M, "sun"), "flat": shape, "turned": turned}
+AIM = 0.05  # a jump may come out this much shorter or longer than planned (assumed)
 
 
 # ---- the boomerang dodge
@@ -145,15 +156,24 @@ def spread(hours: float) -> dict:
 FUTURES = 14_000_605
 
 
+def turn_seconds(angle_deg: float) -> float:
+    """Time to turn about the vertical axis with the gyros: speeding up half of the way, slowing down the other half."""
+    return math.sqrt(4 * math.radians(abs(angle_deg)) * (sizing()["roll_inertia"] + sizing()["pitch_inertia"]) / CMG["torque_n_m"])
+
+
 def futures(p: dict) -> dict:
     """Follow the debris through 14 million possible futures at once, and take the smallest jump that is safe in nearly all of them."""
     import numpy as np
     g, az = np.random.default_rng(p.get("seed", 7)), math.radians(p["azimuth_deg"])
-    e = spread(p["minutes"] / 60)
-    up = p["sigma_up_m"] or e["up_m"]
-    side = p["sigma_side_m"] or math.hypot(e["along_m"] * math.sin(az), e["side_m"] * math.cos(az))
-    parts, box = shape(p["azimuth_deg"], p["debris_m"]), boxy(p["azimuth_deg"], p["debris_m"])
-    wide = max(w for _, w, _ in parts + box) / 2
+    # the debris is only known as well as its last radar warning; the satellite's own error and the error of the jump come on top
+    e, own = spread(max(p["data_age_h"], p["minutes"] / 60)), warnings()["own"]
+    across = lambda q: math.hypot(q["along_m"] * math.sin(az), q["side_m"] * math.cos(az))  # noqa: E731
+    up, side = math.hypot(e["up_m"], own["up_m"]), math.hypot(across(e), across(own))
+    turn = turn_seconds(90 - p["azimuth_deg"])
+    can_turn = p["minutes"] * 60 >= turn + SNAP["seconds"]
+    nothing, box = shape(p["azimuth_deg"], p["debris_m"], "sun"), ducking(0, p["debris_m"])
+    parts = turned(0, p["debris_m"]) if can_turn else shape(p["azimuth_deg"], p["debris_m"])
+    wide = max(w for _, w, _ in parts + box + nothing) / 2
     # only the futures that pass within the width of the satellite can hit it, whatever its height: count those, then sort by height
     near, show, threats = [], [], [(p["miss_up_m"], p["miss_side_m"])] + ([(p["second_up_m"], p["miss_side_m"])] if p["second"] else [])
     for mu, ms in threats:
@@ -167,15 +187,16 @@ def futures(p: dict) -> dict:
             if not len(show) or len(show) < len(threats) and left == FUTURES:
                 show.append([[round(float(a), 1), round(float(b), 1)] for a, b in zip(x[:900], z[:900])])
             left -= k
-        near.append((np.concatenate(xs), np.concatenate(zs)))
+        xs, zs = np.concatenate(xs), np.concatenate(zs)
+        near.append((xs, zs, 1 + AIM * g.standard_normal(len(xs), dtype=np.float32)))  # the last one: how far the jump really goes
 
     def hits(d, parts):
         n = np.zeros(1, int)
-        for x, z in near:
+        for x, z, real in near:
             h = np.zeros(len(x), bool)
             for sign, w, t in parts:
                 if sign > 0:
-                    h |= (np.abs(x) <= w / 2) & (np.abs(z - d) <= t / 2)
+                    h |= (np.abs(x) <= w / 2) & (np.abs(z - d * real) <= t / 2)
             n += h.sum()
         return int(n[0])
     limit = FUTURES * p["target"]
@@ -184,7 +205,7 @@ def futures(p: dict) -> dict:
     best = next((q for q in tries if q["hits"] <= limit), None)
     j = jump(abs(best["d"]), p["minutes"] * 60, p["altitude_km"]) if best else None
     stay = tries[0]["hits"]
-    return {"count": FUTURES * len(threats), "sigma_up_m": up, "sigma_side_m": side, "stay": stay, "stay_boxy": hits(0, box), "best_m": best and best["d"], "best_hits": best and best["hits"], "jump": j, "path": path(j, p["minutes"] * 60, p["altitude_km"]) if j and j["possible"] and best["d"] else None,
+    return {"count": FUTURES * len(threats), "sigma_up_m": up, "sigma_side_m": side, "nothing": hits(0, nothing), "stay": stay, "box": hits(0, box), "box_jump": hits(best["d"], box) if best else None, "turn_deg": 90 - p["azimuth_deg"] if can_turn else 0.0, "turn_s": turn, "own_up_m": own["up_m"], "debris_up_m": e["up_m"], "best_m": best and best["d"], "best_hits": best and best["hits"], "jump": j, "path": path(j, p["minutes"] * 60, p["altitude_km"]) if j and j["possible"] and best["d"] else None,
             "tries": sorted(({"d": q["d"], "hits": q["hits"]} for q in tries if abs(q["d"]) <= 600), key=lambda q: q["d"]), "show": show, "limit": limit}
 
 
@@ -197,7 +218,7 @@ def layers(alt_km: float = 550.0) -> list[dict]:
         {"id": "glide", "name": "Glide", "when": "hours", "from_s": 6 * 3600, "to_s": 86400, "does": "The wings turn broadside or edge-on and let the thin air do the braking. No fuel. Strong in low orbits, slower higher up.", "with": "Turning wings", "status": "demonstrated", "source": SOURCES["drag"]},
         {"id": "boomerang", "name": "Boomerang jump", "when": "minutes to hours", "from_s": 60, "to_s": 6 * 3600, "does": "A tiny push straight up or down. After one orbit the satellite is back in its old place.", "with": "Jump engines", "status": "concept", "source": SOURCES["radial"]},
         {"id": "sprint", "name": "Sprint", "when": "seconds", "from_s": 10, "to_s": 60, "does": "Both engines at full power. Uses a lot of fuel, but still moves the satellite by many metres.", "with": "Jump engines", "status": "concept", "source": SOURCES["engine"]},
-        {"id": "thin", "name": "Thin line", "when": "2 seconds", "from_s": 2, "to_s": 10, "does": "The wings snap flat. What comes from the side now meets only a thin edge.", "with": "Wing drives", "status": "concept", "source": SOURCES["disksat"]},
+        {"id": "thin", "name": "Thin line", "when": "2 to 20 seconds", "from_s": 2, "to_s": 10, "does": "The wings snap flat, then the satellite turns a wing tip towards the debris. Starlink satellites already duck in a similar way.", "with": "Wing drives and gyros", "status": "operational", "source": SOURCES["duck"]},
         {"id": "armour", "name": "Armoured rim", "when": "no warning", "from_s": 0, "to_s": 2, "does": "Pieces too small to see hit the double wall around the rim. Because the rim is so narrow, it can be armoured all around.", "with": "Rim shield", "status": "operational", "source": SOURCES["area"]},
     ]
     for r in rows:
@@ -268,6 +289,12 @@ def parts() -> list[dict]:
     return out
 
 
+def armour_mm(speed_km_s: float = 10.0) -> float:
+    """Largest aluminium ball that the double wall of THIS rim stops (NASA equation; the wings are not armoured)."""
+    from app.aegis import physics as ph
+    return 10 * ph.critical_diameter_cm(speed_km_s, RIM["bumper_mm"] / 10, RIM["wall_mm"] / 10, RIM["gap_mm"] / 10)
+
+
 def sizing() -> dict:
     n = 200
     xs = [(-0.5 + (i + 0.5) / n) * BODY["length"] for i in range(n)]
@@ -285,7 +312,7 @@ def sizing() -> dict:
     j = jump(100, 1200)
     return {"span_m": SPAN, "length_m": BODY["length"], "thick_m": BODY["thick"], "deck_m2": deck * 0.62, "belly_m2": deck * 0.6, "wing_m2": wing, "wing_w": wing * CELL_W_M2, "rim_edge_m": edge, "rim_m2": rim, "rim_kg": rim * (RIM["bumper_mm"] + RIM["wall_mm"]) / 1000 * 2710, "battery_kg": BATTERY_WH / 150, "waste_w": waste, "radiator_m2": waste / (0.88 * 5.670374e-8 * 303.0 ** 4 - 120), "xenon_tank_m": sphere(XENON_KG / 2, 1350), "fuel_tank_m": sphere(FUEL_KG * 1.15, 1240),
             "dv_hall_m_s": HALL["isp_s"] * G0 * math.log(MASS_KG / (MASS_KG - XENON_KG)), "dv_jump_m_s": JUMP["isp_s"] * G0 * math.log(MASS_KG / (MASS_KG - FUEL_KG)), "jumps": 1000 * FUEL_KG / j["fuel_g"], "jump_100_g": j["fuel_g"], "hall_min": 60 * BATTERY_WH / 3 / (HALL["power_w"] + BUS_W), "snap_inertia": inertia, "snap_n_m": inertia * 4 * (math.pi / 2) / SNAP["seconds"] ** 2, "tilt_s": math.sqrt(4 * math.radians(30) * pitch / CMG["torque_n_m"]), "roll_inertia": roll, "pitch_inertia": pitch, "accel_g": JUMP["thrust_n"] * JUMP["count"] / MASS_KG / G0,
-            "edge_m2": sum(k * w * h for k, w, h in shape(0, 0)), "side_m2": sum(k * w * h for k, w, h in shape(90, 0)), "boxy_m2": boxy(0, 0)[0][1] ** 2, "boxy_side_m2": boxy(90, 0)[0][1] ** 2}
+            "armour_mm": armour_mm(), "duck_m2": ducking(0, 0)[0][1] * ducking(0, 0)[0][2], "edge_m2": sum(k * w * h for k, w, h in shape(0, 0)), "side_m2": sum(k * w * h for k, w, h in shape(90, 0)), "boxy_m2": boxy(0, 0)[0][1] ** 2, "boxy_side_m2": boxy(90, 0)[0][1] ** 2}
 
 
 def budget() -> dict:
