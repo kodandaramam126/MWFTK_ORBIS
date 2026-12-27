@@ -58,3 +58,17 @@ def test_lluvia_can_explain_the_latest_experiment(client):
     out, commands = run_tool("get_aegis_experiment", {}, app.state.sessions.default, app.state.live)
     r = out["result"]
     assert not commands and r["hypothetical"] and r["scenario"] == "C" and r["selection"]["verdict"] == "no_feasible_mitigation"
+
+
+@pytest.mark.parametrize("path,body,key", [("timing", {}, "epochs"), ("lifetime", {}, "policies"), ("breakup", {"years": 1, "altitude_km": 600}, "stats"), ("reentry", {}, "curves"), ("cascade", {}, "runs")])
+def test_studies_answer_are_labelled_and_valid_json(client, path, body, key):
+    import json
+    r = client.post(f"/api/aegis/{path}", json=body)
+    assert r.status_code == 200 and r.json()["provenance"] == "hypothetical_simulation" and r.json()[key]
+    json.loads(r.text, parse_constant=lambda x: pytest.fail(f"{x} is not JSON"))
+
+
+@pytest.mark.parametrize("path,body", [("breakup", {"years": 500}), ("breakup", {"kind": "magic"}), ("lifetime", {"engine": "warp"}), ("cascade", {"objects": -1}), ("timing", {"tracking": 0}), ("recover", {"scenario": "C", "strategy": "hall"}),
+                                       ("recover", {"scenario": "G", "strategy": "hall"})])
+def test_studies_refuse_what_they_cannot_do(client, path, body):
+    assert client.post(f"/api/aegis/{path}", json=body).status_code == 422

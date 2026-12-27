@@ -325,7 +325,7 @@ def thruster(enc: Encounter, key: str, base_n, area=None, spec=None, axes=None, 
             s["reasons"].append("All remaining propellant is used and it is still not enough.")
         elif s["pc"] > p["target_pc"]:
             s["reasons"].append("The thrust is too weak to move the spacecraft far enough in the time left.")
-    s["_traj"] = traj
+    s["_traj"], s["_burns"] = traj, burns
     return s
 
 
@@ -482,6 +482,39 @@ def lifetime(enc: Encounter, s: dict) -> dict | None:
     return {"id": s["id"], "name": s["name"], "avoidance_kg_per_year": yearly - keep, "drag_makeup_kg_per_year": keep, "years": p["propellant_kg"] / yearly}
 
 
+def recover(params: dict, key: str) -> dict:
+    """After the encounter: what it takes to go back to work. Two ways, both flown by the full simulation:
+    stop      cancel the drift one orbit after the encounter (one burn): the spacecraft stays that far from its old place
+    return    drift back equally fast, then stop (two burns): it regains its place on the original orbit"""
+    enc = Encounter(params)
+    enc.pc0 = enc.pc(enc.nominal, params["area_nominal_m2"])
+    if key not in THRUSTERS or enc.pc0 is None:
+        raise ValueError("only an avoidance manoeuvre with a thruster can be undone")
+    s = thruster(enc, key, neighbours(enc, enc.sat))
+    if s["direction"] not in ("+T", "-T"):
+        raise ValueError("there is no along-track manoeuvre to undo")
+    meta, period = THRUSTERS[key], 2 * math.pi / enc.n
+    flow, on = meta["thrust_n"] / (meta["isp_s"] * ph.G0), s["detail"]["thrusting_s"]
+    t0 = s["_burns"][0][0]
+    t1 = t0 + period * (math.floor((enc.tca - t0) / period) + 1)  # whole orbits after the first burn, so the shape of the orbit is restored too
+    back = {"+T": "-T", "-T": "+T"}[s["direction"]]
+    out = {"id": key, "name": s["name"], "avoidance_g": s["propellant_g"], "avoidance_m_s": s["delta_v_m_s"], "options": []}
+    for name, plan in (("stop", [(t1, 1, back)]), ("return", [(t1, 2, back), (2 * t1 - t0, 1, s["direction"])])):
+        end = plan[-1][0] + plan[-1][1] * on + 2 * period
+        burns, mass = list(s["_burns"]), params["mass_kg"] - flow * on
+        for t, times, axis in plan:
+            burns.append((t, t + times * on, meta["thrust_n"], AXES[axis], mass, flow))
+            mass -= flow * times * on
+        start = enc.sat.at(t0)
+        flown, ghost = (ph.propagate(start, t0, end, enc.aom, enc.f, burns=b) for b in (burns, ()))
+        ts = np.linspace(t0, end, 161)
+        a, b = flown.states(ts), ghost.states(ts)
+        offset = np.array([(ph.rtn_basis(y[:3], y[3:]) @ (x[:3] - y[:3])) for x, y in zip(a, b)])
+        out["options"].append({"id": name, "propellant_g": flow * on * sum(q[1] for q in plan) * 1000, "delta_v_m_s": meta["thrust_n"] * on * sum(q[1] for q in plan) / params["mass_kg"], "done_h": (plan[-1][0] + plan[-1][1] * on - enc.tca) / 3600,
+                               "t_h": np.round(ts / 3600, 3).tolist(), "offset_m": np.round(offset[:, 1] * 1000, 1).tolist(), "burns_h": [[x[0] / 3600, x[1] / 3600] for x in burns], "final_offset_m": round(float(offset[-1, 1]) * 1000, 1), "largest_offset_m": round(float(np.abs(offset[:, 1]).max()) * 1000, 1)})
+    return plain({**out, "tca_h": enc.tca / 3600})
+
+
 def select(enc: Encounter, strategies: list[dict], weights: dict) -> dict:
     """Lowest weighted cost among the strategies that meet the target with mature technology and cause no new close approach."""
     ok = [s for s in strategies if s["outcome"] == "meets_target" and s["maturity"] in SELECTABLE and not (s["secondary"] or {}).get("new")]
@@ -574,6 +607,7 @@ def run(params: dict, weights: dict | None = None) -> dict:
     replay = _replay(enc, out)
     for s in out:
         s.pop("_traj", None)
+        s.pop("_burns", None)
         if s["secondary"]:
             s["secondary"].pop("_d", None)
     basis = ph.rtn_basis(enc.nominal["sat"][:3], enc.nominal["sat"][3:])

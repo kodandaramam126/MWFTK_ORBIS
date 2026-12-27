@@ -2,6 +2,8 @@
 
 The Simulator answers "will there be a collision?". The laboratory asks **"what can the spacecraft physically do about it, and at what cost?"** Open `/simulation-lab` (Home → Laboratory, or the link in the Simulator). `?scenario=C` opens a scenario directly.
 
+It has four workspaces: **Mission AEGIS-01** (a guided story in seven chapters), **Mitigation Arena** (nine scenarios), **When to act** (timing and lifetime) and **Debris Dynamics**. `?view=mission|arena|decisions|debris` opens one directly.
+
 Everything in it is hypothetical. It never reads or changes the live mission and cannot command anything. `ORBIS_FEATURE_AEGIS_LAB=false` switches it off.
 
 ## How an experiment works
@@ -64,9 +66,46 @@ In 43 of 200 cases nothing worked, 40 of them with under two hours of warning.
 
 Read this with care. An adaptive choice solves whatever any of its strategies solves, so it cannot do worse; the measured gain is the size of the difference. It assumes a spacecraft that carries **all** these engines, and their mass and price are not counted. The random ranges are ours, not a survey of real encounters. This does not show that the approach is new or better than published methods.
 
+## When to act, and does it extend a spacecraft's life?
+
+`backend/app/aegis/decision.py`. The forecast error shrinks towards the encounter (from our measurement of public orbits), while the push needed grows. The **adaptive** rule acts only when that is expected to cost no more than waiting (optimal stopping, solved backwards). Following NASA's handbook, every rule must act at the last chance if the probability exceeds the threshold, and must cut it by 1.5 orders of magnitude.
+
+60,000 identical synthetic alerts, 250 kg at 550 km, 5 kg of propellant, Hall thruster, 200 alerts a year:
+
+| Rule | Manoeuvres / year | Not needed after all | Avoidance, mm/s a year | Collision risk / year | Tank lasts |
+|---|---|---|---|---|---|
+| Never act | 0 | | 0 | 7.7e-4 | 22.3 years |
+| **Adaptive** | **0.69** | 15 % | 4.1 ± 0.6 | 1.2e-5 | 22.3 years |
+| Act from 48 h | 2.25 | 74 % | 6.2 ± 0.5 | 8.7e-6 | 22.3 years |
+| Act from 24 h | 1.15 | 49 % | 4.2 ± 0.5 | 7.9e-6 | 22.3 years |
+| Act from 12 h | 0.74 | 22 % | 4.6 ± 0.6 | 1.0e-5 | 22.3 years |
+| Last moment | 0.58 | 0 % | 6.8 ± 1.0 | 1.6e-5 | 22.3 years |
+
+**Answer to the research question, in this model: no.** Adaptive timing avoids many needless manoeuvres, but it does not extend the lifetime noticeably, because staying in orbit costs about 10 m/s a year and avoidance a few mm/s. Against the 24-hour rule it saves no propellant, and it leaves somewhat more collision risk than acting early. With 5,000 alerts a year and poorer tracking the difference grows to half a year out of 21. Alerts are spread evenly over a box, not drawn from real statistics.
+
+## Debris Dynamics
+
+`backend/app/aegis/debris.py`. Break-ups follow the NASA Standard Breakup Model (coefficients compared with ESA's implementation; the code is our own). Fragments then follow orbit-averaged equations with J2 and drag, and every dot on screen is computed from its own elements.
+
+**Compared with reality** (`scripts/compare-breakup.py`, `data/breakup_comparison.json`):
+
+| | Cosmos 2251 | Iridium 33 |
+|---|---|---|
+| In orbit after 3.9 years: NASA / model | 84 % / 71 % | 80 % / 71 % |
+| Median altitude today: real / model | 728 / 794 km | 719 / 774 km |
+| 95 % lie below: real / model | 1029 / 1594 km | 808 / 1658 km |
+
+The pattern is right; the model throws too many fragments into high orbits and loses too many early. It leaves out the solar cycle, sunlight pressure and tumbling.
+
+**Chain reaction** is a particle-in-a-box model of one altitude band. It shows the mechanism and is not a forecast.
+
+## Not built from the second specification
+
+NRLMSIS atmosphere and sunlight pressure (no verified space-weather source is connected), attitude dynamics, replay of historical CDMs inside the laboratory, and Sun and Moon gravity for debris. Real debris is followed in the Simulator, not here.
+
 ## Validation
 
-`tests/physics/test_aegis.py` checks: the propagator against the validated J2 one (5 m after a day), forward against backward integration (20 m after four days), drag decay against the analytic formula (1 %), small pushes against linear theory (0.2 %), the rocket equation, the battery's energy balance, the shield equation by hand, and the collision probability against 4 million random samples.
+`tests/physics/test_aegis.py` checks: the propagator against the validated J2 one (5 m after a day), forward against backward integration (20 m after four days), drag decay against the analytic formula (1 %), small pushes against linear theory (0.2 %), the rocket equation, the battery's energy balance, the shield equation by hand, and the collision probability against 4 million random samples. `tests/physics/test_aegis_debris.py` checks the break-up power laws and coefficients, the averaged J2 and drag rates against direct integration (1 % and 3 %), that the adaptive rule is the cheapest, that the collision risk of never acting equals the geometric value, and that the flown return brings the spacecraft back within 1 % of its largest offset.
 
 An experiment takes 0.1 to about 5 seconds. During the longest one the live mission still sent 11.7 updates a second, with a worst gap of 147 ms (115 ms without an experiment).
 

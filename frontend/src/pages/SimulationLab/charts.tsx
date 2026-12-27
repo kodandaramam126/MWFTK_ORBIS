@@ -64,3 +64,23 @@ export function ShieldChart({ s }: { s: Strategy }) {
     {inside && <g><circle cx={x(Math.min(15, d.impact_km_s))} cy={y(d.debris_mm)} r={6} fill="#e76624" stroke="#0e1420" strokeWidth={2} /><text x={x(Math.min(15, d.impact_km_s)) + 11} y={y(d.debris_mm) + 4} fill="#dfe7f3">this particle</text></g>}
   </svg>{!inside && <p className="lab-muted">This object, {d.debris_mm.toLocaleString("en-US")} mm across, is far above the top of the chart.</p>}</div>;
 }
+
+export interface Series { name: string; color: string; points: [number, number][]; dash?: string }
+/** Lines over one x and one y axis, with a crosshair. bands: shaded x ranges; steps: marks under the axis. */
+export function LineChart({ series, x, y, label, logX = false, bands = [], bandName, yMax, yMin = 0, H = 220 }: { series: Series[]; x: (v: number) => string; y: (v: number) => string; label: string; logX?: boolean; bands?: [number, number][]; bandName?: string; yMax?: number; yMin?: number; H?: number }) {
+  const [ref, W] = useWidth(), [at, setAt] = useState<number | null>(null);
+  const all = series.flatMap((s) => s.points), f = (v: number) => (logX ? Math.log10(v) : v);
+  if (!all.length) return <div ref={ref} />;
+  const lo = Math.min(...all.map((p) => f(p[0]))), hi = Math.max(...all.map((p) => f(p[0]))), top = yMax ?? (Math.max(...all.map((p) => p[1])) * 1.08 || 1), span = hi - lo || 1, tall = top - yMin || 1;
+  const X = (v: number) => L + ((W - L - 14) * (f(v) - lo)) / span, Y = (v: number) => 10 + (H - B - 10) * (1 - (Math.min(top, Math.max(yMin, v)) - yMin) / tall);
+  const near = (s: Series, v: number) => s.points.reduce((a, b) => (Math.abs(f(b[0]) - v) < Math.abs(f(a[0]) - v) ? b : a));
+  const xt = logX ? Array.from({ length: Math.floor(hi) - Math.ceil(lo) + 1 }, (_, i) => 10 ** (Math.ceil(lo) + i)) : ticks(span, W > 520 ? 6 : 3).map((v) => v + lo);
+  return <div className="lab-chart" ref={ref}><svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={label} onPointerLeave={() => setAt(null)}
+    onPointerMove={(e) => { const b = e.currentTarget.getBoundingClientRect(), v = lo + ((((e.clientX - b.left) / b.width) * W - L) / (W - L - 14)) * span; setAt(v < lo || v > hi ? null : v); }}>
+    {bands.map(([a, b], i) => <rect key={i} x={X(a)} width={Math.max(0.5, X(b) - X(a))} y={10} height={H - B - 10} fill="#8ea2c8" opacity={0.12} />)}
+    {ticks(tall).map((v) => <g key={v}><line x1={L} x2={W - 14} y1={Y(v + yMin)} y2={Y(v + yMin)} stroke="#24304a" /><text x={L - 8} y={Y(v + yMin) + 4} textAnchor="end">{y(v + yMin)}</text></g>)}
+    {xt.map((v) => <text key={v} x={X(v)} y={H - 8} textAnchor={X(v) > W - 40 ? "end" : "middle"}>{x(v)}</text>)}
+    {series.map((s) => <path key={s.name} d={line(s.points.map((p) => [X(p[0]), Y(p[1])]))} fill="none" stroke={s.color} strokeWidth={2} strokeDasharray={s.dash} strokeLinejoin="round" />)}
+    {at != null && <g><line x1={X(logX ? 10 ** at : at)} x2={X(logX ? 10 ** at : at)} y1={10} y2={H - B} stroke="#9fb0cf" />{series.map((s) => { const p = near(s, at); return <circle key={s.name} cx={X(p[0])} cy={Y(p[1])} r={4.5} fill={s.color} stroke="#0e1420" strokeWidth={2} />; })}</g>}
+  </svg><div className="lab-legend">{(series.length > 1 || at != null) && series.map((s) => <span key={s.name}><i style={{ background: s.color }} />{s.name}{at != null && <b> {y(near(s, at)[1])}</b>}</span>)}{bands.length > 0 && bandName && <span><i style={{ background: "#8ea2c8", opacity: 0.4 }} />{bandName}</span>}{at != null && <span>at {x(near(series[0], at)[0])}</span>}</div></div>;
+}

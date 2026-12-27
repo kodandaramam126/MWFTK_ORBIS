@@ -344,6 +344,8 @@ read its Close approaches list). Everything starts from real public data; nothin
 
 Open **Laboratory** in the Home menu, or the link in the Simulator (`/simulation-lab`). It is separate from the live mission, and everything in it is hypothetical.
 
+Four workspaces: **Mission AEGIS-01** guides you through one threatened spacecraft in seven chapters; you decide when and how to act, and must approve the manoeuvre. **When to act** compares decision rules over a whole mission. **Debris Dynamics** breaks satellites apart, lets debris fall, and shows chain reactions. **Mitigation Arena** works like this:
+
 1. Pick a scenario, A to I. Every strategy (plasma, chemical, drag, ducking, shield, and concepts) is simulated at once.
 2. The banner shows the recommended answer, or says that nothing works.
 3. Compare two strategies side by side: choose them above the two pictures, press play, and switch between **Encounter** (close up) and **Orbit**.

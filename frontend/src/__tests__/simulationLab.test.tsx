@@ -1,9 +1,10 @@
 import { render, screen, waitFor, fireEvent, cleanup } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { SimulationLab } from "../pages/SimulationLab/SimulationLab";
 import { extent, geometry } from "../pages/SimulationLab/LabScene";
-import { burn, odds, years, type LabResult, type Strategy } from "../pages/SimulationLab/types";
+import { position } from "../pages/SimulationLab/CloudScene";
+import { burn, circular, crossing, odds, years, type LabResult, type Strategy } from "../pages/SimulationLab/types";
 
 const strategy = (id: string, extra: Partial<Strategy> = {}): Strategy => ({ id, name: id, maturity: "operational", source: null, outcome: "meets_target", reasons: [], pc: 1e-7, miss_km: 0.8, delta_v_m_s: 0.01, propellant_g: 1, propellant_left_kg: 1, energy_wh: 0, action_h: 0.1,
   start_h: 0.5, direction: "+T", delta_a_km: 0, displacement_rtn_m: [0, -800, 0], intervals_h: [[0.5, 0.6]], secondary: null, separation_km: [0, 0.8], detail: {}, ...extra });
@@ -16,6 +17,7 @@ const result = (over: Partial<LabResult> = {}): LabResult => ({ scenario: "A", p
 const limits = Object.fromEntries(Object.entries(params).filter(([, v]) => typeof v === "number").map(([k, v]) => [k, [(v as number) / 100, (v as number) * 100]]));
 const config = { scenarios: [{ id: "A", title: "First", question: "Q?", params }, { id: "C", title: "Late", question: "Too late?", params }], limits, thrusters: { chemical: { name: "Chemical", thrust_n: 10, isp_s: 220, power_w: null, status: "operational", source: "x", basis: "b" } }, others: {}, sources: {},
   weights: { risk: 1, propellant: 1, energy: 1, disruption: 1, orbit_change: 1 }, trackable_m: 0.05 };
+beforeEach(() => window.history.replaceState({}, "", "/simulation-lab?scenario=A"));
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 const serve = (run: (body: any) => { status?: number; body: unknown }) => {
   const posts: any[] = [];
@@ -67,5 +69,32 @@ describe("AEGIS laboratory", () => {
     expect(b.need_kg).toBeCloseTo(250 / (220 * 9.80665), 3);
     expect(b.enough).toBe(false);
     expect(b.seconds).toBeCloseTo(25, 1);
+  });
+  it("asks for approval before the mission's manoeuvre happens", async () => {
+    window.history.replaceState({}, "", "/simulation-lab");
+    const hall = strategy("hall", { detail: { thrusting_s: 10 } }), chem = strategy("chemical", { name: "Chemical", detail: { thrusting_s: 1 } });
+    const posts = serve(() => ({ body: result({ strategies: [chem, hall] }) }));
+    open();
+    await screen.findByText("A fragment is coming");
+    expect(posts[0].params).toMatchObject({ warning_h: 24, propellant_kg: 5, battery_wh: 1200 });
+    fireEvent.click(screen.getByRole("button", { name: /Back to work/ }));
+    expect(screen.getByText(/First approve a manoeuvre/)).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: /6The encounter/ }));
+    expect(screen.getByText(/Waiting for your approval/)).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Approve simulated manoeuvre" }));
+    expect(screen.queryByText(/Waiting for your approval/)).toBeNull();
+    expect(screen.getByText(/what would have happened without you/)).toBeTruthy();
+  });
+  it("places a fragment where its orbital elements say", () => {
+    const [a, e] = [7000, 0.1], d = (p: number[]) => Math.hypot(...p), period = 2 * Math.PI * Math.sqrt(a ** 3 / 398600.4418);
+    expect(d(position(a, e, 1, 2, 3, 0, 0))).toBeCloseTo(a * (1 - e), 6); // perigee
+    expect(d(position(a, e, 1, 2, 3, Math.PI, 0))).toBeCloseTo(a * (1 + e), 6); // apogee
+    const x = position(a, e, 1, 2, 3, 0.7, 0), y = position(a, e, 1, 2, 3, 0.7, period);
+    x.forEach((v, i) => expect(y[i]).toBeCloseTo(v, 5));
+    expect(position(a, 0, Math.PI / 2, 0, Math.PI / 2, 0, 0)[2]).toBeCloseTo(a, 6); // a polar orbit passes over the pole
+  });
+  it("gives the orbital speeds and meeting speeds of the project brief", () => {
+    for (const [h, v, m] of [[200, 7.78, 88.5], [400, 7.67, 92.6], [550, 7.59, 95.6], [800, 7.45, 100.9], [2000, 6.9, 127.2]]) { expect(circular(h).kms).toBeCloseTo(v, 1); expect(circular(h).minutes).toBeCloseTo(m, 0); }
+    expect([crossing(7.5, 0).kms, crossing(7.5, 60).kms, crossing(7.5, 180).kms].map((x) => +x.toFixed(6))).toEqual([0, 7.5, 15]);
   });
 });

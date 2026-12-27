@@ -52,3 +52,20 @@ export function burn(mass: number, dv: number, tank: number, thrust: number, isp
   const ve = isp * 9.80665, need = mass * (1 - Math.exp(-dv / ve)), flow = thrust / ve;
   return { need_kg: need, seconds: need / flow, accel: thrust / mass, left_kg: tank - need, enough: need <= tank };
 }
+
+export interface Timing { epochs: { hours: number; sigma_height_m: number; sigma_along_m: number; alarm_chance: number; dv_if_act_mm_s: number; dv_expected_mm_s: number }[]; pc_now: number; still_needed: number; advice_now: "act" | "wait"; cost_act_mm_s: number | null; cost_wait_mm_s: number; adaptive: { acts_at: number[]; never: number; dv_mean_mm_s: number } }
+export interface Lifetime { alerts: number; station_keeping_m_s_year: number; disposal_m_s: number; tank_m_s: number; policies: { id: string; name: string; manoeuvres_per_year: number; unneeded_share: number; dv_per_year_m_s: number; dv_error_m_s: number; risk_per_year: number; years: number }[] }
+export interface Recovery { id: string; name: string; avoidance_g: number; tca_h: number; options: { id: "stop" | "return"; propellant_g: number; done_h: number; t_h: number[]; offset_m: number[]; final_offset_m: number; largest_offset_m: number }[] }
+type Rows = (number | null)[][];
+export interface Cloud {
+  params: Record<string, any>; period_s: number; times_s: number[]; ring_s: number | null; shell_s: number | null;
+  event: { energy_j_g: number | null; catastrophic: boolean; predicted_fragments: number; simulated: number; sampled: boolean; median_dv_m_s: number };
+  stats: { t_s: number; in_orbit: number; along_deg: number | null; plane_deg: number | null; crossing: number; passes_1km_year: number }[];
+  fragments: { size_m: number[]; aom: number[]; i: number[]; a: Rows; e: Rows; raan: Rows; argp: Rows; M: Rows };
+}
+export interface Reentry { params: Record<string, number>; limit_years: number; curves: { factor: number; lifetime_days: number | null; t_days: number[]; alt_km: number[] }[] }
+export interface Cascade { params: Record<string, number>; first_year_collisions: number; lethal_share: number; fall_years: { intact: number; fragment: number }; runs: { id: string; name: string; rows: number[][] }[] }
+
+/** Speed at which two objects of equal speed meet when their paths cross at this angle. */
+export const crossing = (kms: number, deg: number) => ({ kms: 2 * kms * Math.sin((deg * Math.PI) / 360) });
+export const circular = (altKm: number) => { const r = 6378.137 + altKm; return { kms: Math.sqrt(398600.4418 / r), minutes: (2 * Math.PI * Math.sqrt(r ** 3 / 398600.4418)) / 60 }; };

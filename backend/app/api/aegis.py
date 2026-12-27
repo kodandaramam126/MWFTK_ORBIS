@@ -4,10 +4,12 @@ import json
 import threading
 from collections import OrderedDict
 
+from typing import Literal
+
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field
 
-from app.aegis import lab
+from app.aegis import debris, decision, lab
 from app.aegis.catalogue import LIMITS, OTHERS, SCENARIOS, SOURCES, THRUSTERS, TRACKABLE_M
 from app.core.config import get_settings
 
@@ -85,3 +87,116 @@ def run(exp: Experiment):  # sync: runs in the thread pool
         out = {"scenario": exp.scenario, **_cache[key]}
         lab.LAST = out
         return out
+
+
+def _study(name: str, p: dict, work) -> dict:
+    """Run one of the deterministic studies below, or return its cached result."""
+    _enabled()
+    key = name + json.dumps(p, sort_keys=True)
+    with _lock:
+        if key not in _cache:
+            try:
+                _cache[key] = lab.plain(work(p))
+            except (ArithmeticError, ValueError) as exc:
+                raise HTTPException(422, f"This experiment cannot be simulated: {exc}")
+            while len(_cache) > 32:
+                _cache.popitem(last=False)
+        return _cache[key]
+
+
+class Recovery(Experiment):
+    strategy: Literal["chemical", "hall", "ion", "iodine"] = "hall"
+
+
+@router.post("/recover")
+def recover(exp: Recovery):
+    _enabled()
+    p = resolve(exp)
+    return _study("recover" + exp.strategy, p, lambda q: lab.recover(q, exp.strategy))
+
+
+class Watch(BaseModel):
+    """Shared by the two decision studies."""
+    crossing_angle_deg: float = Field(90, ge=10, le=170)
+    tracking: float = Field(0.5, ge=0.05, le=2)
+    hard_body_m: float = Field(5, ge=0.5, le=30)
+    threshold: float = Field(1e-4, ge=1e-7, le=1e-2)
+    last_h: float = Field(6, ge=3, le=24)
+    interruption_mm_s: float = Field(5, ge=0, le=100)
+    seed: int = Field(1, ge=0, le=99999)
+
+
+class TimingStudy(Watch):
+    estimate_m: tuple[float, float] = (50, 300)
+
+
+class LifetimeStudy(Watch):
+    alerts_per_year: float = Field(200, ge=1, le=20000)
+    altitude_km: float = Field(550, ge=300, le=1200)
+    mass_kg: float = Field(250, ge=50, le=1000)
+    propellant_kg: float = Field(5, ge=0.1, le=40)
+    area_nominal_m2: float = Field(4, ge=0.05, le=40)
+    density_factor: float = Field(1, ge=0.2, le=5)
+    disposal_perigee_km: float = Field(300, ge=100, le=500)
+    engine: Literal["chemical", "hall", "ion", "iodine"] = "hall"
+
+
+class Breakup(BaseModel):
+    kind: Literal["collision", "explosion"] = "collision"
+    target_kg: float = Field(900, ge=1, le=9000)
+    projectile_kg: float = Field(5, ge=0.001, le=9000)
+    speed_km_s: float = Field(10, ge=1, le=15)
+    min_size_m: float = Field(0.1, ge=0.05, le=0.3)
+    rocket_body: bool = False
+    altitude_km: float = Field(790, ge=250, le=1500)
+    inclination_deg: float = Field(74, ge=0, le=180)
+    years: float = Field(10, ge=0.1, le=50)
+    density_factor: float = Field(1, ge=0.2, le=5)
+    watch_km: float = Field(550, ge=200, le=1500)
+    seed: int = Field(1, ge=0, le=99999)
+
+
+class Reentry(BaseModel):
+    altitude_km: float = Field(400, ge=150, le=1000)
+    area_to_mass: float = Field(0.02, ge=0.001, le=2)
+    density_factor: float = Field(1, ge=0.2, le=5)
+
+
+class Cascade(BaseModel):
+    altitude_km: float = Field(900, ge=500, le=1400)
+    thickness_km: float = Field(200, ge=50, le=400)
+    objects: float = Field(1500, ge=10, le=20000)
+    fragments: float = Field(3000, ge=0, le=100000)
+    mass_kg: float = Field(1000, ge=50, le=9000)
+    area_m2: float = Field(8, ge=0.1, le=60)
+    launches: float = Field(30, ge=0, le=2000)
+    removed: float = Field(10, ge=0, le=200)
+    years: float = Field(200, ge=20, le=500)
+    density_factor: float = Field(1, ge=0.2, le=5)
+
+
+@router.post("/timing")
+def timing(p: TimingStudy):
+    return _study("timing", p.model_dump(), decision.timing)
+
+
+@router.post("/lifetime")
+def lifetime(p: LifetimeStudy):
+    if p.propellant_kg >= 0.9 * p.mass_kg:
+        raise HTTPException(422, "the propellant cannot be almost all of the spacecraft")
+    return _study("lifetime", p.model_dump(), decision.lifetime)
+
+
+@router.post("/breakup")
+def breakup(p: Breakup):
+    return _study("breakup", p.model_dump(), debris.breakup)
+
+
+@router.post("/reentry")
+def reentry(p: Reentry):
+    return _study("reentry", p.model_dump(), lambda q: {"provenance": "hypothetical_simulation", "params": q, **debris.reentry(q["altitude_km"], q["area_to_mass"], q["density_factor"])})
+
+
+@router.post("/cascade")
+def cascade(p: Cascade):
+    return _study("cascade", p.model_dump(), debris.cascade)

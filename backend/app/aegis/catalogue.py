@@ -6,6 +6,9 @@ comparison, except where `basis` names a published unit. `status` is the maturit
 from __future__ import annotations
 
 SOURCES = {
+    "breakup": {"title": "Johnson et al., NASA's new breakup model of EVOLVE 4.0 (2001); coefficients checked against ESA's implementation", "url": "https://github.com/esa/NASA-breakup-model-cpp"},
+    "cosmos": {"title": "Liou, An Analysis of the FY-1C, Iridium 33, and Cosmos 2251 Fragments, NASA (2013)", "url": "https://ntrs.nasa.gov/api/citations/20150003820/downloads/20150003820.pdf"},
+    "cara": {"title": "NASA Spacecraft Conjunction Assessment and Collision Avoidance Best Practices Handbook, Rev 2 (2026)", "url": "https://ntrs.nasa.gov/api/citations/20260000453/downloads/CA_Handbook_Volume1-NASA-SP-20205011318_REV2-VOL1.pdf"},
     "nasa_soa": {"title": "NASA, State-of-the-Art of Small Spacecraft Technology: In-Space Propulsion (2026)", "url": "https://www.nasa.gov/smallsat-institute/sst-soa/in-space_propulsion"},
     "iodine": {"title": "Rafalskyi et al., In-orbit demonstration of an iodine electric propulsion system, Nature 599 (2021)", "url": "https://doi.org/10.1038/s41586-021-04015-y"},
     "neworbit": {"title": "Air-breathing electric propulsion developments at NewOrbit Space (2026): about 6 mN of thrust against 26 mN of drag in a ground test", "url": "https://doi.org/10.1007/s44205-026-00226-5"},
