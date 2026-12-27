@@ -1,5 +1,5 @@
 {
- "generated_utc": "2026-12-27T15:16:18+00:00",
+ "generated_utc": "2026-12-27T16:15:42+00:00",
  "rows": [
   {
    "area": "Orbits",
@@ -652,8 +652,8 @@
   },
   {
    "topic": "AI risk models",
-   "what": "One automatic test fails, because the trained model files on this computer are older than the code.",
-   "effect": "Predictions work, but these files should be renewed."
+   "what": "For alarms at 2, 3, 4 and 6 days, the trained models did not beat a simple rule that reads the newest warning, so the rule is used. At 5 days a trained model is used, and it missed 12 of 14 dangerous events in the test.",
+   "effect": "The forecasts help to sort events. They must not decide alone."
   }
  ]
 }

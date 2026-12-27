@@ -11,32 +11,32 @@ Eligible events (train / val / test): 3850 / 920 / 998; excluded for having no C
 | Model | MAE | RMSE | MAE (dangerous) | ESA score (held-out) | PR-AUC [95% CI] | val PR-AUC | ROC-AUC | Precision | Recall | F2 | Missed dangerous | False-positive proxy | Brier | ECE | Calibration |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | B0 latest eligible CDM | 0.124 | 0.416 | 0.599 | 3.273 | 0.073 [0.029, 0.169] | 0.100 | 0.837 | 0.000 | 0.000 | 0.000 | 11 / 11 | 7 | 0.0111 | 0.0091 | isotonic |
-| B1 XGBoost | 0.016 | 0.137 | 1.015 | 12.032 | 0.074 [0.036, 0.150] | 0.028 | 0.915 | 0.068 | 0.727 | 0.247 | 3 / 11 | 110 | 0.0105 | 0.0054 | isotonic |
+| B1 XGBoost | 0.016 | 0.137 | 1.018 | 10.595 | 0.048 [0.018, 0.120] | 0.019 | 0.741 | 0.036 | 0.636 | 0.145 | 4 / 11 | 190 | 0.0108 | 0.0067 | isotonic |
 | B2 GRU | 0.146 | 0.400 | 0.850 | 10.434 | 0.257 [0.049, 0.537] | 0.079 | 0.853 | 0.231 | 0.273 | 0.263 | 8 / 11 | 10 | 0.0103 | 0.0050 | isotonic |
 | B3 LSTM | 0.144 | 0.471 | 1.213 | 92.098 | 0.094 [0.032, 0.247] | 0.122 | 0.851 | 0.000 | 0.000 | 0.000 | 11 / 11 | 3 | 0.0110 | 0.0083 | isotonic |
-| H hybrid (GRU emb + features → XGBoost) | 0.016 | 0.136 | 1.015 | 31.146 | 0.062 [0.030, 0.136] | 0.029 | 0.894 | 0.069 | 0.636 | 0.240 | 4 / 11 | 95 | 0.0106 | 0.0055 | isotonic |
-| RF random forest | 0.018 | 0.136 | 0.992 | 12.240 | 0.058 [0.023, 0.191] | 0.016 | 0.837 | 0.061 | 0.636 | 0.220 | 4 / 11 | 108 | 0.0107 | 0.0064 | isotonic |
+| H hybrid (GRU emb + features → XGBoost) | 0.017 | 0.135 | 1.005 | 10.283 | 0.038 [0.013, 0.107] | 0.058 | 0.731 | 0.047 | 0.182 | 0.115 | 9 / 11 | 41 | 0.0109 | 0.0057 | isotonic |
+| RF random forest | 0.018 | 0.136 | 0.994 | 12.262 | 0.058 [0.023, 0.188] | 0.015 | 0.836 | 0.056 | 0.636 | 0.206 | 4 / 11 | 119 | 0.0108 | 0.0067 | isotonic |
 | LR logistic regression (classification only) | n/a | n/a | n/a | n/a | 0.079 [0.018, 0.276] | 0.031 | 0.792 | 0.035 | 0.273 | 0.115 | 8 / 11 | 83 | 0.0109 | 0.0057 | isotonic |
 
-**09A uncertainty (test, nominal 90% interval)** — raw quantile coverage 0.891, conformal coverage **0.932**, mean width 15.22 log10 units; dangerous events 0.000 (n=11), low-risk 0.942; crossing quantiles before fix: 3.
-By secondary object type: debris 0.930 (n=617); payload 0.909 (n=66); rocket_body 1.000 (n=7); unknown 0.938 (n=308).
+**09A uncertainty (test, nominal 90% interval)** — raw quantile coverage 0.918, conformal coverage **0.922**, mean width 13.17 log10 units; dangerous events 0.000 (n=11), low-risk 0.932; crossing quantiles before fix: 0.
+By secondary object type: debris 0.922 (n=617); payload 0.909 (n=66); rocket_body 1.000 (n=7); unknown 0.922 (n=308).
 
 ## Horizon 5 days
 
-Eligible events (train / val / test): 4241 / 984 / 1059; excluded for having no CDM ≥ 5 d before TCA: 2872. Deployed: alarm **B0**, risk value **B1**.
+Eligible events (train / val / test): 4241 / 984 / 1059; excluded for having no CDM ≥ 5 d before TCA: 2872. Deployed: alarm **B1**, risk value **H**.
 
 | Model | MAE | RMSE | MAE (dangerous) | ESA score (held-out) | PR-AUC [95% CI] | val PR-AUC | ROC-AUC | Precision | Recall | F2 | Missed dangerous | False-positive proxy | Brier | ECE | Calibration |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | B0 latest eligible CDM | 0.123 | 0.427 | 0.482 | 1.829 | 0.078 [0.034, 0.175] | 0.046 | 0.846 | 0.066 | 0.571 | 0.226 | 6 / 14 | 113 | 0.0126 | 0.0063 | isotonic |
-| B1 XGBoost | 0.018 | 0.134 | 0.859 | 20.262 | 0.129 [0.042, 0.324] | 0.031 | 0.834 | 0.080 | 0.714 | 0.276 | 4 / 14 | 115 | 0.0127 | 0.0079 | isotonic |
+| B1 XGBoost | 0.017 | 0.132 | 0.856 | 20.519 | 0.130 [0.047, 0.341] | 0.085 | 0.816 | 0.061 | 0.143 | 0.112 | 12 / 14 | 31 | 0.0129 | 0.0112 | isotonic |
 | B2 GRU | 0.105 | 0.275 | 0.685 | 11.648 | 0.163 [0.047, 0.412] | 0.075 | 0.860 | 0.083 | 0.500 | 0.250 | 7 / 14 | 77 | 0.0125 | 0.0066 | isotonic |
 | B3 LSTM | 0.097 | 0.301 | 0.833 | 28.170 | 0.140 [0.052, 0.352] | 0.111 | 0.865 | 0.120 | 0.429 | 0.283 | 8 / 14 | 44 | 0.0124 | 0.0078 | isotonic |
-| H hybrid (GRU emb + features → XGBoost) | 0.017 | 0.134 | 0.877 | 21.509 | 0.128 [0.046, 0.344] | 0.061 | 0.889 | 0.130 | 0.429 | 0.294 | 8 / 14 | 40 | 0.0125 | 0.0074 | isotonic |
-| RF random forest | 0.021 | 0.136 | 0.830 | 5.826 | 0.084 [0.038, 0.191] | 0.039 | 0.841 | 0.047 | 0.143 | 0.101 | 12 / 14 | 41 | 0.0127 | 0.0075 | isotonic |
+| H hybrid (GRU emb + features → XGBoost) | 0.022 | 0.134 | 0.864 | 21.220 | 0.058 [0.021, 0.206] | 0.022 | 0.777 | 0.053 | 0.143 | 0.106 | 12 / 14 | 36 | 0.0129 | 0.0080 | isotonic |
+| RF random forest | 0.021 | 0.136 | 0.829 | 5.821 | 0.084 [0.038, 0.192] | 0.037 | 0.842 | 0.047 | 0.143 | 0.101 | 12 / 14 | 41 | 0.0127 | 0.0076 | isotonic |
 | LR logistic regression (classification only) | n/a | n/a | n/a | n/a | 0.086 [0.029, 0.255] | 0.027 | 0.805 | 0.074 | 0.286 | 0.182 | 10 / 14 | 50 | 0.0128 | 0.0076 | isotonic |
 
-**09A uncertainty (test, nominal 90% interval)** — raw quantile coverage 0.873, conformal coverage **0.933**, mean width 14.27 log10 units; dangerous events 0.071 (n=14), low-risk 0.944; crossing quantiles before fix: 1.
-By secondary object type: debris 0.938 (n=642); payload 0.932 (n=74); rocket_body 1.000 (n=8); unknown 0.922 (n=335).
+**09A uncertainty (test, nominal 90% interval)** — raw quantile coverage 0.924, conformal coverage **0.929**, mean width 12.43 log10 units; dangerous events 0.000 (n=14), low-risk 0.942; crossing quantiles before fix: 0.
+By secondary object type: debris 0.935 (n=642); payload 0.959 (n=74); rocket_body 1.000 (n=8); unknown 0.910 (n=335).
 
 ## Horizon 4 days
 
@@ -45,15 +45,15 @@ Eligible events (train / val / test): 4705 / 1087 / 1113; excluded for having no
 | Model | MAE | RMSE | MAE (dangerous) | ESA score (held-out) | PR-AUC [95% CI] | val PR-AUC | ROC-AUC | Precision | Recall | F2 | Missed dangerous | False-positive proxy | Brier | ECE | Calibration |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | B0 latest eligible CDM | 0.097 | 0.365 | 0.515 | 1.743 | 0.106 [0.047, 0.250] | 0.090 | 0.879 | 0.089 | 0.500 | 0.259 | 7 / 14 | 72 | 0.0118 | 0.0063 | isotonic |
-| B1 XGBoost | 0.017 | 0.127 | 0.796 | 5.287 | 0.118 [0.056, 0.290] | 0.098 | 0.931 | 0.083 | 0.286 | 0.192 | 10 / 14 | 44 | 0.0117 | 0.0055 | isotonic |
+| B1 XGBoost | 0.019 | 0.128 | 0.787 | 5.457 | 0.163 [0.053, 0.358] | 0.138 | 0.929 | 0.100 | 0.357 | 0.236 | 9 / 14 | 45 | 0.0117 | 0.0062 | isotonic |
 | B2 GRU | 0.094 | 0.249 | 0.716 | 8.311 | 0.304 [0.067, 0.530] | 0.097 | 0.907 | 0.120 | 0.429 | 0.283 | 8 / 14 | 44 | 0.0115 | 0.0063 | isotonic |
 | B3 LSTM | 0.099 | 0.399 | 0.866 | 55.397 | 0.205 [0.060, 0.425] | 0.167 | 0.891 | 0.240 | 0.429 | 0.370 | 8 / 14 | 19 | 0.0113 | 0.0057 | isotonic |
-| H hybrid (GRU emb + features → XGBoost) | 0.020 | 0.126 | 0.832 | 20.665 | 0.155 [0.044, 0.353] | 0.080 | 0.902 | 0.086 | 0.357 | 0.219 | 9 / 14 | 53 | 0.0117 | 0.0061 | isotonic |
-| RF random forest | 0.019 | 0.129 | 0.806 | 4.847 | 0.142 [0.039, 0.342] | 0.064 | 0.868 | 0.080 | 0.500 | 0.245 | 7 / 14 | 80 | 0.0119 | 0.0073 | isotonic |
+| H hybrid (GRU emb + features → XGBoost) | 0.041 | 0.127 | 0.801 | 19.620 | 0.169 [0.048, 0.385] | 0.074 | 0.890 | 0.113 | 0.571 | 0.315 | 6 / 14 | 63 | 0.0118 | 0.0056 | isotonic |
+| RF random forest | 0.019 | 0.129 | 0.806 | 4.814 | 0.142 [0.038, 0.342] | 0.063 | 0.869 | 0.079 | 0.500 | 0.241 | 7 / 14 | 82 | 0.0120 | 0.0069 | isotonic |
 | LR logistic regression (classification only) | n/a | n/a | n/a | n/a | 0.109 [0.036, 0.297] | 0.055 | 0.871 | 0.094 | 0.357 | 0.229 | 9 / 14 | 48 | 0.0121 | 0.0066 | isotonic |
 
-**09A uncertainty (test, nominal 90% interval)** — raw quantile coverage 0.878, conformal coverage **0.942**, mean width 12.81 log10 units; dangerous events 0.214 (n=14), low-risk 0.952; crossing quantiles before fix: 7.
-By secondary object type: debris 0.936 (n=683); payload 0.948 (n=77); rocket_body 1.000 (n=8); unknown 0.954 (n=345).
+**09A uncertainty (test, nominal 90% interval)** — raw quantile coverage 0.917, conformal coverage **0.924**, mean width 10.28 log10 units; dangerous events 0.143 (n=14), low-risk 0.934; crossing quantiles before fix: 0.
+By secondary object type: debris 0.915 (n=683); payload 0.948 (n=77); rocket_body 1.000 (n=8); unknown 0.933 (n=345).
 
 ## Horizon 3 days
 
@@ -62,15 +62,15 @@ Eligible events (train / val / test): 5123 / 1166 / 1168; excluded for having no
 | Model | MAE | RMSE | MAE (dangerous) | ESA score (held-out) | PR-AUC [95% CI] | val PR-AUC | ROC-AUC | Precision | Recall | F2 | Missed dangerous | False-positive proxy | Brier | ECE | Calibration |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | B0 latest eligible CDM | 0.069 | 0.327 | 0.312 | 0.477 | 0.117 [0.060, 0.233] | 0.113 | 0.901 | 0.125 | 0.357 | 0.260 | 9 / 14 | 35 | 0.0110 | 0.0058 | isotonic |
-| B1 XGBoost | 0.016 | 0.114 | 0.749 | 19.955 | 0.126 [0.054, 0.283] | 0.087 | 0.908 | 0.148 | 0.286 | 0.241 | 10 / 14 | 23 | 0.0112 | 0.0058 | isotonic |
+| B1 XGBoost | 0.017 | 0.118 | 0.786 | 18.341 | 0.117 [0.055, 0.256] | 0.078 | 0.915 | 0.115 | 0.714 | 0.350 | 4 / 14 | 77 | 0.0111 | 0.0054 | isotonic |
 | B2 GRU | 0.085 | 0.299 | 0.726 | 5.681 | 0.278 [0.068, 0.502] | 0.164 | 0.914 | 0.167 | 0.286 | 0.250 | 10 / 14 | 20 | 0.0114 | 0.0081 | isotonic |
 | B3 LSTM | 0.113 | 0.502 | 0.858 | 18.698 | 0.257 [0.064, 0.484] | 0.185 | 0.909 | 0.250 | 0.357 | 0.329 | 9 / 14 | 15 | 0.0108 | 0.0057 | isotonic |
-| H hybrid (GRU emb + features → XGBoost) | 0.020 | 0.116 | 0.736 | 4.143 | 0.110 [0.049, 0.255] | 0.057 | 0.844 | 0.125 | 0.429 | 0.288 | 8 / 14 | 42 | 0.0112 | 0.0060 | isotonic |
-| RF random forest | 0.017 | 0.114 | 0.731 | 3.197 | 0.122 [0.050, 0.255] | 0.066 | 0.892 | 0.143 | 0.500 | 0.333 | 7 / 14 | 42 | 0.0115 | 0.0084 | isotonic |
+| H hybrid (GRU emb + features → XGBoost) | 0.019 | 0.123 | 0.850 | 21.772 | 0.112 [0.052, 0.226] | 0.051 | 0.911 | 0.123 | 0.500 | 0.310 | 7 / 14 | 50 | 0.0112 | 0.0052 | isotonic |
+| RF random forest | 0.017 | 0.114 | 0.730 | 3.193 | 0.123 [0.050, 0.259] | 0.066 | 0.892 | 0.143 | 0.500 | 0.333 | 7 / 14 | 42 | 0.0115 | 0.0084 | isotonic |
 | LR logistic regression (classification only) | n/a | n/a | n/a | n/a | 0.077 [0.036, 0.173] | 0.061 | 0.887 | 0.118 | 0.143 | 0.137 | 12 / 14 | 15 | 0.0115 | 0.0073 | isotonic |
 
-**09A uncertainty (test, nominal 90% interval)** — raw quantile coverage 0.893, conformal coverage **0.921**, mean width 10.23 log10 units; dangerous events 0.000 (n=14), low-risk 0.932; crossing quantiles before fix: 11.
-By secondary object type: debris 0.924 (n=709); payload 0.892 (n=83); rocket_body 1.000 (n=8); unknown 0.921 (n=368).
+**09A uncertainty (test, nominal 90% interval)** — raw quantile coverage 0.915, conformal coverage **0.926**, mean width 8.87 log10 units; dangerous events 0.071 (n=14), low-risk 0.936; crossing quantiles before fix: 0.
+By secondary object type: debris 0.927 (n=709); payload 0.892 (n=83); rocket_body 1.000 (n=8); unknown 0.929 (n=368).
 
 ## Horizon 2 days (mandatory 48 h)
 
@@ -79,15 +79,15 @@ Eligible events (train / val / test): 5525 / 1239 / 1234; excluded for having no
 | Model | MAE | RMSE | MAE (dangerous) | ESA score (held-out) | PR-AUC [95% CI] | val PR-AUC | ROC-AUC | Precision | Recall | F2 | Missed dangerous | False-positive proxy | Brier | ECE | Calibration |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | B0 latest eligible CDM | 0.033 | 0.221 | 0.376 | 0.405 | 0.299 [0.148, 0.566] | 0.194 | 0.963 | 0.256 | 0.733 | 0.534 | 4 / 15 | 32 | 0.0102 | 0.0064 | isotonic |
-| B1 XGBoost | 0.014 | 0.095 | 0.603 | 1.990 | 0.140 [0.071, 0.262] | 0.237 | 0.943 | 0.175 | 0.667 | 0.427 | 5 / 15 | 47 | 0.0144 | 0.0123 | isotonic |
+| B1 XGBoost | 0.014 | 0.095 | 0.620 | 1.598 | 0.157 [0.077, 0.294] | 0.125 | 0.939 | 0.200 | 0.600 | 0.429 | 6 / 15 | 36 | 0.0109 | 0.0077 | isotonic |
 | B2 GRU | 0.054 | 0.241 | 0.636 | 3.316 | 0.339 [0.117, 0.597] | 0.195 | 0.937 | 0.200 | 0.333 | 0.294 | 10 / 15 | 20 | 0.0103 | 0.0073 | isotonic |
 | B3 LSTM | 0.078 | 0.276 | 0.816 | 46.033 | 0.283 [0.109, 0.567] | 0.187 | 0.933 | 0.160 | 0.533 | 0.364 | 7 / 15 | 42 | 0.0105 | 0.0055 | isotonic |
-| H hybrid (GRU emb + features → XGBoost) | 0.023 | 0.100 | 0.557 | 8.210 | 0.146 [0.066, 0.312] | 0.095 | 0.923 | 0.125 | 0.533 | 0.323 | 7 / 15 | 56 | 0.0115 | 0.0093 | isotonic |
-| RF random forest | 0.015 | 0.094 | 0.544 | 1.470 | 0.161 [0.088, 0.310] | 0.169 | 0.959 | 0.184 | 0.467 | 0.357 | 8 / 15 | 31 | 0.0113 | 0.0080 | isotonic |
+| H hybrid (GRU emb + features → XGBoost) | 0.017 | 0.107 | 0.723 | 15.107 | 0.179 [0.087, 0.339] | 0.119 | 0.929 | 0.000 | 0.000 | 0.000 | 15 / 15 | 10 | 0.0115 | 0.0104 | isotonic |
+| RF random forest | 0.014 | 0.094 | 0.544 | 1.469 | 0.158 [0.087, 0.301] | 0.168 | 0.958 | 0.184 | 0.467 | 0.357 | 8 / 15 | 31 | 0.0113 | 0.0080 | isotonic |
 | LR logistic regression (classification only) | n/a | n/a | n/a | n/a | 0.118 [0.058, 0.266] | 0.088 | 0.927 | 0.097 | 0.200 | 0.165 | 12 / 15 | 28 | 0.0115 | 0.0082 | isotonic |
 
-**09A uncertainty (test, nominal 90% interval)** — raw quantile coverage 0.885, conformal coverage **0.929**, mean width 7.39 log10 units; dangerous events 0.133 (n=15), low-risk 0.939; crossing quantiles before fix: 11.
-By secondary object type: debris 0.941 (n=729); payload 0.820 (n=111); rocket_body 1.000 (n=8); unknown 0.938 (n=386).
+**09A uncertainty (test, nominal 90% interval)** — raw quantile coverage 0.911, conformal coverage **0.926**, mean width 6.59 log10 units; dangerous events 0.133 (n=15), low-risk 0.936; crossing quantiles before fix: 0.
+By secondary object type: debris 0.941 (n=729); payload 0.802 (n=111); rocket_body 0.875 (n=8); unknown 0.935 (n=386).
 
 Notes
 

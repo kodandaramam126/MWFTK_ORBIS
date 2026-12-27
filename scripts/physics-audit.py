@@ -220,7 +220,7 @@ GAPS = [
     ("Xenon veil", "The shape of the jet, the speed of the valve and the precision of the flyby are assumed. How the push turns the dead object, and whether the new path is free, is not calculated.", "The size of the effect is right; that it can be done with this precision has not been shown."),
     ("Late dodging", "Position errors are those the warnings state; real ones are often larger. In the blind test one of six real threats was not solved with data 8 hours old, and six is a small number. Only one or two objects are checked, not all traffic, and flight rules for decisions on board do not exist yet.", "The physics of the jump is right. Whether operators would allow it is open."),
     ("Spacecraft design", "Part masses and efficiencies are typical assumptions. Nothing has been built, tested or reviewed by a space agency.", "Both are first concepts, with 14 % and 9 % margin."),
-    ("AI risk models", "One automatic test fails, because the trained model files on this computer are older than the code.", "Predictions work, but these files should be renewed."),
+    ("AI risk models", "For alarms at 2, 3, 4 and 6 days, the trained models did not beat a simple rule that reads the newest warning, so the rule is used. At 5 days a trained model is used, and it missed 12 of 14 dangerous events in the test.", "The forecasts help to sort events. They must not decide alone."),
 ]
 out = {"generated_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"), "rows": rows, "gaps": [{"topic": a_, "what": b_, "effect": c_} for a_, b_, c_ in GAPS]}
 (ROOT / "docs/data/physics_audit.json").write_text(json.dumps(out, indent=1, ensure_ascii=False), encoding="utf-8")
