@@ -94,7 +94,15 @@ export interface SlingRow { t: number; h_km: number; down_km: number; v_m_s: num
 export interface SlingStudy {
   site: { name: string; lat_deg: number; lon_deg: number; height_m: number; azimuth_deg: number }; angle_deg: number; spin_s: number; omega: number; arm_m: number; counter_m: number; tunnel_m: number; mass_kg: number; shell_kg: number; cargo_kg: number;
   machine: { rpm: number; turns_per_s: number; g: number; pull_tonnes: number; arm_kg: number; arm_root_m2: number; arm_tip_m2: number; counterweight_kg: number; counter_release_kg: number; counter_release_gj: number; energy_gj: number; energy_mwh: number; power_mw: number; tunnel_ms: number; turn_in_tunnel_deg: number; timing_us: number; tank_mpa: number };
+  stand: { air_on_lid_tonnes: number; skin_mm: number; steel_tonnes: number; storm_m_s: number; storm_tonnes: number; tipping_safety: number };
   cargo: { xenon_kg: number; diameter_m: number; wall_mm: number; shell_kg: number; count: number; xenon_total_kg: number; satellite_refills: number }; breaking: { part: string; why: string; g: number; t: number; after_s: number; rpm: number }[];
   marks: { shell: number; on1: number; out1: number; sep1: number; on2: number; out2: number }; rows: SlingRow[]; events: { id: string; name: string; t: number; say: string }[]; peak_q_kpa: number; coast_loss_m_s: number; propellant_left_kg: number; propellant_kg: number; rocket_propellant_kg: number; delta_v_m_s: number;
   final: { h_km: number; v_m_s: number; circular_m_s: number }; published: { source: { title: string; url: string } }; assumed: string[];
+}
+export interface VeilCase { name: string; real: boolean; h_km: number; speed_km_s: number; miss_m: number; nudged: { name: string; mass_kg: number; area_m2: number }; other: { name: string; mass_kg: number }; source?: { title: string; url: string }; assumed: string }
+export interface VeilStudy {
+  params: { case: string; xenon_kg: number; distance_m: number; angle_deg: number; hours: number; sigma_m: number }; case: VeilCase; speed_m_s: number; jet_m_s: number; gas_g_m2: number; dv_mm_s: number; along_mm_s: number; touched_g: number; moved_rtn_m: [number, number, number]; orbit_m_s: number; meet_deg: number;
+  jet: { k: number; open_s: number; speed_m_s: number; lead: number }; gap_before_m: number; gap_after_m: number; gap_low_m: number; gap_high_m: number; shift_m: number; head_on_share: number; missed_share: number; curve: { h: number; low: number; mid: number; high: number }[]; distance_curve: { m: number; mm_s: number }[];
+  aegis: { kick_m_s: number; force_n: number; load_g: number; undo_g: number; undo_h: number; climb_m_s: number; climb_kg: number; climb_days: number; sigmas: number; throat_cm2: number; open_ms: number; flight_s: number };
+  object: { ms: number; pressure_pa: number; force_n: number; heat_j_m2: number; warm_k: number; atom_ev: number; ionise_ev: number }; plasma_alone_mm_s: number; saves: { per_tank: number; per_sling: number }; prevented: { kg: number; over_10cm: number; over_1cm: number }; sources: Record<string, { title: string; url: string }>; assumed: string[];
 }

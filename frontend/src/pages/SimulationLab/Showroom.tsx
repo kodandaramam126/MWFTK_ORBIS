@@ -4,6 +4,7 @@ import { ErrorBoundary, webglAvailable } from "../../components/ErrorBoundary";
 import { PARTS as COST } from "./types";
 import { Slider } from "./controls";
 import { ENGINE_PARTS, EngineScene } from "./EngineScene";
+import { useZoom, ZoomButtons } from "./Space";
 import { INSIDE, SpacecraftScene, type Look } from "./SpacecraftScene";
 import { hall, type Spacecraft } from "./types";
 
@@ -19,23 +20,23 @@ export function Showroom() {
 }
 
 function Satellite({ d }: { d: Spacecraft }) {
-  const [look, setLook] = useState<Look>({ ...START, open: 0 }), live = useRef(look), turn = useRef<{ az: number; set: number | null }>({ az: 0, set: null }), nodes = useRef<Record<string, HTMLElement | null>>({}), [az, setAz] = useState(0), [gl] = useState(webglAvailable);
+  const [look, setLook] = useState<Look>({ ...START, open: 0 }), live = useRef(look), turn = useRef<{ az: number; set: number | null }>({ az: 0, set: null }), nodes = useRef<Record<string, HTMLElement | null>>({}), [az, setAz] = useState(0), [gl] = useState(webglAvailable), zoom = useZoom();
   live.current = look;
   const set = (p: Partial<Look>) => setLook((o) => ({ ...o, ...p })), part = d.parts.find((p) => p.id === look.selected) ?? null;
   const still = useMemo(() => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false, []);
   useEffect(() => { const t = setTimeout(() => set({ open: 1, spin: !still }), still ? 0 : 900); return () => clearTimeout(t); }, [still]);
   useEffect(() => { const id = setInterval(() => setAz(Math.round((turn.current.az * 180) / Math.PI)), 120); return () => clearInterval(id); }, []);
-  const pick = (id: string | null) => set({ selected: id, spin: false, ...(id && INSIDE.has(id) && !live.current.xray && live.current.explode < 0.35 ? { xray: true } : {}) });
+  const pick = (id: string | null) => { zoom.current = 1; set({ selected: id, spin: false, ...(id && INSIDE.has(id) && !live.current.xray && live.current.explode < 0.35 ? { xray: true } : {}) }); };
   const groups = [...new Set(d.parts.map((p) => p.group))], i = d.parts.findIndex((p) => p.id === look.selected), step = (n: number) => pick(d.parts[(i + n + d.parts.length) % d.parts.length].id);
   return <div className="show-grid"><section className="show-stage" aria-label="AEGIS-01, 360 degree view">
-    {gl ? <ErrorBoundary fallback={(e) => <div className="lab-flat"><p>3D view failed: {e.message}</p></div>}><SpacecraftScene look={live} spots={d.parts} nodes={nodes} onPick={pick} onTouch={() => look.spin && set({ spin: false })} turn={turn} /></ErrorBoundary> : <div className="lab-flat"><p>WebGL is not available. All parts are described in the list.</p></div>}
+    {gl ? <ErrorBoundary fallback={(e) => <div className="lab-flat"><p>3D view failed: {e.message}</p></div>}><SpacecraftScene look={live} spots={d.parts} nodes={nodes} onPick={pick} onTouch={() => look.spin && set({ spin: false })} turn={turn} zoom={zoom} /></ErrorBoundary> : <div className="lab-flat"><p>WebGL is not available. All parts are described in the list.</p></div>}
     {gl && <div className="show-spots">{d.parts.map((p) => <button key={p.id} ref={(el) => { nodes.current[p.id] = el; }} className={p.id === look.selected ? "on" : ""} onClick={() => pick(p.id === look.selected ? null : p.id)} aria-label={p.name}><i /><span>{p.name}</span></button>)}</div>}
-    <div className="show-title"><h2>AEGIS-01</h2><p>{d.sizing.span_m.toFixed(1)} m across · {d.budget.total_kg} kg · {(d.sizing.array_w / 1000).toFixed(1)} kW</p></div>
+    {gl && <ZoomButtons zoom={zoom} />}<div className="show-title"><h2>AEGIS-01</h2><p>{d.sizing.span_m.toFixed(1)} m across · {d.budget.total_kg} kg · {(d.sizing.array_w / 1000).toFixed(1)} kW</p></div>
     <div className="show-bar"><div role="group" aria-label="What to see"><button aria-pressed={look.xray} onClick={() => set({ xray: !look.xray })}>See inside</button><button aria-pressed={look.explode > 0} onClick={() => set({ explode: look.explode > 0 ? 0 : 1, open: 1, edge: false })}>Take apart</button><button aria-pressed={look.open < 0.5} onClick={() => set({ open: look.open < 0.5 ? 1 : 0 })}>{look.open < 0.5 ? "Unfold wings" : "Fold wings"}</button>
       <button aria-pressed={look.engine === "hall"} onClick={() => set({ engine: look.engine === "hall" ? "off" : "hall" })}>Plasma engine</button><button aria-pressed={look.engine === "chemical"} onClick={() => set({ engine: look.engine === "chemical" ? "off" : "chemical" })}>Chemical engine</button><button aria-pressed={look.edge} onClick={() => set({ edge: !look.edge, explode: 0 })}>Duck</button></div>
       <label className="show-turn"><button aria-pressed={look.spin} onClick={() => set({ spin: !look.spin, selected: null })} aria-label={look.spin ? "Stop turning" : "Turn automatically"}>{look.spin ? "❚❚" : "⟳"}</button><input type="range" min={0} max={360} value={az} aria-label="Turn the satellite, degrees" onChange={(e) => { turn.current.set = (+e.target.value * Math.PI) / 180; setAz(+e.target.value); if (look.spin) set({ spin: false }); }} /><b>{az}°</b></label></div></section>
     <aside className="lab-card show-info" aria-live="polite">{part ? <><div className="show-head"><span className={`lab-pill ${TONE[part.maturity]}`}>{WORD[part.maturity]}</span><button onClick={() => pick(null)} aria-label="Close">×</button></div><h2>{part.name}</h2><p>{part.does}</p><p className="show-why">{part.why}</p><dl className="lab-kv"><dt>Group</dt><dd>{part.group}</dd><dt>Mass</dt><dd>{part.mass_kg} kg</dd></dl><div className="lab-actions"><button onClick={() => step(-1)}>← Previous</button><button onClick={() => step(1)}>Next →</button></div></>
-      : <><h2>A satellite that can protect itself</h2><p>AEGIS-01 watches the Earth and looks after its own safety. It has a thrifty plasma engine for normal days, a strong one for emergencies, a shield for what nobody can see, and a sail to clean up after itself.</p><p className="lab-muted">Drag to turn it, scroll to come closer. Click a dot or a part to learn what it does.</p></>}
+      : <><h2>A satellite that can protect itself</h2><p>AEGIS-01 watches the Earth and looks after its own safety. It has a thrifty plasma engine for normal days, a strong one for emergencies, a shield for what nobody can see, and a sail to clean up after itself.</p><p className="lab-muted">Drag to turn it, scroll to zoom. Click a dot or a part to learn what it does.</p></>}
       <div className="show-list">{groups.map((g) => <div key={g}><h3>{g}</h3>{d.parts.filter((p) => p.group === g).map((p) => <button key={p.id} aria-pressed={p.id === look.selected} onClick={() => pick(p.id)}>{p.name}</button>)}</div>)}</div></aside></div>;
 }
 

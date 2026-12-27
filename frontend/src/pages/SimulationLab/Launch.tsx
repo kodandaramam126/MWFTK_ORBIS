@@ -3,6 +3,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { ErrorBoundary, webglAvailable } from "../../components/ErrorBoundary";
 import { LineChart, PAIR } from "./charts";
 import { END, LaunchScene, stateAt, type Clock } from "./LaunchScene";
+import { useZoom, ZoomButtons } from "./Space";
 import { Sling } from "./Sling";
 import type { LaunchStudy } from "./types";
 
@@ -18,12 +19,12 @@ export function Launch() {
 }
 
 function Flight({ s }: { s: LaunchStudy }) {
-  const clock = useRef<Clock>({ t: 0, rate: 1, view: "ground" }), [t, setT] = useState(0), [rate, setRate] = useState(1), [go, setGo] = useState(false), [view, setView] = useState<Clock["view"]>("ground"), [gl] = useState(webglAvailable);
+  const clock = useRef<Clock>({ t: 0, rate: 1, view: "ground" }), [t, setT] = useState(0), [rate, setRate] = useState(1), [go, setGo] = useState(false), [view, setView] = useState<Clock["view"]>("ground"), [gl] = useState(webglAvailable), zoom = useZoom();
   const events = useMemo(() => [...s.events, ...AFTER], [s]), q = stateAt(s, t), now = [...events].reverse().find((e) => e.t <= t) ?? events[0], next = events.find((e) => e.t > t);
   useEffect(() => { let id = 0, last = performance.now(), shown = 0; const f = (n: number) => { const dt = Math.min(0.1, (n - last) / 1000); last = n; if (go) clock.current.t = Math.min(END, clock.current.t + dt * rate); if (n - shown > 90) { shown = n; setT(clock.current.t); if (go && clock.current.t >= END) setGo(false); } id = requestAnimationFrame(f); }; id = requestAnimationFrame(f); return () => cancelAnimationFrame(id); }, [go, rate]);
-  const jump = (x: number) => { clock.current.t = x; setT(x); if (x > 60) look("chase"); }, look = (v: Clock["view"]) => { clock.current.view = v; setView(v); };
+  const jump = (x: number) => { clock.current.t = x; setT(x); if (x > 60) look("chase"); }, look = (v: Clock["view"]) => { clock.current.view = v; setView(v); zoom.current = 1; };
   const stats: [string, string][] = [["Altitude", q.h_km < 10 ? `${q.h_km.toFixed(1)} km` : `${q.h_km.toFixed(0)} km`], ["Speed over the ground", `${(q.air_m_s * 3.6).toLocaleString("en-US", { maximumFractionDigits: 0 })} km/h`], ["Push felt", `${Math.max(0, q.g).toFixed(1)} g`], ["Distance flown", `${Math.max(0, q.down_km).toFixed(0)} km`], ["Mass left", t < s.rows[s.rows.length - 1].t ? `${(q.mass_kg / 1000).toFixed(1)} t` : t < 785 ? "0.7 t" : "0.25 t"], ["Air pressure on the nose", `${q.q_kpa.toFixed(0)} kPa`]];
-  return <><section className="show-stage launch" aria-label="Launch of AEGIS-01">{gl ? <ErrorBoundary fallback={(e) => <div className="lab-flat"><p>3D view failed: {e.message}</p></div>}><LaunchScene s={s} clock={clock} /></ErrorBoundary> : <div className="lab-flat"><p>WebGL is not available. The events and charts below are complete.</p></div>}
+  return <><section className="show-stage launch" aria-label="Launch of AEGIS-01">{gl ? <ErrorBoundary fallback={(e) => <div className="lab-flat"><p>3D view failed: {e.message}</p></div>}><LaunchScene s={s} clock={clock} zoom={zoom} /><ZoomButtons zoom={zoom} /></ErrorBoundary> : <div className="lab-flat"><p>WebGL is not available. The events and charts below are complete.</p></div>}
     <div className="launch-now"><b>{clockText(t)}</b><h2>{t === 0 && !go ? "Ready for launch" : now.name}</h2><p>{t === 0 && !go ? `${s.site.name}. ${(s.liftoff_kg / 1000).toFixed(0)} tonnes, of which AEGIS-01 is a quarter of one.` : now.say}</p>{next && go && <small>Next: {next.name} in {Math.ceil(next.t - t)} s</small>}</div>
     <dl className="launch-hud">{stats.map(([a, b]) => <div key={a}><dt>{a}</dt><dd>{b}</dd></div>)}</dl>
     <div className="show-bar"><div role="group" aria-label="Time"><button className="primary" onClick={() => { if (t >= END) jump(0); setGo(!go); }}>{go ? "❚❚ Pause" : t === 0 ? "Launch" : t >= END ? "Again" : "▶ Continue"}</button>{RATES.map((r) => <button key={r} aria-pressed={rate === r} onClick={() => setRate(r)}>{r === 1 ? "Real time" : `${r}×`}</button>)}</div>

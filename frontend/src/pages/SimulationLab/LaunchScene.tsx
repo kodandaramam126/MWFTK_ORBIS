@@ -4,10 +4,10 @@ import { Suspense, useEffect, useMemo, useRef, type MutableRefObject } from "rea
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { OrbitControls, useGLTF } from "@react-three/drei";
 import * as THREE from "three";
-import { CosmicSky } from "../../rendering/CosmicSky";
 import { EnhancedEarth } from "../../rendering/environment/EnhancedEarth";
 import { unfold, useCraft } from "./craft";
 import { HALL_PLUME, Plume, type PlumeLook } from "./Plume";
+import { DeepSky, LAUNCH_DAY, Lens, skyTurn, sunAt, type Zoom } from "./Space";
 import { OrbitLight, overPlace } from "./SpacecraftScene";
 import type { LaunchRow, LaunchStudy } from "./types";
 
@@ -116,33 +116,35 @@ function Smoke({ s, clock }: { s: LaunchStudy; clock: MutableRefObject<Clock> })
   return <primitive object={pts} />;
 }
 
-/** Earth, sky and coast around the vehicle. at: where it is now. drop: metres from the scene's origin down to the ground. shore: distance of the coast. */
-export function World({ at, site: where, drop = 20, shore = 420 }: { at: () => { h_km: number; down_km: number }; site: { lat_deg: number; lon_deg: number; azimuth_deg: number }; drop?: number; shore?: number }) {
-  const earth = useRef<THREE.Group>(null), ground = useRef<THREE.Mesh>(null), stars = useRef<THREE.Group>(null), sky = useRef<THREE.Mesh>(null), site = useMemo(() => overPlace(where.lat_deg, where.lon_deg, where.azimuth_deg), [where]), o = useRef({ gmst: 0, sun: new THREE.Vector3(-4, 6, 7) }), Z = useMemo(() => new THREE.Vector3(0, 0, 1), []);
-  const mat = useMemo(() => new THREE.ShaderMaterial({ transparent: true, uniforms: { fade: { value: 1 }, high: { value: 0 }, shore: { value: shore } }, // the coast near the pad: symbolic, the satellite map is too coarse from close by
+/** Earth, sky and coast around the vehicle. at: where it is now, and the seconds since the launch. sun: gets the direction of the Sun. red: a plain of red earth instead of green land. drop: metres from the scene's origin down to the ground. shore: distance of the coast. */
+export function World({ at, site: where, drop = 20, shore = 420, sun, red = false }: { at: () => { h_km: number; down_km: number; t: number }; sun?: MutableRefObject<THREE.Vector3>; red?: boolean; site: { lat_deg: number; lon_deg: number; azimuth_deg: number }; drop?: number; shore?: number }) {
+  const earth = useRef<THREE.Group>(null), ground = useRef<THREE.Mesh>(null), turn = useRef(new THREE.Quaternion()), show = useRef(0), sky = useRef<THREE.Mesh>(null), site = useMemo(() => overPlace(where.lat_deg, where.lon_deg, where.azimuth_deg), [where]), o = useRef({ gmst: 0, sun: new THREE.Vector3(-4, 6, 7) }), Z = useMemo(() => new THREE.Vector3(0, 0, 1), []);
+  const mat = useMemo(() => new THREE.ShaderMaterial({ transparent: true, uniforms: { fade: { value: 1 }, high: { value: 0 }, shore: { value: shore }, red: { value: red ? 1 : 0 } }, // the coast near the pad: symbolic, the satellite map is too coarse from close by
     vertexShader: "#include <common>\n#include <logdepthbuf_pars_vertex>\nvarying vec2 p; void main(){ p=position.xy; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);\n#include <logdepthbuf_vertex>\n}",
-    fragmentShader: "#include <common>\n#include <logdepthbuf_pars_fragment>\nuniform float fade, high, shore; varying vec2 p; float n(vec2 q){ return fract(sin(dot(q,vec2(12.98,78.23)))*43758.5); } float f(vec2 q){ vec2 i=floor(q),u=fract(q); u=u*u*(3.-2.*u); return mix(mix(n(i),n(i+vec2(1,0)),u.x),mix(n(i+vec2(0,1)),n(i+vec2(1,1)),u.x),u.y); } float b(vec2 q){ return .5*f(q)+.25*f(q*2.1)+.13*f(q*4.3)+.07*f(q*8.7); } void main(){\n#include <logdepthbuf_fragment>\nfloat r=length(p); float c=p.x-(shore+260.*(b(p/900.)-.5)+p.y*.18); float land=smoothstep(12.,-12.,c); vec3 g=mix(vec3(.13,.19,.075),vec3(.30,.27,.16),smoothstep(.2,.8,b(p/420.))); g=mix(g,vec3(.62,.55,.40),smoothstep(-60.,-6.,c)); g*=.8+.5*b(p/22.); vec3 w=mix(vec3(.05,.20,.25),vec3(.015,.075,.16),smoothstep(0.,900.,c))*(.85+.35*b(p/70.)); w+=.5*smoothstep(.0,1.,1.-abs(c-7.)/7.); vec3 col=mix(w,g,land); float haze=1.-exp(-r/mix(26000.,150000.,smoothstep(2000.,16000.,high))); gl_FragColor=vec4(mix(col*1.5,vec3(.50,.66,.82),haze*.96),fade);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}" }), [shore]);
+    fragmentShader: "#include <common>\n#include <logdepthbuf_pars_fragment>\nuniform float fade, high, shore, red; varying vec2 p; float n(vec2 q){ return fract(sin(dot(q,vec2(12.98,78.23)))*43758.5); } float f(vec2 q){ vec2 i=floor(q),u=fract(q); u=u*u*(3.-2.*u); return mix(mix(n(i),n(i+vec2(1,0)),u.x),mix(n(i+vec2(0,1)),n(i+vec2(1,1)),u.x),u.y); } float b(vec2 q){ return .5*f(q)+.25*f(q*2.1)+.13*f(q*4.3)+.07*f(q*8.7); } void main(){\n#include <logdepthbuf_fragment>\nfloat r=length(p); float c=p.x-(shore+260.*(b(p/900.)-.5)+p.y*.18); float land=smoothstep(12.,-12.,c); vec3 g=mix(vec3(.13,.19,.075),vec3(.30,.27,.16),smoothstep(.2,.8,b(p/420.))); g=mix(g,vec3(.62,.55,.40),smoothstep(-60.,-6.,c)); g*=.8+.5*b(p/22.); if(red>.5){ float w1=fwidth(p.x)+fwidth(p.y); vec3 e=mix(vec3(.40,.145,.065),vec3(.50,.235,.12),smoothstep(.25,.7,b(p/310.+4.))); e*=.72+.62*b(p/37.); e*=mix(1.,.72+.6*f(p*1.7),clamp(1.-w1*1.2,0.,1.)); e*=mix(1.,.8+.4*n(floor(p*7.)),clamp(1.-w1*9.,0.,1.)); float scrub=smoothstep(.56,.66,b(p/9.+20.))*smoothstep(.34,.62,b(p/240.))*smoothstep(150.,240.,length(p)); e=mix(e,vec3(.17,.17,.075),scrub*.8); float bend=26.*sin(p.x/210.); float road=1.-smoothstep(5.,6.2+w1,abs(p.y+118.+bend*smoothstep(150.,500.,abs(p.x)))); float road2=(1.-smoothstep(4.,5.2+w1,abs(p.x+118.)))*step(-118.,p.y); road=max(road,road2); e=mix(e,vec3(.30,.235,.19)*(.9+.25*f(p*.8)),road); float yard=1.-smoothstep(.92,1.05,length(p/vec2(190.,150.))+.12*b(p/14.)); e=mix(e,vec3(.47,.29,.19)*(.8+.4*b(p/6.)),yard*.75*(1.-road)); e*=.74; g=mix(e,vec3(.56,.46,.32),smoothstep(-90.,-10.,c)); } vec3 w=mix(vec3(.05,.20,.25),vec3(.015,.075,.16),smoothstep(0.,900.,c))*(.85+.35*b(p/70.)); w+=.5*smoothstep(.0,1.,1.-abs(c-7.)/7.); vec3 col=mix(w,g,land); float haze=1.-exp(-r/mix(26000.,150000.,smoothstep(2000.,16000.,high))); gl_FragColor=vec4(mix(col*1.5,vec3(.50,.66,.82)*mix(.25,1.,exp(-high/9000.)),haze*.96),fade);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}" }), [shore, red]);
   const dome = useMemo(() => new THREE.ShaderMaterial({ transparent: false, blending: THREE.CustomBlending, blendSrc: THREE.SrcAlphaFactor, blendDst: THREE.OneMinusSrcAlphaFactor, depthWrite: false, depthTest: false, side: THREE.BackSide, uniforms: { alt: { value: 0 }, sun: { value: new THREE.Vector3(-4, 6, 7).normalize() } }, // blue sky that thins out to black with height
     vertexShader: "varying vec3 d; void main(){ d=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }",
     fragmentShader: "uniform float alt; uniform vec3 sun; varying vec3 d; void main(){ vec3 v=normalize(d); float up=max(v.y,0.), air=exp(-alt/9.); vec3 zen=vec3(.055,.17,.44), hor=vec3(.50,.66,.82); vec3 c=mix(hor,zen,pow(up,.42))*mix(.25,1.,air); float s=max(dot(v,sun),0.); c+=vec3(1.,.86,.66)*(pow(s,900.)*3.+pow(s,14.)*.16)*air; float a=mix(1.-smoothstep(20.,46.,alt),1.,0.)*mix(1.,air,.35+.5*up); gl_FragColor=vec4(c,clamp(a,0.,1.));\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}" }), []);
   useEffect(() => () => { mat.dispose(); dome.dispose(); }, [mat, dome]);
   useFrame(() => {
-    const q = at(), h = q.h_km * 1000;
+    const q = at(), h = q.h_km * 1000, unix = LAUNCH_DAY + q.t;
     earth.current!.position.y = -(R + h + drop); earth.current!.quaternion.setFromAxisAngle(Z, (q.down_km * 1000) / R).multiply(site);
+    skyTurn(earth.current!.quaternion, unix, turn.current); sunAt(unix, o.current.sun).applyQuaternion(turn.current); dome.uniforms.sun.value.copy(o.current.sun); sun?.current.copy(o.current.sun);
+    show.current = THREE.MathUtils.smoothstep(q.h_km, 30, 75);
     earth.current!.visible = q.h_km > 21; dome.uniforms.alt.value = q.h_km; if (sky.current) sky.current.visible = q.h_km < 46;
     ground.current!.position.set(-q.down_km * 1000, -h - drop - 0.3, 0); ground.current!.visible = q.h_km < 30; mat.uniforms.high.value = h; mat.uniforms.fade.value = 1 - THREE.MathUtils.smoothstep(q.h_km, 21, 30);
-    if (stars.current) stars.current.visible = q.h_km > 45;
   }, -1);
-  return <><mesh ref={sky} material={dome} renderOrder={-30} frustumCulled={false} scale={5e6}><sphereGeometry args={[1, 48, 32]} /></mesh><group ref={stars}><CosmicSky /></group><group ref={earth}><EnhancedEarth radius={R} segments={256} orientation={o} layers={{ atmosphere: true, clouds: true, lights: true }} /></group>
+  return <><mesh ref={sky} material={dome} renderOrder={-30} frustumCulled={false} scale={5e6}><sphereGeometry args={[1, 48, 32]} /></mesh><DeepSky turn={turn} show={show} /><group ref={earth}><EnhancedEarth radius={R} segments={256} orientation={o} layers={{ atmosphere: true, clouds: true, lights: true }} /></group>
     <mesh ref={ground} material={mat} rotation={[-Math.PI / 2, 0, 0]} receiveShadow renderOrder={-1}><circleGeometry args={[260000, 128]} /></mesh></>;
 }
 
-export function LaunchScene({ s, clock }: { s: LaunchStudy; clock: MutableRefObject<Clock> }) {
+export function LaunchScene({ s, clock, zoom }: { s: LaunchStudy; clock: MutableRefObject<Clock>; zoom: Zoom }) {
+  const sun = useRef(new THREE.Vector3(0.2, 0.77, 0.6));
   const site = useMemo(() => ({ ...s.site, lon_deg: 80.23 }), [s]);
   return <Canvas shadows dpr={[1, 1.5]} gl={{ antialias: true, logarithmicDepthBuffer: true, powerPreference: "high-performance" }} camera={{ fov: 40, near: 0.05, far: 6e7, position: [34, 6, 51] }} style={{ background: "#000" }} onCreated={({ gl }) => { gl.toneMapping = THREE.ACESFilmicToneMapping; }}>
-    <World at={() => stateAt(s, clock.current.t)} site={site} /><OrbitLight sun={[-24, 36, 42]} /><hemisphereLight args={["#bcd4ff", "#3b4250", 0.5]} />
+    <World at={() => stateAt(s, clock.current.t)} site={site} sun={sun} /><OrbitLight sun={[12, 46, 36]} follow={sun} /><hemisphereLight args={["#bcd4ff", "#3b4250", 0.5]} />
     <Suspense fallback={null}><Vehicle s={s} clock={clock} /></Suspense><Smoke s={s} clock={clock} />
-    <OrbitControls makeDefault enablePan={false} minDistance={3} maxDistance={400} enableDamping dampingFactor={0.1} />
+    <OrbitControls makeDefault enablePan={false} enableZoom={false} enableDamping dampingFactor={0.1} /><Lens zoom={zoom} />
   </Canvas>;
 }
 useGLTF.preload(URL);

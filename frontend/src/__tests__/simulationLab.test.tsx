@@ -1,6 +1,8 @@
 import { pace, toSlider, toTime } from "../pages/SimulationLab/Sling";
-import { armAngle, armSpeed } from "../pages/SimulationLab/SlingScene";
-import type { SlingStudy } from "../pages/SimulationLab/types";
+import { armAngle, armSpeed, GROUND, place, standing } from "../pages/SimulationLab/SlingScene";
+import { LAUNCH_DAY, skyTurn, sunAt, useZoom, ZoomButtons } from "../pages/SimulationLab/Space";
+import { FLYBY, guideView, moment, paths, SHOW, veilDensity } from "../pages/SimulationLab/VeilScene";
+import type { SlingStudy, VeilStudy } from "../pages/SimulationLab/types";
 import * as THREE from "three";
 import { render, screen, waitFor, fireEvent, cleanup } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
@@ -138,4 +140,50 @@ describe("sling launch", () => {
     expect(armAngle(s, 0.001) - armAngle(s, -0.001)).toBeCloseTo(0.002 * 44.44, 5);
     expect(armSpeed(s, -1800)).toBeCloseTo(44.44 * Math.SQRT1_2, 5);
   });
+});
+
+describe("the upright wheel", () => {
+  const s = { spin_s: 3600, omega: 44.44, arm_m: 50, angle_deg: 45, rows: [{ t: 0, h_km: 0.1, down_km: 0, v_m_s: 2222, air_m_s: 2222 }, { t: 0.05, h_km: 0.1 + 0.0785674, down_km: 0.0785674, v_m_s: 2222, air_m_s: 2222 }] } as unknown as SlingStudy;
+  it("lets go below the axle, throws upwards at the release angle, and never touches the ground", () => {
+    const a = place(s, 0, new THREE.Vector3()), b = place(s, 0.01, new THREE.Vector3()), before = place(s, -0.0001, new THREE.Vector3());
+    expect(a.x).toBeCloseTo(35.36, 1); expect(a.y).toBeCloseTo(-35.36, 1); expect(a.z).toBe(0);
+    expect(b.sub(a).normalize().y).toBeCloseTo(Math.SQRT1_2, 3); expect(a.clone().sub(before).normalize().y).toBeCloseTo(Math.SQRT1_2, 2); // the throw continues the turn
+    for (let t = -2; t < 0; t += 0.003) expect(place(s, t, new THREE.Vector3()).y).toBeGreaterThan(GROUND + 5);
+  });
+  it("turns the lying model upright, roof towards the viewer", () => { const up = new THREE.Vector3(0, 1, 0).applyQuaternion(standing(45)); expect(up.z).toBeCloseTo(1, 6); });
+});
+
+describe("the sky", () => {
+  it("puts the Sun where it is: overhead at noon near 23.4 degrees north in June", () => {
+    expect(THREE.MathUtils.radToDeg(Math.asin(sunAt(Date.UTC(2027, 5, 21, 12) / 1000).y))).toBeCloseTo(23.43, 1);
+    const sun = sunAt(LAUNCH_DAY).applyQuaternion(skyTurn(overPlace(17.7, 83.3, 90), LAUNCH_DAY)); // seen from the sling at 12:45
+    expect(THREE.MathUtils.radToDeg(Math.asin(sun.y))).toBeGreaterThan(50); expect(sun.z).toBeGreaterThan(0.3); // high, in the south
+  });
+  it("moves with the flight", () => {
+    const Z = new THREE.Vector3(0, 0, 1), site = overPlace(17.7, 83.3, 123), at = (down: number, t: number) => skyTurn(new THREE.Quaternion().setFromAxisAngle(Z, down / 6371).multiply(site), LAUNCH_DAY + t);
+    expect(THREE.MathUtils.radToDeg(at(0, 0).angleTo(at(3000, 400)))).toBeGreaterThan(25);
+  });
+});
+
+describe("the lens", () => {
+  it("zooms by buttons, within limits, and back", () => {
+    let z: { current: number } = { current: 1 };
+    const T = () => { z = useZoom(); return <ZoomButtons zoom={z} />; };
+    render(<T />);
+    fireEvent.click(screen.getByRole("button", { name: "Zoom in" })); expect(z.current).toBeCloseTo(1.4);
+    for (let i = 0; i < 20; i++) fireEvent.click(screen.getByRole("button", { name: "Zoom in" })); expect(z.current).toBe(12);
+    fireEvent.click(screen.getByRole("button", { name: "Normal size" })); expect(z.current).toBe(1);
+  });
+});
+
+describe("the xenon veil", () => {
+  const v = { params: { distance_m: 200, angle_deg: 90 }, jet: { k: 20, open_s: 0.3, speed_m_s: 308, lead: 1.02 } } as unknown as VeilStudy;
+  it("runs its story forwards and shows the passage from the object", () => {
+    let last = -Infinity; for (let u = 0; u <= SHOW; u += 0.1) { const t = moment(u).t; expect(t).toBeGreaterThanOrEqual(last); last = t; }
+    expect(moment(16.25).t).toBeCloseTo(0, 6); expect(guideView(16.25)).toBe("object"); expect(moment(SHOW).t).toBe(moment(FLYBY).t);
+  });
+  it("has gas on the path when the object passes, and none long before or after", () => {
+    expect(veilDensity(v, 200, 1, 0)).toBe(1); expect(veilDensity(v, 200, 1, -0.5)).toBe(0); expect(veilDensity(v, 200, 1, 0.5)).toBe(0); expect(veilDensity(v, 400, 1, 0.65)).toBeCloseTo(0.25);
+  });
+  it("points the jet across the path", () => { const { p, j } = paths(v); expect(p.dot(j)).toBeCloseTo(0, 9); expect(p.length()).toBeCloseTo(1, 9); });
 });

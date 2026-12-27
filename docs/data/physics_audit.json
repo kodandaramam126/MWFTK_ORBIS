@@ -1,5 +1,5 @@
 {
- "generated_utc": "2026-12-27T11:59:17+00:00",
+ "generated_utc": "2026-12-27T14:06:26+00:00",
  "rows": [
   {
    "area": "Orbits",
@@ -408,6 +408,48 @@
    "url": null
   },
   {
+   "area": "Xenon veil",
+   "what": "Gas on the object's path, 200 m from the nozzle",
+   "ours": 0.1496748822369267,
+   "reference": 0.15006727950134985,
+   "unit": "g/m²",
+   "error": 0.0026148089425424015,
+   "relative": true,
+   "limit": 0.005,
+   "ok": true,
+   "kind": "formula",
+   "source": "free jet, summed exactly",
+   "url": null
+  },
+  {
+   "area": "Xenon veil",
+   "what": "Shift 7 orbits after braking by 7.7 mm/s",
+   "ours": 978.6752709528747,
+   "reference": 1000.0,
+   "unit": "m",
+   "error": 0.021324729047125235,
+   "relative": true,
+   "limit": 0.03,
+   "ok": true,
+   "kind": "reference",
+   "source": "CNES and CT Paris, EUCASS 2019-724, read from their figure",
+   "url": "https://www.eucass.eu/doi/EUCASS2019-0724.pdf"
+  },
+  {
+   "area": "Xenon veil",
+   "what": "Shift along the path a day after 12.5 mm/s",
+   "ours": 3233.58818566516,
+   "reference": 3233.5668308335903,
+   "unit": "m",
+   "error": 6.604110162733434e-06,
+   "relative": true,
+   "limit": 0.005,
+   "ok": true,
+   "kind": "reference",
+   "source": "orbit integrated step by step",
+   "url": null
+  },
+  {
    "area": "Debris",
    "what": "Fragments over 20 cm in a simulated break-up",
    "ours": 908.0,
@@ -508,6 +550,11 @@
    "topic": "Sling details",
    "what": "The projectile's masses, engines and drag, the arm's material and the clamp that stops the tumbling are our estimates. No sling has reached orbit.",
    "effect": "The flight shows what would be needed, not that it can be built."
+  },
+  {
+   "topic": "Xenon veil",
+   "what": "The shape of the jet, the speed of the valve and the precision of the flyby are assumed. How the push turns the dead object, and whether the new path is free, is not calculated.",
+   "effect": "The size of the effect is right; that it can be done with this precision has not been shown."
   },
   {
    "topic": "Spacecraft design",

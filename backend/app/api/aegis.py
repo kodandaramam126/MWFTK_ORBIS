@@ -9,7 +9,7 @@ from typing import Literal
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field
 
-from app.aegis import debris, decision, lab, launch, sling, spacecraft
+from app.aegis import debris, decision, lab, launch, sling, spacecraft, veil
 from app.aegis.catalogue import LIMITS, OTHERS, SCENARIOS, SOURCES, THRUSTERS, TRACKABLE_M
 from app.core.config import REPO_ROOT, get_settings
 
@@ -175,6 +175,15 @@ class Cascade(BaseModel):
     density_factor: float = Field(1, ge=0.2, le=5)
 
 
+class Veil(BaseModel):
+    case: Literal["pair", "iras", "cosmos"] = "pair"
+    xenon_kg: float = Field(1.5, ge=0.25, le=3.5)
+    distance_m: float = Field(200, ge=100, le=600)
+    angle_deg: float = Field(90, ge=30, le=170)
+    hours: float = Field(24, ge=2, le=72)
+    sigma_m: float = Field(15, ge=2, le=80)
+
+
 @router.post("/timing")
 def timing(p: TimingStudy):
     return _study("timing", p.model_dump(), decision.timing)
@@ -200,6 +209,12 @@ def reentry(p: Reentry):
 @router.post("/cascade")
 def cascade(p: Cascade):
     return _study("cascade", p.model_dump(), debris.cascade)
+
+
+@router.post("/veil")
+def the_veil(p: Veil):
+    """AEGIS-01 blows xenon across the path of a dead object, so that it misses another dead object."""
+    return _study("veil", p.model_dump(), veil.study)
 
 
 @router.get("/spacecraft")

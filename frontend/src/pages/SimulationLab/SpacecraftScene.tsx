@@ -3,9 +3,9 @@ import { Suspense, useEffect, useMemo, useRef, type MutableRefObject } from "rea
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { Environment, Lightformer, OrbitControls } from "@react-three/drei";
 import * as THREE from "three";
-import { CosmicSky } from "../../rendering/CosmicSky";
 import { EnhancedEarth } from "../../rendering/environment/EnhancedEarth";
 import { glide, unfold, useCraft, type Craft } from "./craft";
+import { DeepSky, LAUNCH_DAY, Lens, skyTurn, type Zoom } from "./Space";
 import { CHEMICAL_PLUME, HALL_PLUME, Plume } from "./Plume";
 
 export interface Look { explode: number; xray: boolean; open: number; engine: "off" | "hall" | "chemical"; edge: boolean; spin: boolean; selected: string | null }
@@ -96,8 +96,11 @@ export function overPlace(lat: number, lon: number, heading: number) {
 }
 
 /** Light of low Earth orbit: a hard Sun, the bright Earth below, and dark space. Built in the scene, nothing is downloaded. */
-export function OrbitLight({ sun = [6, 7, 5] as [number, number, number] }) {
-  return <><directionalLight position={sun} intensity={3.4} color="#fff6ea" castShadow shadow-mapSize={[2048, 2048]} shadow-camera-left={-6} shadow-camera-right={6} shadow-camera-top={6} shadow-camera-bottom={-6} shadow-bias={-0.0004} shadow-normalBias={0.015} />
+/** follow: a direction that moves with the flight; without it the Sun stays at `sun`. */
+export function OrbitLight({ sun = [6, 7, 5] as [number, number, number], follow }: { sun?: [number, number, number]; follow?: MutableRefObject<THREE.Vector3> }) {
+  const light = useRef<THREE.DirectionalLight>(null);
+  useFrame(() => { if (follow) light.current?.position.copy(follow.current).multiplyScalar(60); });
+  return <><directionalLight ref={light} position={sun} intensity={3.4} color="#fff6ea" castShadow shadow-mapSize={[2048, 2048]} shadow-camera-left={-6} shadow-camera-right={6} shadow-camera-top={6} shadow-camera-bottom={-6} shadow-bias={-0.0004} shadow-normalBias={0.015} />
     <Environment resolution={256} frames={1} background={false}>
       <color attach="background" args={["#05070c"]} />
       <Lightformer form="circle" intensity={9} color="#fff3e2" position={sun} scale={2.2} target={[0, 0, 0]} />
@@ -108,9 +111,9 @@ export function OrbitLight({ sun = [6, 7, 5] as [number, number, number] }) {
     </Environment></>;
 }
 
-export function EarthBelow() { // seen from 550 km: the true size on the sky, 60 units instead of 6371 km
+export function EarthBelow({ turn }: { turn?: MutableRefObject<THREE.Quaternion> }) { // seen from 550 km: the true size on the sky, 60 units instead of 6371 km
   const o = useRef({ gmst: 0, sun: new THREE.Vector3(6, 7, 5) }), g = useRef<THREE.Group>(null), start = useMemo(() => overPlace(13, 74, 58), []), roll = useRef(0);
-  useFrame((_, dt) => { roll.current += dt * 0.0022; g.current?.quaternion.setFromAxisAngle(Z, roll.current).multiply(start); }); // twice the real pace
+  useFrame((_, dt) => { roll.current += dt * 0.0022; g.current?.quaternion.setFromAxisAngle(Z, roll.current).multiply(start); if (g.current && turn) skyTurn(g.current.quaternion, LAUNCH_DAY, turn.current); }); // twice the real pace; the stars turn with it
   return <group ref={g} position={[0, -60 * (6921 / 6371), 0]}><EnhancedEarth radius={60} segments={128} orientation={o} layers={{ atmosphere: true, clouds: true, lights: true }} /></group>;
 }
 
@@ -120,11 +123,12 @@ function Wake({ turn }: { turn: MutableRefObject<{ az: number; set: number | nul
   return null;
 }
 
-export function SpacecraftScene({ look, spots, nodes, onPick, onTouch, turn }: { look: MutableRefObject<Look>; spots: Spot[]; nodes: MutableRefObject<Record<string, HTMLElement | null>>; onPick: (id: string | null) => void; onTouch: () => void; turn: MutableRefObject<{ az: number; set: number | null }> }) {
+export function SpacecraftScene({ look, spots, nodes, onPick, onTouch, turn, zoom }: { zoom: Zoom; look: MutableRefObject<Look>; spots: Spot[]; nodes: MutableRefObject<Record<string, HTMLElement | null>>; onPick: (id: string | null) => void; onTouch: () => void; turn: MutableRefObject<{ az: number; set: number | null }> }) {
+  const sky = useRef(new THREE.Quaternion());
   return <Canvas shadows dpr={[1, 1.75]} gl={{ antialias: true, logarithmicDepthBuffer: true, powerPreference: "high-performance", preserveDrawingBuffer: false }} camera={{ fov: 38, near: 0.02, far: 6000, position: [4.95, 2.8, 4.1] }} style={{ background: "#03050a" }}
     onCreated={({ gl }) => { gl.toneMapping = THREE.ACESFilmicToneMapping; gl.toneMappingExposure = 1.02; }} onPointerMissed={(e) => { if (e.type === "click") onPick(null); }}>
-    <CosmicSky /><OrbitLight /><EarthBelow />
+    <DeepSky turn={sky} /><OrbitLight /><EarthBelow turn={sky} /><Lens zoom={zoom} />
     <Suspense fallback={null}><Model look={look} spots={spots} nodes={nodes} onPick={onPick} turn={turn} /></Suspense>
-    <OrbitControls makeDefault enablePan={false} minDistance={0.7} maxDistance={16} enableDamping dampingFactor={0.09} onStart={onTouch} /><Wake turn={turn} />
+    <OrbitControls makeDefault enablePan={false} enableZoom={false} enableDamping dampingFactor={0.09} onStart={onTouch} /><Wake turn={turn} />
   </Canvas>;
 }

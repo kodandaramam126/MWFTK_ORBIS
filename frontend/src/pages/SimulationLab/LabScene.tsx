@@ -43,7 +43,7 @@ function Craft({ url, size, children }: { url: string; size: number; children?: 
 }
 
 /** A name tag of constant size on screen, drawn on a texture (no DOM elements inside the 3D scene). */
-function Label({ at, text, color }: { at: THREE.Vector3; text: string; color: string }) {
+export function Label({ at, text, color }: { at: THREE.Vector3; text: string; color: string }) {
   const { size, camera } = useThree();
   const { mat, w, h } = useMemo(() => {
     const c = document.createElement("canvas"), x = c.getContext("2d")!, font = "24px system-ui, 'Segoe UI', sans-serif";
@@ -57,7 +57,9 @@ function Label({ at, text, color }: { at: THREE.Vector3; text: string; color: st
   }, [text, color]);
   useEffect(() => () => { mat.map?.dispose(); mat.dispose(); }, [mat]);
   const px = (2 * Math.tan(THREE.MathUtils.degToRad((camera as THREE.PerspectiveCamera).fov / 2))) / size.height; // screen pixels at unit distance
-  return <sprite material={mat} position={at} scale={[w * px, h * px, 1]} renderOrder={50} />;
+  const ref = useRef<THREE.Sprite>(null);
+  useFrame(() => { const z = (camera as THREE.PerspectiveCamera).zoom; ref.current?.scale.set((w * px) / z, (h * px) / z, 1); }); // the same size however far the lens zooms in
+  return <sprite ref={ref} material={mat} position={at} scale={[w * px, h * px, 1]} renderOrder={50} />;
 }
 
 function Encounter({ r, s, play, R, color }: { r: LabResult; s: Strategy | null; play: MutableRefObject<Play>; R: number; color: string }) {

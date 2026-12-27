@@ -800,8 +800,9 @@ def loft(name, rings, mat, parent, at=(0, 0, 0), uv=0.5):
 
 def sling_model():
     """A 100 m kinetic launcher. Sizes that matter (arm, tunnel, projectile) come from backend/app/aegis/sling.py; the look is ours.
-    The chamber lies flat here: +X is the throw, +Z the axis of the arm, the projectile lets go at y = -50. The page tilts it."""
-    code = "import json; from app.aegis import sling as s; print(json.dumps({**{k: getattr(s, k) for k in ('MASS', 'W', 'R', 'ANGLE', 'TUNNEL_M', 'DIAMETER', 'LENGTH', 'FIBRE')}, 'can': s.cargo()}))"
+    The chamber lies flat here: +X is the throw, +Z the axis of the arm, the projectile lets go at y = -50. The page stands it
+    upright, like a wheel: throw up to the right, roof towards the viewer. "legs" and "town" are modelled in place, +Z up."""
+    code = "import json; from app.aegis import sling as s; print(json.dumps({**{k: getattr(s, k) for k in ('MASS', 'W', 'R', 'ANGLE', 'TUNNEL_M', 'DIAMETER', 'LENGTH', 'FIBRE', 'CENTRE_M', 'LEG_M')}, 'can': s.cargo()}))"
     python = next(p for p in (ROOT / ".venv/Scripts/python.exe", ROOT / ".venv/bin/python") if p.exists())  # Blender's own Python has no scipy
     env = {k: v for k, v in os.environ.items() if not k.startswith("PYTHON")}
     sl = SimpleNamespace(**json.loads(subprocess.run([str(python), "-c", code], cwd=ROOT / "backend", env=env, capture_output=True, text=True, check=True).stdout))
@@ -844,7 +845,7 @@ def sling_model():
     for k in range(8):
         a = 2 * math.pi * k / 8
         tube("vacuum_pipe", [(8 * math.cos(a), 8 * math.sin(a), H + 3.6), (12 * math.cos(a), 12 * math.sin(a), H + 3.7), (14 * math.cos(a), 14 * math.sin(a), H + 2.6)], 0.42, "steel", t)
-    label("VYOMA", 13, t, (0, 25, H + 3.02), (R(2), 0, 0), "ink")
+    label("VYOMA", 15, t, (18.5, 18.5, H + 2.62), (0, 0, -R(sl.ANGLE)), "ink")
 
     # the arm: carbon fibre, its section follows equal stress (sling.machine)
     m, rho = P["arm"], sl.FIBRE
@@ -882,6 +883,19 @@ def sling_model():
             pts = [(x, -0.62 - 0.66 * math.sin(R(q)) + 0.0, sgn * (0.62 * math.cos(R(q)) if q > 0 else 0.62)) for q in (-55, -20, 15, 50, 80)]
             tube("jaw", [(x, 0.45, sgn * 0.3)] + pts, 0.1, "steel", P[nm])
 
+    # the wall around the mouth of the exit tunnel, so that the wheel stays airtight; it leaves the projectile's way open
+    top = H + 0.95
+    for x in np.arange(8.5, 27.5, 1.0):
+        y0 = -math.sqrt(IN ** 2 - x * x)
+        fills = [(y0, -57.6, sgn * (2.65 + top) / 2, top - 2.65) for sgn in (-1, 1)] + [(-52.7, -57.6, 0, 5.4)] + ([(y0, -47.3, 0, 5.4)] if y0 > -47.3 else [])
+        for a, b2, z, h in fills:
+            box("tunnel_wall", (1.02, a - b2, h), "white", b, (x, (a + b2) / 2, z), bevel=0)
+    for k in range(36):  # ribs on the motor side
+        a = 2 * math.pi * k / 36
+        box("floor_beam", (45.5, 0.42, 1.0), "white", b, (30 * math.cos(a), 30 * math.sin(a), -H - 1.2), (0, 0, a), bevel=0.04, seg=1)
+    for r0 in (16, 30, 43):
+        lathe("floor_ring_out", [(r0 - 0.35, -H - 1.9), (r0 - 0.35, -H - 0.8), (r0 + 0.35, -H - 0.8), (r0 + 0.35, -H - 1.9)], "alu", b, seg=144, closed=True)
+
     # exit tunnel along y = -50
     u, T = P["tunnel"], sl.TUNNEL_M
     lathe("tube", [(2.2, 13.0), (2.2, T), (2.6, T), (2.6, 13.0)], "white", u, (0, -50, 0), "x", seg=72, closed=True)
@@ -897,21 +911,89 @@ def sling_model():
         cyl("mouth_bolt", 0.09, 0.14, "steel", u, (T + 0.36, -50 + 2.95 * math.cos(a), 2.95 * math.sin(a)), "x", seg=6)
     lathe("cover", [(0, T + 0.12), (2.3, T + 0.04), (2.3, T), (0, T + 0.08)], "cloth", P["cover"], (0, -50, 0), "x", seg=72)
 
-    # legs and buildings stand upright on the hillside: +Z is up here, the origin is the middle of the chamber
-    g = P["legs"]
-    c = math.cos(R(sl.ANGLE))
-    for sx in (-42, -21, 0, 21, 42):
-        half = math.sqrt(max(0, 50 ** 2 - sx * sx))
-        for y in np.linspace(-half, half, 5 if abs(sx) < 40 else 3):
-            x = sx * c + 6.2 * c
-            top = sx * c - 6.2 * c
-            cyl("leg", 0.95, 24, "concrete", g, (x, y, top - 11.5), seg=20)
-            cyl("leg_head", 1.6, 0.8, "alu_dark", g, (x, y, top + 0.1), seg=20)
-    for d in (28, 42, 56):
-        cyl("tunnel_leg", 0.6, 20, "concrete", g, (d * c + 1.9, -50, d * c - 11.8), seg=16)
-    w = P["town"]  # a terrace at the foot of the dish; its ground is at z = -53
+    # everything below stands on level ground: +Z is up here, the origin is the middle of the wheel, the viewer looks along +Y
+    g, G, c = P["legs"], -sl.CENTRE_M, math.cos(R(sl.ANGLE))
+
+    def leg(name, foot, head, a, b_, mat, n=7):
+        """A tapering box from the ground up; a, b_: (width along x, along y) at the foot and at the head."""
+        rings = []
+        for q in np.linspace(0, 1, n):
+            x, y, z = (foot[i] + (head[i] - foot[i]) * q for i in range(3))
+            w, d = (a[i] + (b_[i] - a[i]) * q ** 0.8 for i in (0, 1))
+            k = 0.16 * min(w, d)
+            rings.append([(x + sx * (w / 2 - e), y + sy * (d / 2 - f), z) for sx, sy, e, f in ((-1, -1, 0, k), (-1, -1, k, 0), (1, -1, k, 0), (1, -1, 0, k), (1, 1, 0, k), (1, 1, k, 0), (-1, 1, k, 0), (-1, 1, 0, k))])
+        return loft(name, rings, mat, g)
+
+    def lattice(x, y, w, top, step=7.0, r=0.28):
+        m = max(1, round((top - G) / step))
+        zs = np.linspace(G, top, m + 1)
+        cs = [(x + sx * w / 2, y + sy * w / 2) for sx, sy in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
+        for q in cs:
+            tube("tower_leg", [(*q, G), (*q, top)], r, "white", g, bend=1)
+        for z0, z1 in zip(zs, zs[1:]):
+            for i in range(4):
+                p, q = cs[i], cs[(i + 1) % 4]
+                tube("tower_tie", [(*p, z1), (*q, z1)], r * 0.55, "white", g, bend=1)
+                tube("tower_tie", [(*p, z0), (*q, z1)], r * 0.5, "white", g, bend=1)
+                tube("tower_tie", [(*q, z0), (*p, z1)], r * 0.5, "white", g, bend=1)
+        box("tower_foot", (w + 5, w + 5, 1.6), "concrete", g, (x, y, G + 0.6), bevel=0.2)
+
+    for sx in (-1, 1):  # four great legs carry the wheel at its sides
+        for sy in (-1, 1):
+            leg("great_leg", (sx * 47, sy * sl.LEG_M, G), (sx * 29, sy * 8.6, -5), (15, 7), (8.5, 2.6), "white")
+            box("great_foot", (21, 13, 2.6), "concrete", g, (sx * 47, sy * sl.LEG_M, G + 0.9), bevel=0.3)
+            box("great_head", (10.5, 3.6, 6), "alu_dark", g, (sx * 29, sy * 8.9, -5), bevel=0.4)
+        tube("leg_tie", [(sx * 44.4, -30, G + 9), (sx * 44.4, 30, G + 9)], 1.0, "white", g, bend=1)
+        leg("bearing_leg", (sx * 17, 31, G), (sx * 3.4, 12.6, -2), (7, 5), (3.6, 3.0), "white")  # the motor side
+        box("bearing_foot", (11, 9, 2.0), "concrete", g, (sx * 17, 31, G + 0.7), bevel=0.25)
+    for y in (-7.2, 0, 7.2):  # the cradle under the rim
+        ring = [[((55.9 + e) * math.cos(R(q)), y + f, (55.9 + e) * math.sin(R(q))) for e, f in ((0, -1.1), (3.6, -1.1), (3.6, 1.1), (0, 1.1))] for q in np.linspace(-138, -42, 49)]
+        loft("cradle", ring, "white", g)
+    for q in range(-132, -47, 14):
+        x, z = 59 * math.cos(R(q)), 59 * math.sin(R(q))
+        if z - G > 4:
+            for y in (-7.2, 7.2):
+                leg("cradle_post", (x * 1.04, y * 1.25, G), (x, y, z), (3.0, 3.0), (2.0, 2.0), "white", 3)
+    box("cradle_base", (92, 24, 3.4), "concrete", g, (0, 0, G + 1.2), bevel=0.3)
+    cyl("motor_house", 6.4, 6.4, "alu_dark", g, (0, 12.6, 0), "y", seg=64, bevel=0.5)
+    cyl("motor_cap", 4.2, 1.6, "white", g, (0, 16.4, 0), "y", seg=56, bevel=0.4)
+    tube("vacuum_main", [(0, -12.2, 0), (0.8, -15.2, -1.2), (8, -21.5, -22), (15, -27, -50), (16, -28, G)], 1.7, "alu", g, bend=14)  # pumps the wheel empty through its axle
+    cyl("vacuum_flange", 3.2, 0.9, "alu_dark", g, (0, -11.9, 0), "y", seg=48, bevel=0.15)
+    box("pump_house", (17, 10, 6), "white", g, (24, -34, G + 3), bevel=0.25)
+    for k in range(4):
+        cyl("pump", 1.5, 3.2, "steel", g, (18 + 4 * k, -41.5, G + 1.6), seg=28, bevel=0.3)
+    for d in (27, 50):  # towers under the exit tunnel
+        x = (sl.R + d) * c
+        z = (d - sl.R) * c
+        lattice(x + 2.2, 0, 8.5, z - 5.2)
+        box("saddle", (9.5, 9.5, 1.2), "alu_dark", g, (x + 2.2, 0, z - 4.7), bevel=0.15)
+        for y in (-3.4, 3.4):
+            tube("saddle_arm", [(x + 2.2, y, z - 4.4), (x, y, z)], 0.45, "steel", g, bend=1)
+    lattice(-62, 13, 6.5, 14.0)  # lift and stairs to the axle
+    box("lift_car", (4.4, 4.4, 5), "orange", g, (-62, 13, -34), bevel=0.2)
+    box("bridge", (56, 2.2, 0.4), "alu", g, (-33, 13, 5.5), bevel=0.05)
+    leg("sand_trap", (-66, 0, G), (-57, 0, -38), (44, 20), (22, 13), "concrete")  # stops the counterweight
+    box("apron", (208, 122, 2.0), "concrete", g, (-4, 4, G - 0.82), bevel=0.2)
+    for x, y, h, t_ in ((-32, -46, 21, 0.5), (60, -30, 15, -0.7), (-84, -30, 10, 0.9)):  # boom lifts, as big as in life
+        for q in (-1.1, 1.1):
+            for e in (-1.4, 1.4):
+                cyl("wheel", 0.55, 0.5, "ink", g, (x + e, y + q * 1.05, G + 0.7), "y", seg=20)
+        box("lift_body", (4.2, 2.2, 1.2), "orange", g, (x, y, G + 1.5), bevel=0.15)
+        k = (x + 6 * t_, y + 1, G + h * 0.55)
+        e = (x + 13 * t_, y + 5, G + h)
+        tube("boom", [(x, y, G + 2), k], 0.28, "orange", g, bend=1)
+        tube("boom", [k, e], 0.2, "orange", g, bend=1)
+        box("basket", (1.8, 0.9, 1.1), "orange", g, e, bevel=0.04)
+    for x, y, a_ in ((-58, -44, 0.2), (30, -50, -0.1), (88, -34, 1.2), (-96, -18, 1.5)):
+        box("truck_cab", (2.6, 2.5, 2.6), "white", g, (x + 4.6 * math.cos(a_), y + 4.6 * math.sin(a_), G + 1.9), (0, 0, a_), bevel=0.25)
+        box("truck_box", (7.0, 2.5, 2.9), "alu", g, (x, y, G + 2.2), (0, 0, a_), bevel=0.1)
+    for x, y in ((-29, -48), (-27.5, -47), (12, -45), (13.4, -45.6), (40, -46), (58, -33), (-60, -40), (20, -46.5)):
+        cyl("person", 0.24, 1.35, "orange" if x > 0 else "ink", g, (x, y, G + 0.95), seg=10, bevel=0.1)
+        cyl("helmet", 0.16, 0.26, "white", g, (x, y, G + 1.78), seg=10, bevel=0.1)
+
+    w = P["town"]  # behind the wheel
+    w.location = (-34, 74, G + 53)
     Z0 = -53.0
-    box("terrace", (78, 150, 7), "concrete", w, (-86, 0, Z0 - 3.5), bevel=0.3)
     box("hall", (30, 66, 15), "white", w, (-72, -6, Z0 + 7.5), bevel=0.3)
     box("hall_roof", (31, 67, 0.8), "alu_dark", w, (-72, -6, Z0 + 15.3), bevel=0.15)
     for k in range(13):
@@ -919,9 +1001,13 @@ def sling_model():
         if k < 12:
             box("window", (0.25, 3.6, 3.0), "glass", w, (-87.05, -33.5 + 5 * k, Z0 + 10.2), bevel=0)
             box("window", (0.25, 3.6, 3.0), "glass", w, (-87.05, -33.5 + 5 * k, Z0 + 4.6), bevel=0)
+    for k in range(9):
+        box("hall_rib", (0.5, 0.6, 14.4), "alu", w, (-85 + 3.25 * k, 27.2, Z0 + 7.3), bevel=0)
+        box("hall_rib", (0.5, 0.6, 14.4), "alu", w, (-85 + 3.25 * k, -39.2, Z0 + 7.3), bevel=0)
+    for k in range(4):
+        box("hall_gate", (0.3, 9, 9.5), "alu_dark", w, (-56.9, -30 + 16 * k, Z0 + 4.8), bevel=0.05)
     for k in range(5):
         box("skylight", (22, 2.2, 1.0), "glass", w, (-72, -30 + 12 * k, Z0 + 16.0), bevel=0.1)
-    box("lift_shaft", (12, 13, 26), "alu_dark", w, (-52, -20, Z0 + 11), (0, R(20), 0), bevel=0.3)
     box("office", (15, 30, 21), "white", w, (-78, 46, Z0 + 10.5), bevel=0.3)
     for f in range(5):
         box("office_glass", (15.2, 28, 2.2), "glass", w, (-78, 46, Z0 + 3 + 4 * f), bevel=0)
@@ -930,7 +1016,7 @@ def sling_model():
         cyl("store_cap", 3.2, 1.2, "alu_dark", w, (-108, -50 + 13 * k, Z0 + 7.5), seg=40, bevel=0.2)
     for k in range(3):
         cyl("tank", 3.2, 11, "alu", w, (-108, 22 + 9 * k, Z0 + 5.5), seg=40, bevel=0.8)
-    lathe("mast", [(0.5, Z0), (0.14, Z0 + 42), (0, Z0 + 46)], "alu", w, (-58, 62, 0), seg=10)
+    lathe("mast", [(0.5, Z0), (0.14, Z0 + 42), (0, Z0 + 46)], "alu", w, (-112, 62, 0), seg=10)
     for x, y in ((-99, 57), (-103, 57), (-107, 57), (-99, 64), (-107, 64)):
         box("car", (2.0, 4.4, 1.5), "ink" if x % 2 else "white", w, (x, y, Z0 + 0.8), bevel=0.35)
 

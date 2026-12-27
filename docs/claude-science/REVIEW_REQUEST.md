@@ -20,6 +20,7 @@ Work in two steps. **Do step 1 without opening `2_our_answers.json` or the resul
 8. **Break-up.** NASA Standard Breakup Model, 905 kg destroyed: fragments of 10 cm or more? What share would still orbit 3.9 years after a break-up at 790 km?
 
 9. **Sling to orbit.** A 10 t projectile, 1.1 m wide, drag coefficient 0.12, leaves at 2222 m/s and 45° from 100 m height. Speed at 60 km? It then drops a 1.5 t shell and has two stages: 5.4 t of propellant at 320 s with 1.08 t empty, and 1.516 t at 330 s with 0.304 t empty. Can it bring 200 kg into a 450 km orbit? Which of these numbers is least believable for hardware that must survive 10,000 g?
+10. **Xenon veil.** A satellite passes a dead rocket stage (1,400 kg, 14 m²) at 200 m; the two orbits, at 560 km, cross at 90°. It releases 1.5 kg of xenon in 0.3 s through a nozzle at 300 K; the flow falls off as cos²⁰ of the angle from the axis. How much gas per m² lies on the stage's straight path? Speed change with a drag coefficient of 2.2? Shift after 24 hours? Then the same for a pair that meets at 14.6 km/s at 991 km: how much larger does the miss distance get? Has a flyby release of electric-propulsion gas to separate two dead objects been published before?
 
 ## Step 2: compare and criticise
 

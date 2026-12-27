@@ -80,3 +80,12 @@ def test_spacecraft_launch_and_proof_are_served(client):
     assert flight["events"][0]["id"] == "liftoff" and proof["rows"] and proof["gaps"]
     r = client.post("/api/aegis/run", json={"scenario": "A", "params": {**client.get("/api/aegis/config").json()["craft"], "warning_h": 6}})
     assert r.status_code == 200 and r.json()["selection"]["verdict"] == "strategy_found"
+
+
+def test_the_veil_answers_and_refuses_the_impossible(client):
+    r = client.post("/api/aegis/veil", json={})
+    b = r.json()
+    assert r.status_code == 200 and b["provenance"] == "hypothetical_simulation"
+    assert b["gap_low_m"] < b["gap_after_m"] < b["gap_high_m"] and len(b["curve"]) == 72
+    assert client.post("/api/aegis/veil", json={"case": "nowhere"}).status_code == 422
+    assert client.post("/api/aegis/veil", json={"xenon_kg": 50}).status_code == 422

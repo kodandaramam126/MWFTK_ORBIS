@@ -63,15 +63,37 @@ The page **The launch → The slingshot launch** shows a 100 m kinetic launcher 
 | Orbit | 450 km, 200 kg of cargo, 186 kg of propellant left |
 | Propellant | 6.9 t |
 
+**It stands by itself.** The chamber is an upright wheel on level ground, like the test machine in New Mexico, on four legs whose feet are 68 m apart. The outside air presses on each lid with 91,000 tonnes, so it needs roughly 12,600 tonnes of steel. A 216 km/h storm would have to push 2.7 times harder to tip it. This is a rough estimate (`sling.stand`), not a structural design.
+
+**The sky is real.** Sun, stars and Milky Way are at their true places for 26 January 2027, 12:45 in India, and turn as the craft flies. The wheel of the mouse zooms like a camera lens: the whole picture grows, not only the spacecraft.
+
 A release at 45° needs the least propellant. The throw alone cannot reach orbit: two small engine stages do most of the work.
 
 **Load AEGIS-01** puts our satellite into the sling. Its telescope mirror fails 47 seconds after the start, at 131 g.
 
 Hard problems we did not solve: the clamp must open within 39 millionths of a second; the projectile still turns seven times a second when it is let go; a 42-tonne counterweight must be dropped at the same instant. Safety along the flight path was not studied.
 
+## The Xenon Veil: our proposal
+
+Page **The Xenon Veil**. Calculation: `backend/app/aegis/veil.py`. Scene: `VeilScene.tsx`.
+
+Two dead objects are about to collide. Neither can steer. AEGIS-01 flies past one of them at 200 m and blows 1.5 kg of xenon across its path. The object hits about 2 g of it at 10.7 km/s and slows by 18 mm/s. A day later it arrives kilometres away.
+
+| Case, veil 24 h before | Without | With (middle) | 19 of 20 do better than |
+|---|---|---|---|
+| Two rocket stages, made up | direct hit | 2.2 km | 1.2 km |
+| IRAS and GGSE-4, January 2020 | 47 m | 254 m | 147 m |
+| Cosmos 2004 and a rocket stage, October 2020 | 11 m | 287 m | 160 m |
+
+**Why the real cases gain less.** They were almost head-on. Being late on the same line hardly helps, so only 12 % of the shift counts. The model includes this.
+
+**Where the idea stands.** Known: braking a dead object with a cloud brought up by a suborbital rocket ([Dupont et al. 2019](https://www.eucass.eu/doi/EUCASS2019-0724.pdf)); pushing with an engine plume after a rendezvous. Our proposal: a satellite already in orbit, a fast flyby, and the propellant of its own plasma engine, brought up by the sling. A short search did not find this combination, which does not prove it is new.
+
+**Not solved.** Passing at 200 m needs a sensor that is still a concept. Forecasts must be good enough a day ahead. The two real cases lie at 900 and 991 km; reaching them from 550 km takes most of the xenon tank. We did not calculate how the push turns the object, or whether its new path is free. The areas of the objects, the shape of the jet and the valve are assumed.
+
 ## The proof
 
-`scripts/physics-audit.py` checks 34 numbers against flight data, trusted models, exact formulas, random trials and the 3D model itself. 32 agree. Two do not, and stay in the list: the break-up model loses fragments too early (71 % left after 3.9 years, NASA counted 84 % and 80 %).
+`scripts/physics-audit.py` checks 37 numbers against flight data, trusted models, exact formulas, random trials and the 3D model itself. 35 agree. Two do not, and stay in the list: the break-up model loses fragments too early (71 % left after 3.9 years, NASA counted 84 % and 80 %).
 
 The audit found a real mistake: the calculations used 1.14 m² for the satellite's front, but the 3D model showed 1.65 m². The telescope, the shield's overhang and the boxes on top had been left out. The design now says 1.63 m², and the AEGIS-01 mission uses it.
 

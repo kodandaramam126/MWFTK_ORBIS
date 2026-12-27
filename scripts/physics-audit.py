@@ -18,7 +18,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "backend"))
 import numpy as np  # noqa: E402
 
-from app.aegis import debris as d, decision, lab, launch as L, physics as ph, sling as sl, spacecraft as sc  # noqa: E402
+from app.aegis import debris as d, decision, lab, launch as L, physics as ph, sling as sl, spacecraft as sc, veil as vl  # noqa: E402
 from app.aegis.catalogue import SCENARIOS, THRUSTERS  # noqa: E402
 from app.environment import ephemeris as eph  # noqa: E402
 from app.environment.illumination import intervals, visible_fraction  # noqa: E402
@@ -173,6 +173,18 @@ near = lambda t: min(s2["rows"], key=lambda x: abs(x["t"] - t))  # noqa: E731
 a1, a2 = near(s2["marks"]["sep1"]), near(s2["marks"]["on2"])
 check("Sling", "Speed after coasting to the second engine start", a2["v_m_s"], math.sqrt(a1["v_m_s"] ** 2 + 2 * MU_EARTH * 1e9 * (1 / (R_EARTH * 1e3 + a2["h_km"] * 1e3) - 1 / (R_EARTH * 1e3 + a1["h_km"] * 1e3))), "m/s", 0.001, "formula", "energy is kept without engine and air")
 
+# ---- xenon veil
+got = vl.column(200.0, 1e4, 1.5)[0][0]
+check("Xenon veil", "Gas on the object's path, 200 m from the nozzle", 1000 * got, 1000 * 1.5 / vl.OPEN_S * (vl.K + 1) / (2 * math.pi * vl.U * 200) * math.sqrt(math.pi) * math.gamma((vl.K + 1) / 2) / math.gamma(vl.K / 2 + 1), "g/m²", 0.005, "formula", "free jet, summed exactly")
+n8 = math.sqrt(vl.MU / (vl.RE + 800e3) ** 3)
+check("Xenon veil", "Shift 7 orbits after braking by 7.7 mm/s", abs(float(ph.response(n8, np.array(14 * math.pi / n8))[1, 1])) * 0.0077, 1000, "m", 0.03, "reference", "CNES and CT Paris, EUCASS 2019-724, read from their figure", url=vl.SOURCES["cloud"]["url"])
+from scipy.integrate import solve_ivp  # noqa: E402
+r5, day = vl.RE + 560e3, 86400.0
+v5 = math.sqrt(vl.MU / r5)
+fly = lambda v: solve_ivp(lambda _, y: [y[2], y[3], *(-vl.MU * y[:2] / np.hypot(*y[:2]) ** 3)], (0, day), [r5, 0, 0, v], rtol=1e-12, atol=1e-6, method="DOP853").y[:2, -1]  # noqa: E731
+p0, p1 = fly(v5), fly(v5 - 0.0125)
+check("Xenon veil", "Shift along the path a day after 12.5 mm/s", abs(float(ph.response(v5 / r5, np.array(day))[1, 1])) * 0.0125, abs(float((p1 - p0) @ np.array([-p0[1], p0[0]]) / r5)), "m", 0.005, "reference", "orbit integrated step by step")
+
 # ---- debris
 f = d.fragments("collision", 5000, 0.1, False, np.random.default_rng(2), 100000)
 check("Debris", "Fragments over 20 cm in a simulated break-up", np.sum(f["size_m"] >= 0.2), len(f["size_m"]) * (0.2 ** -1.71 - 1) / (0.1 ** -1.71 - 1), "pieces", 0.08, "formula", "NASA Standard Breakup Model")
@@ -190,6 +202,7 @@ GAPS = [
     ("Rocket details", "Empty masses, motor efficiency, drag and steering of the SSLV are not published and were estimated.", "The flight fits the real one, but is not a mission design. Wind, bending and vibration are missing."),
     ("Strength limits", "Allowed loads of mirror, bearings, bolts and walls are typical values. No structural analysis was made.", "The sling's verdict is safe, because loads exceed the limits 6 to 77 times. A real design needs tests."),
     ("Sling details", "The projectile's masses, engines and drag, the arm's material and the clamp that stops the tumbling are our estimates. No sling has reached orbit.", "The flight shows what would be needed, not that it can be built."),
+    ("Xenon veil", "The shape of the jet, the speed of the valve and the precision of the flyby are assumed. How the push turns the dead object, and whether the new path is free, is not calculated.", "The size of the effect is right; that it can be done with this precision has not been shown."),
     ("Spacecraft design", "Part masses and efficiencies are typical assumptions. Nothing has been built, tested or reviewed by a space agency.", "It is a first concept with 14 % margin."),
     ("AI risk models", "One automatic test fails, because the trained model files on this computer are older than the code.", "Predictions work, but these files should be renewed."),
 ]

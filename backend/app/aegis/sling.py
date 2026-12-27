@@ -1,7 +1,7 @@
 """A sling (kinetic launcher) flight from the first turn of the arm to orbit, carrying rugged xenon canisters.
 
 Published, SpinLaunch's orbital design: 100 m chamber, up to 8,000 km/h, about 200 kg of cargo. Everything else here is OUR estimate:
-the masses of the projectile, its engines and drag, the arm's material, the hour of spin-up, the hillside. No such machine has
+the masses of the projectile, its engines and drag, the arm's material, the hour of spin-up, the site. No such machine has
 reached orbit. Motion: point mass in the launch plane, inverse-square gravity, US Standard Atmosphere 1976 turning with the Earth, RK4.
 """
 from __future__ import annotations
@@ -15,7 +15,7 @@ G0, MU, RE = ln.G0, ln.MU, ln.RE
 R, V = ln.SLING["radius_m"], ln.SLING["speed_m_s"]
 W = V / R  # rad/s at release
 SPIN_S = 3600.0
-SITE = {"name": "A made-up hillside on India's east coast", "lat_deg": 17.7, "lon_deg": 83.3, "height_m": 100.0}
+SITE = {"name": "A made-up red-earth plain on India's east coast", "lat_deg": 17.7, "lon_deg": 83.3, "height_m": 100.0}
 AZIMUTH = 180 - math.degrees(math.asin(math.cos(math.radians(ln.INCLINATION)) / math.cos(math.radians(SITE["lat_deg"]))))  # straight into AEGIS-01's orbit plane
 SURFACE = ln.OMEGA * math.cos(math.radians(SITE["lat_deg"])) * math.sin(math.radians(AZIMUTH))
 TUNNEL_M = 60.0  # from the release point to the cover at the mouth
@@ -159,6 +159,20 @@ def breaking() -> list[dict]:
     return sorted(({**x, "t": -SPIN_S * (1 - x["g"] / top), "after_s": SPIN_S * x["g"] / top, "rpm": W * math.sqrt(x["g"] / top) * 30 / math.pi} for x in rows), key=lambda x: x["g"])
 
 
+CENTRE_M, LEG_M = 62.0, 34.0  # the axle above the ground; from the wheel's plane to its feet, on each side
+
+
+def stand() -> dict:
+    """Does the upright wheel stand by itself? Its flat lids must carry the outside air, and that makes it heavy. The storm then has to
+    lift all of this weight over the feet on one side. Clamped round plate, hollow section 3 m deep, steel at 250 MPa."""
+    lid, depth, steel, p = 53.0, 3.0, 250e6, 101325.0
+    skin = 0.2 * p * lid ** 2 / (depth * steel)  # M = (3 + nu) p R^2 / 16 in the middle
+    area = math.pi * lid ** 2
+    mass = 2 * 2 * area * skin * 0.6 * 7850  # two lids of two skins, 40 % saved towards the rim
+    storm = 0.5 * 1.225 * 60.0 ** 2 * 1.2 * math.pi * 55.5 ** 2
+    return {"air_on_lid_tonnes": p * area / G0 / 1000, "skin_mm": 1000 * skin, "steel_tonnes": mass / 1000, "storm_m_s": 60.0, "storm_tonnes": storm / G0 / 1000, "tipping_safety": mass * G0 * LEG_M / (storm * CENTRE_M)}
+
+
 @lru_cache(maxsize=1)
 def study() -> dict:
     a = fly(ANGLE, STEERING, 0.05, True)
@@ -181,7 +195,7 @@ def study() -> dict:
           ("on2", "Second engine starts", k["on2"], "Near the top of the arc it pushes sideways, until it falls around the Earth instead of back down."), ("orbit", "In orbit", k["out2"], f"{ln.ORBIT_KM:.0f} km up, in the same plane as AEGIS-01, with {left:.0f} kg of propellant left."),
           ("free", "The canisters are free", k["out2"] + 40, "A servicing craft can now collect them and bring them to AEGIS-01.")]
     at = lambda t: min(rows, key=lambda x: abs(x["t"] - t))  # noqa: E731
-    return {"provenance": "hypothetical_simulation", "site": {**SITE, "azimuth_deg": AZIMUTH}, "angle_deg": ANGLE, "spin_s": SPIN_S, "omega": W, "arm_m": R, "counter_m": COUNTER_R, "tunnel_m": TUNNEL_M, "mass_kg": MASS, "shell_kg": SHELL_KG, "cargo_kg": CARGO_KG, "stages": STAGES, "machine": m, "cargo": cargo(), "breaking": breaking(), "marks": k, "rows": rows,
+    return {"provenance": "hypothetical_simulation", "site": {**SITE, "azimuth_deg": AZIMUTH}, "angle_deg": ANGLE, "spin_s": SPIN_S, "omega": W, "arm_m": R, "counter_m": COUNTER_R, "tunnel_m": TUNNEL_M, "mass_kg": MASS, "shell_kg": SHELL_KG, "cargo_kg": CARGO_KG, "stages": STAGES, "machine": m, "stand": stand(), "cargo": cargo(), "breaking": breaking(), "marks": k, "rows": rows,
             "events": [{"id": i, "name": n, "t": round(t, 3), "say": w} for i, n, t, w in ev], "peak_q_kpa": peak["q_kpa"], "coast_loss_m_s": V - at(k["shell"])["air_m_s"], "propellant_left_kg": left, "delta_v_m_s": dv, "propellant_kg": sum(gas), "final": {"h_km": a["h_km"], "v_m_s": a["vh"], "circular_m_s": a["circular"], "vr_m_s": a["vr"]},
             "rocket_propellant_kg": sum(s["propellant"] for s in ln.STAGES), "published": {"radius_m": R, "speed_km_h": V * 3.6, "cargo_kg": CARGO_KG, "source": ln.SLING["source"]},
             "assumed": ["the projectile's 10 tonnes and how they are divided", "engines, tanks and electronics that survive 10,000 g", "low drag, and a nose that survives the heat", "carbon fibre stressed to 2.5 GPa", "an hour of spin-up", "a clamp that also stops the projectile's own turning"]}
