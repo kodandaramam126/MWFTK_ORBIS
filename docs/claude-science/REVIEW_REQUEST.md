@@ -1,0 +1,37 @@
+# Independent review of the AEGIS laboratory
+
+You are the independent reviewer of a student project (team MWFTK, VYOMA). Please be strict. We want to find mistakes, not to be praised.
+
+The project simulates how a hypothetical 250 kg satellite, AEGIS-01, avoids space debris, how it is launched, and how debris evolves. It is not flight software.
+
+## Rule
+
+Work in two steps. **Do step 1 without opening `2_our_answers.json` or the results in `docs/data`.**
+
+## Step 1: calculate these yourself, with your own code
+
+1. **Hall thruster.** Xenon, 300 V, 4.5 A, current utilisation 0.70, voltage utilisation 0.95, mass utilisation 0.95, thrust correction 0.915, and 6 % of the gas fed to the cathode. Thrust, specific impulse, total efficiency? At which voltage would 1470 W give 0.1 N?
+2. **Avoidance.** Circular orbit at 550 km, 250 kg. What along-track speed change, 23.5 hours before the encounter, moves the satellite 1.15 km along its path? How much propellant at 1500 s and at 220 s?
+3. **Collision probability.** Two objects meet at 90°, both at 7.585 km/s. Miss distance 20 m radial and 40 m along-track. 1-sigma errors (radial, along, cross): satellite 20, 100, 20 m; debris 50, 400, 50 m, each in its own frame. Combined radius 1.18 m. Probability? Is the 2-D short-encounter method valid here?
+4. **Shadow.** Longest time in the Earth's full shadow per orbit at 550 km.
+5. **Sling.** Load at 8,000 km/h on a 50 m arm. Compressive stress in the walls of a 1 × 1 × 0.95 m box of 250 kg with 1 mm of aluminium in total. Would any realistic design of this satellite survive?
+6. **Climb.** Continuous 0.1 N in sunlight only (62 % of the time) from 450 to 550 km with 250 kg. Days and xenon?
+7. **Rocket.** Three solid stages: propellant 87, 7.7 and 4.5 t; burn times 114.6, 124.0 and 103.9 s; ignition at 0, 123.7 and 394.0 s; about 119 t at lift-off; launch azimuth 135° from 13.7° N into a 450 km, 37.2° orbit. Which altitudes do you expect at 158.4 and 394 s? ISRO publishes 149 and 429 km.
+8. **Break-up.** NASA Standard Breakup Model, 905 kg destroyed: fragments of 10 cm or more? What share would still orbit 3.9 years after a break-up at 790 km?
+
+## Step 2: compare and criticise
+
+Open `2_our_answers.json`, then the code in `backend/app/aegis`. `python scripts/physics-audit.py` repeats our own checks. Please answer:
+
+- Where do your numbers differ from ours by more than 5 %, and who is right?
+- Which formula is used outside its range of validity?
+- Which assumption matters most, and is it stated clearly enough?
+- Our adaptive rule for the time of a manoeuvre: is the comparison with the fixed rules fair? We found that it does **not** extend the lifetime. Is that conclusion sound?
+- Which claims should be weakened or removed?
+- Literature: what has been published on (a) resource-aware timing of avoidance manoeuvres, (b) choosing between several avoidance methods, (c) low-thrust avoidance including the return to the orbit? Is anything here new? Give only papers you have opened, with links.
+
+End with a table: finding, severity (high, medium, low), evidence, proposed fix.
+
+## What we already know is weak
+
+One average atmosphere without the solar cycle; assumed position errors; typical strength limits without structural analysis; estimated empty masses and steering of the rocket; a break-up model that loses fragments too early.

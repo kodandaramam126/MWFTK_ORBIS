@@ -40,3 +40,6 @@ frontend/public/assets/sky/*.jpg
 data/benchmarks/
 # Provider caches (CelesTrak GP/SATCAT) - re-fetched per provider policy
 data/cache/
+
+# built by scripts/make-review-package.py
+docs/claude-science/aegis-review.zip

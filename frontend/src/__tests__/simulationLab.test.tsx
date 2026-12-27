@@ -1,10 +1,13 @@
+import * as THREE from "three";
 import { render, screen, waitFor, fireEvent, cleanup } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { SimulationLab } from "../pages/SimulationLab/SimulationLab";
 import { extent, geometry } from "../pages/SimulationLab/LabScene";
 import { position } from "../pages/SimulationLab/CloudScene";
-import { burn, circular, crossing, odds, years, type LabResult, type Strategy } from "../pages/SimulationLab/types";
+import { stateAt } from "../pages/SimulationLab/LaunchScene";
+import { overPlace } from "../pages/SimulationLab/SpacecraftScene";
+import { burn, circular, crossing, hall, odds, years, type LabResult, type Strategy } from "../pages/SimulationLab/types";
 
 const strategy = (id: string, extra: Partial<Strategy> = {}): Strategy => ({ id, name: id, maturity: "operational", source: null, outcome: "meets_target", reasons: [], pc: 1e-7, miss_km: 0.8, delta_v_m_s: 0.01, propellant_g: 1, propellant_left_kg: 1, energy_wh: 0, action_h: 0.1,
   start_h: 0.5, direction: "+T", delta_a_km: 0, displacement_rtn_m: [0, -800, 0], intervals_h: [[0.5, 0.6]], secondary: null, separation_km: [0, 0.8], detail: {}, ...extra });
@@ -16,7 +19,7 @@ const result = (over: Partial<LabResult> = {}): LabResult => ({ scenario: "A", p
   replay: { t_h: [0, 6], sat_km: [[7000, 0, 0], [0, 7000, 0]], deb_km: [[7000, 0, 0], [0, 7000, 0]], grid_h: [0, 6], path_h: [0, 6], path_km: [[7000, 0, 0], [0, 7000, 0]], sun_unit: [1, 0, 0], eclipses_h: [] }, lifetime: [], ...over });
 const limits = Object.fromEntries(Object.entries(params).filter(([, v]) => typeof v === "number").map(([k, v]) => [k, [(v as number) / 100, (v as number) * 100]]));
 const config = { scenarios: [{ id: "A", title: "First", question: "Q?", params }, { id: "C", title: "Late", question: "Too late?", params }], limits, thrusters: { chemical: { name: "Chemical", thrust_n: 10, isp_s: 220, power_w: null, status: "operational", source: "x", basis: "b" } }, others: {}, sources: {},
-  weights: { risk: 1, propellant: 1, energy: 1, disruption: 1, orbit_change: 1 }, trackable_m: 0.05 };
+  weights: { risk: 1, propellant: 1, energy: 1, disruption: 1, orbit_change: 1 }, trackable_m: 0.05, craft: { altitude_km: 550, mass_kg: 250, propellant_kg: 5, battery_wh: 1200, thrusters: ["chemical", "hall"] } };
 beforeEach(() => window.history.replaceState({}, "", "/simulation-lab?scenario=A"));
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 const serve = (run: (body: any) => { status?: number; body: unknown }) => {
@@ -71,7 +74,7 @@ describe("AEGIS laboratory", () => {
     expect(b.seconds).toBeCloseTo(25, 1);
   });
   it("asks for approval before the mission's manoeuvre happens", async () => {
-    window.history.replaceState({}, "", "/simulation-lab");
+    window.history.replaceState({}, "", "/simulation-lab?view=mission");
     const hall = strategy("hall", { detail: { thrusting_s: 10 } }), chem = strategy("chemical", { name: "Chemical", detail: { thrusting_s: 1 } });
     const posts = serve(() => ({ body: result({ strategies: [chem, hall] }) }));
     open();
@@ -96,5 +99,23 @@ describe("AEGIS laboratory", () => {
   it("gives the orbital speeds and meeting speeds of the project brief", () => {
     for (const [h, v, m] of [[200, 7.78, 88.5], [400, 7.67, 92.6], [550, 7.59, 95.6], [800, 7.45, 100.9], [2000, 6.9, 127.2]]) { expect(circular(h).kms).toBeCloseTo(v, 1); expect(circular(h).minutes).toBeCloseTo(m, 0); }
     expect([crossing(7.5, 0).kms, crossing(7.5, 60).kms, crossing(7.5, 180).kms].map((x) => +x.toFixed(6))).toEqual([0, 7.5, 15]);
+  });
+  it("runs the engine like the server does", () => {
+    const m = { thrust_n: 0.1, power_w: 1470, isp_s: 1500, volts: 229.2, check: {} as any, cathode_flow: 0.06, constants: { current_utilization: 0.7, voltage_utilization: 0.95, mass_utilization: 0.95, thrust_correction: 0.915 }, gases: { xenon: { u: 131.293, ev: 12.13 }, argon: { u: 39.948, ev: 15.76 } } };
+    const spt = hall(m, 1350, 300, "xenon"); // JPL: 80 mN, 1600 s
+    expect(spt.thrust_n).toBeCloseTo(0.0803, 4); expect(spt.isp_s).toBeCloseTo(1705.3, 0);
+    expect(hall(m, 1470, 229.196, "xenon").thrust_n).toBeCloseTo(0.1, 4);
+    expect(hall(m, 1470, 300, "argon").isp_s).toBeGreaterThan(spt.isp_s);
+  });
+  it("puts the launch site under the rocket, flying south-east", () => {
+    const q = overPlace(13.72, 80.23, 135), f = (13.72 * Math.PI) / 180, l = (80.23 * Math.PI) / 180, site = new THREE.Vector3(Math.cos(f) * Math.cos(l), Math.sin(f), -Math.cos(f) * Math.sin(l));
+    expect(site.clone().applyQuaternion(q).y).toBeCloseTo(1, 6);
+    const pole = new THREE.Vector3(0, 1, 0).applyQuaternion(q); // heading 135: north is behind
+    expect(pole.x).toBeLessThan(0);
+  });
+  it("continues the flight on its orbit after the last calculated moment", () => {
+    const row = (t: number, h: number, stage: number) => ({ t, h_km: h, down_km: t, v_m_s: 7640, air_m_s: 7300, vr_m_s: 0, pitch_deg: 0, thrust_kn: 0, drag_kn: 0, q_kpa: 0, mach: 0, g: 0, mass_kg: 1000 - t, stage, fairing: false }), s = { rows: [row(0, 0, 0), row(10, 20, 1), row(20, 450, 2)] } as any;
+    expect(stateAt(s, 5).h_km).toBeCloseTo(10); expect(stateAt(s, 5).mass_kg).toBe(1000); // a stage change is a jump, not a ramp
+    const later = stateAt(s, 120); expect(later.h_km).toBe(450); expect((later.down_km - 20) / 100).toBeCloseTo((7640 / (1 + 450 / 6378.137) - 319) / 1000, 6);
   });
 });

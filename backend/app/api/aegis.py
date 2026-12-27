@@ -9,9 +9,9 @@ from typing import Literal
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field
 
-from app.aegis import debris, decision, lab
+from app.aegis import debris, decision, lab, launch, spacecraft
 from app.aegis.catalogue import LIMITS, OTHERS, SCENARIOS, SOURCES, THRUSTERS, TRACKABLE_M
-from app.core.config import get_settings
+from app.core.config import REPO_ROOT, get_settings
 
 router = APIRouter(prefix="/api/aegis", tags=["aegis"])
 _lock = threading.Lock()  # one experiment at a time; measured: the live mission keeps its 10 Hz beside it (docs/PHASE_12_AEGIS_LABORATORY.md)
@@ -64,7 +64,7 @@ def resolve(exp: Experiment) -> dict:
 @router.get("/config")
 async def config():
     _enabled()
-    return {"scenarios": list(SCENARIOS.values()), "limits": LIMITS, "thrusters": THRUSTERS, "others": OTHERS, "sources": SOURCES, "weights": lab.WEIGHTS, "trackable_m": TRACKABLE_M}
+    return {"scenarios": list(SCENARIOS.values()), "limits": LIMITS, "thrusters": THRUSTERS, "others": OTHERS, "sources": SOURCES, "weights": lab.WEIGHTS, "trackable_m": TRACKABLE_M, "craft": spacecraft.lab_params()}
 
 
 @router.post("/run")
@@ -200,3 +200,25 @@ def reentry(p: Reentry):
 @router.post("/cascade")
 def cascade(p: Cascade):
     return _study("cascade", p.model_dump(), debris.cascade)
+
+
+@router.get("/spacecraft")
+async def the_spacecraft():
+    """AEGIS-01: parts, sizing and budgets of the proposed design."""
+    _enabled()
+    return spacecraft.describe()
+
+
+@router.get("/launch")
+def the_launch():
+    return _study("launch", {}, lambda _: launch.study())
+
+
+@router.get("/proof")
+def proof():
+    """The latest physics audit (scripts/physics-audit.py): every key number against an independent one, and the known gaps."""
+    _enabled()
+    path = REPO_ROOT / "docs" / "data" / "physics_audit.json"
+    if not path.exists():
+        raise HTTPException(503, "the audit has not been run: python scripts/physics-audit.py")
+    return json.loads(path.read_text(encoding="utf-8"))

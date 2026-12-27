@@ -93,7 +93,7 @@ function Encounter({ r, s, play, R, color }: { r: LabResult; s: Strategy | null;
     {moved && <><Line points={[new THREE.Vector3(), at(g.sat)]} color={color} lineWidth={2} />
       <mesh><sphereGeometry args={[0.13, 16, 12]} /><meshBasicMaterial color="#8b96ab" /></mesh><Label at={new THREE.Vector3(0, 0.6, 0)} text="original position" color="#8b96ab" /></>}
     <Suspense fallback={null}>
-      <group position={at(g.sat)}><Craft url="/assets/models/orbis-primary.glb" size={3.4}>{(o) => {
+      <group position={at(g.sat)}><Craft url="/assets/models/aegis-01.glb" size={6.2}>{(o) => {
         o.quaternion.copy(wide);
         if (ducks) o.quaternion.slerp(edge, THREE.MathUtils.smoothstep(play.current.u, 0.05, 0.38));
       }}</Craft></group>
@@ -157,4 +157,4 @@ export function LabScene({ r, s, play, view, R, color }: { r: LabResult; s: Stra
     <Camera view={view} at={at} />
   </Canvas>;
 }
-useGLTF.preload("/assets/models/orbis-primary.glb");
+useGLTF.preload("/assets/models/aegis-01.glb");

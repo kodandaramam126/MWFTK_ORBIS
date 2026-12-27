@@ -169,7 +169,7 @@ export function EnhancedEarth({ radius, segments, orientation, layers }: {
     built.shared.sunDir.value.copy(o.sun).normalize();
     if (!spin.current) return;
     spin.current.rotation.y = o.gmst;
-    built.u.sunLocal.value.copy(built.shared.sunDir.value).applyQuaternion(built.inverse.copy(spin.current.quaternion).invert());
+    built.u.sunLocal.value.copy(built.shared.sunDir.value).applyQuaternion(spin.current.getWorldQuaternion(built.inverse).invert());
   });
   const args: [number, number, number] = [1, segments, segments / 2];
   return (

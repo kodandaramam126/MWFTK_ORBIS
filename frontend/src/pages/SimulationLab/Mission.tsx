@@ -6,7 +6,6 @@ import { Half, PlayBar, usePlay, useStudy } from "./controls";
 import { extent, type View } from "./LabScene";
 import { duration, grams, metres, odds, OUTCOMES, speed, type LabConfig, type LabResult, type Recovery, type Strategy, type Timing } from "./types";
 
-const CRAFT = { altitude_km: 550, mass_kg: 250, propellant_kg: 5, battery_wh: 1200, thrusters: ["chemical", "hall"] };
 const CHAPTERS = ["The threat", "Parallel universes", "Plasma or chemical", "The Sun disappears", "The best moment", "The encounter", "Back to work"];
 const TIMES = [48, 24, 12, 6, 1.5];
 const short = (h: number) => `${h} h before`;
@@ -15,10 +14,10 @@ export function Mission({ config, onArena }: { config: LabConfig; onArena: () =>
   const [step, setStep] = useState(0), [commit, setCommit] = useState(24), [pick, setPick] = useState<string | null>(null), [approved, setApproved] = useState(false), [weak, setWeak] = useState(false);
   const main = useStudy<LabResult>(), dark = useStudy<LabResult>(), timing = useStudy<Timing>(), back = useStudy<Recovery>();
   const [view, setView] = useState<View>("orbit"), clock = usePlay(view === "encounter" ? 9 : 24), [gl] = useState(webglAvailable);
-  const base = useMemo(() => ({ ...config.scenarios[0].params, ...CRAFT }), [config]);
+  const CRAFT = config.craft, base = useMemo(() => ({ ...config.scenarios[0].params, ...config.craft }), [config]);
   const fly = main.run, flyDark = dark.run, time = timing.run, undo = back.run;
   useEffect(() => { void fly("run", { scenario: "A", params: { ...base, warning_h: commit } }); setApproved(false); }, [fly, base, commit]);
-  useEffect(() => { if (step === 3) void flyDark("run", { scenario: "A", params: { ...base, warning_h: 1.5, long_eclipse: true, battery_wh: weak ? 120 : CRAFT.battery_wh } }); }, [step, weak, flyDark, base]);
+  useEffect(() => { if (step === 3) void flyDark("run", { scenario: "A", params: { ...base, warning_h: 1.5, long_eclipse: true, battery_wh: weak ? 120 : base.battery_wh } }); }, [step, weak, flyDark, base]);
   useEffect(() => { if (step === 4) void time("timing", { estimate_m: [50, 300] }); }, [step, time]);
   const r = main.data, by = useCallback((x: LabResult | null, id: string) => x?.strategies.find((s) => s.id === id) ?? null, []);
   const usable = r?.strategies.filter((s) => s.outcome === "meets_target" && s.maturity !== "experimental") ?? [], chosen = by(r, pick ?? "") ?? by(r, r?.selection.chosen ?? "");

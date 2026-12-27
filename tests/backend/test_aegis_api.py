@@ -72,3 +72,11 @@ def test_studies_answer_are_labelled_and_valid_json(client, path, body, key):
                                        ("recover", {"scenario": "G", "strategy": "hall"})])
 def test_studies_refuse_what_they_cannot_do(client, path, body):
     assert client.post(f"/api/aegis/{path}", json=body).status_code == 422
+
+
+def test_spacecraft_launch_and_proof_are_served(client):
+    craft, flight, proof = (client.get(f"/api/aegis/{x}").json() for x in ("spacecraft", "launch", "proof"))
+    assert craft["provenance"] == "design_study" and len(craft["parts"]) >= 20 and flight["provenance"] == "hypothetical_simulation"
+    assert flight["events"][0]["id"] == "liftoff" and proof["rows"] and proof["gaps"]
+    r = client.post("/api/aegis/run", json={"scenario": "A", "params": {**client.get("/api/aegis/config").json()["craft"], "warning_h": 6}})
+    assert r.status_code == 200 and r.json()["selection"]["verdict"] == "strategy_found"
