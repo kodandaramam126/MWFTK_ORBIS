@@ -2,7 +2,9 @@ import { pace, toSlider, toTime } from "../pages/SimulationLab/Sling";
 import { armAngle, armSpeed, GROUND, place, standing } from "../pages/SimulationLab/SlingScene";
 import { LAUNCH_DAY, skyTurn, sunAt, useZoom, ZoomButtons } from "../pages/SimulationLab/Space";
 import { FLYBY, guideView, moment, paths, SHOW, veilDensity } from "../pages/SimulationLab/VeilScene";
-import type { SlingStudy, VeilStudy } from "../pages/SimulationLab/types";
+import { T, trialPlace } from "../pages/SimulationLab/MantaScene";
+import { turnWings, type Craft } from "../pages/SimulationLab/craft";
+import type { Futures, SlingStudy, VeilStudy } from "../pages/SimulationLab/types";
 import * as THREE from "three";
 import { render, screen, waitFor, fireEvent, cleanup } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
@@ -186,4 +188,21 @@ describe("the xenon veil", () => {
     expect(veilDensity(v, 200, 1, 0)).toBe(1); expect(veilDensity(v, 200, 1, -0.5)).toBe(0); expect(veilDensity(v, 200, 1, 0.5)).toBe(0); expect(veilDensity(v, 400, 1, 0.65)).toBeCloseTo(0.25);
   });
   it("points the jet across the path", () => { const { p, j } = paths(v); expect(p.dot(j)).toBeCloseTo(0, 9); expect(p.length()).toBeCloseTo(1, 9); });
+});
+
+describe("AEGIS-02 dodges", () => {
+  const path = Array.from({ length: 181 }, (_, i) => { const q = (i / 180) * 2 * Math.PI; return { t: (i / 180) * 5730, up: 100 * Math.sin(q), ahead: -200 * (1 - Math.cos(q)) }; });
+  const f = { best_m: -100, path, jump: { possible: true, start_s: 5730 / 4, return_s: 5730 } } as unknown as Futures;
+  it("jumps down when that is safer, and comes back to its old place", () => {
+    expect(trialPlace(f, T.think)).toEqual([0, 0]);
+    expect(trialPlace(f, T.jump + 1)[0]).toBeCloseTo(-100, 0); // below its old place when the debris arrives
+    const end = trialPlace(f, T.back); expect(end[0]).toBeCloseTo(0, 6); expect(end[1]).toBeCloseTo(0, 6);
+    for (let u = 0; u < T.back; u += 0.05) { const a = trialPlace(f, u), b = trialPlace(f, u + 0.05); expect(Math.hypot(b[0] - a[0], b[1] - a[1])).toBeLessThan(12); } // no jumps in the picture
+  });
+  it("stays put when no jump is needed or possible", () => { expect(trialPlace({ ...f, path: null } as Futures, T.pass)).toEqual([0, 0]); });
+  it("turns both wings, and twists them against each other", () => {
+    const L = new THREE.Object3D(), R = new THREE.Object3D(); L.name = "wing_L"; R.name = "wing_R";
+    turnWings({ wings: [L, R] } as unknown as Craft, 90); expect(L.rotation.z).toBeCloseTo(-Math.PI / 2); expect(R.rotation.z).toBeCloseTo(-Math.PI / 2);
+    turnWings({ wings: [L, R] } as unknown as Craft, 0, 10); expect(L.rotation.z).toBeCloseTo(-R.rotation.z);
+  });
 });

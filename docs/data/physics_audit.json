@@ -1,5 +1,5 @@
 {
- "generated_utc": "2026-12-27T14:06:26+00:00",
+ "generated_utc": "2026-12-27T14:30:30+00:00",
  "rows": [
   {
    "area": "Orbits",
@@ -450,6 +450,90 @@
    "url": null
   },
   {
+   "area": "AEGIS-02",
+   "what": "Height of a jump after 20 minutes",
+   "ours": 100.0,
+   "reference": 100.03736891783774,
+   "unit": "m",
+   "error": 0.000373549586939137,
+   "relative": true,
+   "limit": 0.01,
+   "ok": true,
+   "kind": "reference",
+   "source": "orbit integrated step by step",
+   "url": null
+  },
+  {
+   "area": "AEGIS-02",
+   "what": "Distance from the old place after one orbit",
+   "ours": 0.0,
+   "reference": 0.014553567723527503,
+   "unit": "m",
+   "error": 0.014553567723527503,
+   "relative": false,
+   "limit": 0.5,
+   "ok": true,
+   "kind": "reference",
+   "source": "orbit integrated step by step",
+   "url": null
+  },
+  {
+   "area": "AEGIS-02",
+   "what": "Target seen from ahead, design against 3D model",
+   "ours": 0.67732,
+   "reference": 0.7494,
+   "unit": "m²",
+   "error": 0.09618361355751259,
+   "relative": true,
+   "limit": 0.13,
+   "ok": true,
+   "kind": "geometry",
+   "source": "rays shot at the finished model",
+   "url": null
+  },
+  {
+   "area": "AEGIS-02",
+   "what": "Target seen from the side, design against 3D model",
+   "ours": 0.7040000000000001,
+   "reference": 0.657,
+   "unit": "m²",
+   "error": 0.07153729071537307,
+   "relative": true,
+   "limit": 0.13,
+   "ok": true,
+   "kind": "geometry",
+   "source": "rays shot at the finished model",
+   "url": null
+  },
+  {
+   "area": "AEGIS-02",
+   "what": "Drag coefficient broadside to the wind",
+   "ours": 2.312974914125117,
+   "reference": 2.3265759301831688,
+   "unit": "",
+   "error": 0.005845936890175318,
+   "relative": true,
+   "limit": 0.04,
+   "ok": true,
+   "kind": "formula",
+   "source": "flat plate in free-molecular flow",
+   "url": null
+  },
+  {
+   "area": "AEGIS-02",
+   "what": "Hits among 14 million futures",
+   "ours": 1017.0,
+   "reference": 975.45711170871,
+   "unit": "futures",
+   "error": 0.042588123857664195,
+   "relative": true,
+   "limit": 0.12,
+   "ok": true,
+   "kind": "formula",
+   "source": "exact integral of the same errors",
+   "url": null
+  },
+  {
    "area": "Debris",
    "what": "Fragments over 20 cm in a simulated break-up",
    "ours": 908.0,
@@ -557,9 +641,14 @@
    "effect": "The size of the effect is right; that it can be done with this precision has not been shown."
   },
   {
+   "topic": "Late dodging",
+   "what": "Position errors are those the warnings state; real ones are often larger. Only one or two objects are checked, not all traffic, and flight rules for decisions on board do not exist yet.",
+   "effect": "The physics of the jump is right. Whether operators would allow it is open."
+  },
+  {
    "topic": "Spacecraft design",
    "what": "Part masses and efficiencies are typical assumptions. Nothing has been built, tested or reviewed by a space agency.",
-   "effect": "It is a first concept with 14 % margin."
+   "effect": "Both are first concepts, with 14 % and 9 % margin."
   },
   {
    "topic": "AI risk models",

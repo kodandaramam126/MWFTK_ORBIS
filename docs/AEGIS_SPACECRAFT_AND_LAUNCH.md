@@ -93,7 +93,7 @@ Two dead objects are about to collide. Neither can steer. AEGIS-01 flies past on
 
 ## The proof
 
-`scripts/physics-audit.py` checks 37 numbers against flight data, trusted models, exact formulas, random trials and the 3D model itself. 35 agree. Two do not, and stay in the list: the break-up model loses fragments too early (71 % left after 3.9 years, NASA counted 84 % and 80 %).
+`scripts/physics-audit.py` checks 43 numbers against flight data, trusted models, exact formulas, random trials and the 3D model itself. 41 agree. Two do not, and stay in the list: the break-up model loses fragments too early (71 % left after 3.9 years, NASA counted 84 % and 80 %).
 
 The audit found a real mistake: the calculations used 1.14 m² for the satellite's front, but the 3D model showed 1.65 m². The telescope, the shield's overhang and the boxes on top had been left out. The design now says 1.63 m², and the AEGIS-01 mission uses it.
 

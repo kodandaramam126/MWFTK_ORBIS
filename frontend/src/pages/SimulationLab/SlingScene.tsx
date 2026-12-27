@@ -8,12 +8,13 @@ import { Environment, Lightformer, OrbitControls, useGLTF } from "@react-three/d
 import * as THREE from "three";
 import { mergeVertices } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { World } from "./LaunchScene";
+import { MANTA_URL, unfold, useCraft } from "./craft";
 import { Lens, type Zoom } from "./Space";
 import { Plume, type PlumeLook } from "./Plume";
 import type { SlingRow, SlingStudy } from "./types";
 
 const URL = "/assets/models/sling.glb", G0 = 9.80665, TAU = 2 * Math.PI;
-export type SlingView = "site" | "inside" | "chase";
+export type SlingView = "site" | "inside" | "chase" | "craft";
 export interface SlingClock { t: number; rate: number; view: SlingView }
 export const slingEnd = (s: SlingStudy) => s.marks.out2 + 90;
 
@@ -64,12 +65,22 @@ function Plain() {
     const M = 5200, t = new THREE.InstancedMesh(crown, leaves, M), m = new THREE.Matrix4(), q = new THREE.Quaternion(), Y = new THREE.Vector3(0, 1, 0), c = new THREE.Color(); let k = 0, a = 1;
     const rnd = () => { a = (a * 16807) % 2147483647; return a / 2147483647; };
     for (let tries = 0; k < M && tries < 60000; tries++) { const d = 150 + 1750 * rnd() ** 1.5, f = rnd() * TAU, x = d * Math.cos(f), z = d * Math.sin(f);
-      if (Math.hypot(x / 205, z / 165) < 1 || Math.abs(z - 118 - 26 * Math.sin(x / 210)) < 14 || (Math.abs(x + 118) < 12 && z < 118) || noise(x / 70 + 40, z / 70) < 0.42 || (x < -60 && x > -250 && z < 0 && z > -230)) continue;
+      if (Math.hypot(x / 205, z / 165) < 1 || Math.hypot(x + 34, z - 92) < 14 || Math.abs(z - 118 - 26 * Math.sin(x / 210)) < 14 || (Math.abs(x + 118) < 12 && z < 118) || noise(x / 70 + 40, z / 70) < 0.42 || (x < -60 && x > -250 && z < 0 && z > -230)) continue;
       const w = 0.5 + 1.9 * rnd() ** 2.4; m.compose(new THREE.Vector3(x, GROUND, z), q.setFromAxisAngle(Y, rnd() * TAU), new THREE.Vector3(w * (0.8 + 0.5 * rnd()), w * (0.7 + 0.5 * rnd()), w)); t.setMatrixAt(k, m); t.setColorAt(k++, c.setHSL(0.15 + 0.09 * rnd(), 0.22 + 0.16 * rnd(), 0.15 + 0.1 * rnd())); }
     t.count = k; t.castShadow = true; t.receiveShadow = true; t.frustumCulled = false; return t;
   }, []);
   useEffect(() => () => { scrub.geometry.dispose(); (scrub.material as THREE.Material).dispose(); scrub.dispose(); }, [scrub]);
   return <><mesh position={[0, GROUND + 0.02, 0]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow renderOrder={0}><planeGeometry args={[1400, 1400]} /><shadowMaterial transparent opacity={0.5} color="#1a0b05" /></mesh><primitive object={scrub} /></>;
+}
+
+const STAND = new THREE.Vector3(-34, GROUND + 2.5, 92);
+/** AEGIS-02 in its true size on a turntable in front of the wheel. */
+function Display() {
+  const craft = useCraft(MANTA_URL), turn = useRef<THREE.Group>(null);
+  useEffect(() => unfold(craft, 1), [craft]);
+  useFrame((_, dt) => { if (turn.current) turn.current.rotation.y += 0.16 * Math.min(dt, 0.05); });
+  return <group position={STAND}><mesh position={[0, -2.35, 0]} castShadow receiveShadow><cylinderGeometry args={[5.4, 5.7, 0.35, 72]} /><meshStandardMaterial color="#8d8b86" roughness={0.85} /></mesh><mesh position={[0, -2.15, 0]} receiveShadow><cylinderGeometry args={[4.7, 4.7, 0.08, 72]} /><meshStandardMaterial color="#20242e" roughness={0.45} metalness={0.4} /></mesh>
+    <group ref={turn} rotation={[0, 0.7, 0]}>{[-1, 1].map((x) => <mesh key={x} position={[x * 0.45, -1.15, 0]} castShadow><cylinderGeometry args={[0.05, 0.09, 2, 20]} /><meshStandardMaterial color="#c9ced6" metalness={0.8} roughness={0.3} /></mesh>)}<primitive object={craft.root} /></group></group>;
 }
 
 const FIRST: PlumeLook = { r0: 0.3, reach: 40, spread: 0.55, core: "#fff3df", edge: "#c98a55", power: 0.24, flicker: 0.18 }, SECOND: PlumeLook = { r0: 0.24, reach: 26, spread: 0.62, core: "#eef2ff", edge: "#8f93c4", power: 0.2, flicker: 0.14 };
@@ -124,10 +135,11 @@ function Machine({ s, clock, roof, sunDir }: { s: SlingStudy; clock: MutableRefO
     { const d = 0.35 * Math.max(0, t - E.out2 - 40); m.two.position.x = -d; m.cargo.rotation.x = 0.02 * Math.max(0, t - E.out2 - 40); }
     p1.current = t >= E.on1 && t < E.out1 ? 1 : 0; p2.current = t >= E.on2 && t < E.out2 ? 1 : 0;
     heat.uniforms.a.value = Math.min(1, (q.q_kpa / s.peak_q_kpa) ** 0.4) * (q.q_kpa > 0.5 ? 1 : 0); heat.uniforms.time.value = k.elapsedTime % 60;
-    if (sun.current) { sun.current.position.copy(sunDir.current).multiplyScalar(480); const w = chase && at.length() > 400 ? 14 : 190, c = sun.current.shadow.camera; if (c.right !== w) { c.left = c.bottom = -w; c.right = c.top = w; c.updateProjectionMatrix(); } }
+    if (sun.current) { sun.current.position.copy(sunDir.current).multiplyScalar(480); const w = chase && at.length() > 400 ? 14 : view === "craft" ? 110 : 190, c = sun.current.shadow.camera; if (c.right !== w) { c.left = c.bottom = -w; c.right = c.top = w; c.updateProjectionMatrix(); } }
     const o = controls as any, cam = camera as THREE.PerspectiveCamera, fresh = was.current !== view; was.current = view;
     const fov = (f: number) => { if (Math.abs(cam.fov - f) > 1e-3) { cam.fov = f; cam.updateProjectionMatrix(); } };
     if (view === "inside") { if (o) o.enabled = false; const wide = t < -9 || t > 1; fov(wide ? 62 : 68); cam.position.set(wide ? -33 : -14, wide ? 4.0 : 3.75, wide ? -31 : 33.5).applyQuaternion(up); cam.up.set(0, 1, 0).applyQuaternion(up); cam.lookAt((wide ? look.set(6, -3.2, 12) : look.set(20, -1.6, 46)).applyQuaternion(up)); }
+    else if (view === "craft") { fov(40); if (fresh) { cam.up.set(0, 1, 0); cam.position.copy(STAND).add(look.set(-7.5, 1.7, 9.5)); if (o) { o.target.copy(STAND).add(look.set(0.8, 0.4, 0)); o.enabled = true; o.maxPolarAngle = 1.72; o.update(); } } }
     else if (view === "site") {
       if (fresh || cam.up.y !== 1) { cam.up.set(0, 1, 0); cam.position.set(-92, -44, 214); if (o) { o.target.set(8, -5, 0); o.enabled = true; o.maxPolarAngle = Math.PI / 2 + 0.2; o.update(); } fov(38); }
       if (t > 0.012) { // from the plain, level with the mouth of the tunnel: the burst, then the projectile through a zoom lens
@@ -137,7 +149,7 @@ function Machine({ s, clock, roof, sunDir }: { s: SlingStudy; clock: MutableRefO
     } else { fov(40); if (fresh) { cam.up.set(0, 1, 0); if (o) { o.maxPolarAngle = Math.PI; o.target.set(0, 0, 0); o.enabled = true; } cam.position.set(4, 5, 21); o?.update(); } if (o && !free) o.target.set(0, 0, 0); }
   }, -1);
   const shells = useMemo(() => { let n = 0; for (const k of ["shell_L", "shell_R"] as const) m[k].traverse((x) => { if (x instanceof THREE.Mesh) n++; }); return n; }, [m]);
-  return <><group ref={ground}><Plain /><primitive object={m.legs} /><primitive object={m.town} />
+  return <><group ref={ground}><Plain /><Display /><primitive object={m.legs} /><primitive object={m.town} />
     <group quaternion={up}><primitive object={m.body} /><primitive object={m.roof} /><primitive object={m.tunnel} /><primitive object={m.cover} />
       <group ref={arm}><primitive object={m.arm} /><group position={[0, 0, s.arm_m]}><primitive object={m.clamp_L} /><primitive object={m.clamp_R} /></group></group>
       <group ref={counter}><primitive object={m.counter} /></group>

@@ -10,7 +10,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "docs/claude-science/aegis-review.zip"
 KEEP = ["backend/app/__init__.py", "backend/app/aegis/*.py", "backend/app/orbital_physics/*.py", "backend/app/environment/*.py", "backend/app/decision_engine/*.py", "tests/physics/test_aegis*.py", "tests/physics/data/*.json", "scripts/physics-audit.py", "scripts/aegis-experiment.py",
-        "docs/PHASE_12_AEGIS_LABORATORY.md", "docs/AEGIS_SPACECRAFT_AND_LAUNCH.md", "docs/data/aegis_experiment.json", "docs/data/breakup_comparison.json", "frontend/public/assets/models/aegis-01.glb"]
+        "docs/PHASE_12_AEGIS_LABORATORY.md", "docs/AEGIS_SPACECRAFT_AND_LAUNCH.md", "docs/AEGIS_02_MANTA.md", "backend/app/aegis/*.json", "scripts/real-dodges.py", "scripts/blender/wind_test.py", "docs/data/aegis_experiment.json", "docs/data/breakup_comparison.json", "frontend/public/assets/models/aegis-01.glb", "frontend/public/assets/models/aegis-02.glb"]
 with zipfile.ZipFile(OUT, "w", zipfile.ZIP_DEFLATED) as z:
     z.write(ROOT / "docs/claude-science/REVIEW_REQUEST.md", "1_READ_FIRST.md")
     z.writestr("2_our_answers.json", json.dumps({"warning": "Open only after finishing step 1.", **json.loads((ROOT / "docs/data/physics_audit.json").read_text(encoding="utf-8"))}, indent=1, ensure_ascii=False))

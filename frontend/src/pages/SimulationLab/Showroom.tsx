@@ -5,21 +5,37 @@ import { PARTS as COST } from "./types";
 import { Slider } from "./controls";
 import { ENGINE_PARTS, EngineScene } from "./EngineScene";
 import { useZoom, ZoomButtons } from "./Space";
-import { INSIDE, SpacecraftScene, type Look } from "./SpacecraftScene";
-import { hall, type Spacecraft } from "./types";
+import { AirTest, DodgeTrial, Late } from "./Manta";
+import { INSIDE, SpacecraftScene, type CraftId, type Look } from "./SpacecraftScene";
+import { hall, type MantaDesign, type Spacecraft } from "./types";
 
-const TONE: Record<string, string> = { operational: "good", demonstrated: "info", concept: "warn" }, WORD: Record<string, string> = { operational: "Proven in space", demonstrated: "Tested in space", concept: "Our proposal" };
+const TONE: Record<string, string> = { operational: "good", demonstrated: "info", ground: "info", concept: "warn" }, WORD: Record<string, string> = { operational: "Proven in space", demonstrated: "Tested in space", ground: "Tested on the ground", concept: "Our proposal" };
 const START: Look = { explode: 0, xray: false, open: 1, engine: "off", edge: false, spin: true, selected: null };
 
+/** Two satellites: the new one that dodges, and the first design. */
 export function Showroom() {
+  const [which, setWhich] = useState<CraftId>("aegis-02");
+  return <><div className="lab-actions lab-tabs craft-pick" role="group" aria-label="Which satellite"><button aria-pressed={which === "aegis-02"} onClick={() => setWhich("aegis-02")}>AEGIS-02 “Manta” · the one that dodges</button><button aria-pressed={which === "aegis-01"} onClick={() => setWhich("aegis-01")}>AEGIS-01 · the first design</button></div>{which === "aegis-02" ? <Second /> : <First />}</>;
+}
+
+function Second() {
+  const [d, setD] = useState<MantaDesign | null>(null), [error, setError] = useState<string | null>(null), [tab, setTab] = useState<"craft" | "dodge" | "late" | "air" | "numbers">("craft");
+  useEffect(() => { let on = true; fetch("/api/aegis/manta").then(async (r) => { if (!r.ok) throw new Error(`the server answered ${r.status}`); return r.json(); }).then((x) => on && setD(x)).catch((e) => on && setError((e as Error).message)); return () => { on = false; }; }, []);
+  if (!d) return <p className="lab-empty" role="status">{error ? `The design cannot be loaded: ${error}.` : "Rolling out the spacecraft…"}</p>;
+  return <><div className="lab-actions lab-tabs" role="group" aria-label="Views of the spacecraft">{([["craft", "Look inside and out"], ["dodge", "Watch it dodge"], ["late", "Why not 24 hours?"], ["air", "Wind test"], ["numbers", "Size, mass and power"]] as const).map(([id, n]) => <button key={id} aria-pressed={tab === id} onClick={() => setTab(id)}>{n}</button>)}<span className="lab-muted">A design study by team MWFTK. It has not been built.</span></div>
+    {tab === "craft" ? <Satellite d={d} craft="aegis-02" /> : tab === "dodge" ? <DodgeTrial d={d} /> : tab === "late" ? <Late d={d} /> : tab === "air" ? <AirTest d={d} /> : <MantaNumbers d={d} />}</>;
+}
+
+function First() {
   const [d, setD] = useState<Spacecraft | null>(null), [error, setError] = useState<string | null>(null), [tab, setTab] = useState<"craft" | "engine" | "numbers">("craft");
   useEffect(() => { let on = true; fetch("/api/aegis/spacecraft").then(async (r) => { if (!r.ok) throw new Error(`the server answered ${r.status}`); return r.json(); }).then((x) => on && setD(x)).catch((e) => on && setError((e as Error).message)); return () => { on = false; }; }, []);
   if (!d) return <p className="lab-empty" role="status">{error ? `The design cannot be loaded: ${error}.` : "Rolling out the spacecraft…"}</p>;
   return <><div className="lab-actions lab-tabs" role="group" aria-label="Views of the spacecraft">{([["craft", "The satellite"], ["engine", "How the plasma engine works"], ["numbers", "Size, mass and power"]] as const).map(([id, n]) => <button key={id} aria-pressed={tab === id} onClick={() => setTab(id)}>{n}</button>)}<span className="lab-muted">A design study by team MWFTK. It has not been built.</span></div>
-    {tab === "craft" ? <Satellite d={d} /> : tab === "engine" ? <Engine d={d} /> : <Numbers d={d} />}</>;
+    {tab === "craft" ? <Satellite d={d} craft="aegis-01" /> : tab === "engine" ? <Engine d={d} /> : <Numbers d={d} />}</>;
 }
 
-function Satellite({ d }: { d: Spacecraft }) {
+function Satellite({ d, craft }: { d: Spacecraft | MantaDesign; craft: CraftId }) {
+  const manta = craft === "aegis-02";
   const [look, setLook] = useState<Look>({ ...START, open: 0 }), live = useRef(look), turn = useRef<{ az: number; set: number | null }>({ az: 0, set: null }), nodes = useRef<Record<string, HTMLElement | null>>({}), [az, setAz] = useState(0), [gl] = useState(webglAvailable), zoom = useZoom();
   live.current = look;
   const set = (p: Partial<Look>) => setLook((o) => ({ ...o, ...p })), part = d.parts.find((p) => p.id === look.selected) ?? null;
@@ -28,16 +44,23 @@ function Satellite({ d }: { d: Spacecraft }) {
   useEffect(() => { const id = setInterval(() => setAz(Math.round((turn.current.az * 180) / Math.PI)), 120); return () => clearInterval(id); }, []);
   const pick = (id: string | null) => { zoom.current = 1; set({ selected: id, spin: false, ...(id && INSIDE.has(id) && !live.current.xray && live.current.explode < 0.35 ? { xray: true } : {}) }); };
   const groups = [...new Set(d.parts.map((p) => p.group))], i = d.parts.findIndex((p) => p.id === look.selected), step = (n: number) => pick(d.parts[(i + n + d.parts.length) % d.parts.length].id);
-  return <div className="show-grid"><section className="show-stage" aria-label="AEGIS-01, 360 degree view">
-    {gl ? <ErrorBoundary fallback={(e) => <div className="lab-flat"><p>3D view failed: {e.message}</p></div>}><SpacecraftScene look={live} spots={d.parts} nodes={nodes} onPick={pick} onTouch={() => look.spin && set({ spin: false })} turn={turn} zoom={zoom} /></ErrorBoundary> : <div className="lab-flat"><p>WebGL is not available. All parts are described in the list.</p></div>}
-    {gl && <div className="show-spots">{d.parts.map((p) => <button key={p.id} ref={(el) => { nodes.current[p.id] = el; }} className={p.id === look.selected ? "on" : ""} onClick={() => pick(p.id === look.selected ? null : p.id)} aria-label={p.name}><i /><span>{p.name}</span></button>)}</div>}
-    {gl && <ZoomButtons zoom={zoom} />}<div className="show-title"><h2>AEGIS-01</h2><p>{d.sizing.span_m.toFixed(1)} m across · {d.budget.total_kg} kg · {(d.sizing.array_w / 1000).toFixed(1)} kW</p></div>
-    <div className="show-bar"><div role="group" aria-label="What to see"><button aria-pressed={look.xray} onClick={() => set({ xray: !look.xray })}>See inside</button><button aria-pressed={look.explode > 0} onClick={() => set({ explode: look.explode > 0 ? 0 : 1, open: 1, edge: false })}>Take apart</button><button aria-pressed={look.open < 0.5} onClick={() => set({ open: look.open < 0.5 ? 1 : 0 })}>{look.open < 0.5 ? "Unfold wings" : "Fold wings"}</button>
-      <button aria-pressed={look.engine === "hall"} onClick={() => set({ engine: look.engine === "hall" ? "off" : "hall" })}>Plasma engine</button><button aria-pressed={look.engine === "chemical"} onClick={() => set({ engine: look.engine === "chemical" ? "off" : "chemical" })}>Chemical engine</button><button aria-pressed={look.edge} onClick={() => set({ edge: !look.edge, explode: 0 })}>Duck</button></div>
+  return <div className="show-grid"><section className="show-stage" aria-label={`${d.name}, 360 degree view`}>
+    {gl ? <ErrorBoundary fallback={(e) => <div className="lab-flat"><p>3D view failed: {e.message}</p></div>}><SpacecraftScene look={live} spots={d.parts} nodes={nodes} onPick={pick} onTouch={() => look.spin && set({ spin: false })} turn={turn} zoom={zoom} craft={craft} /></ErrorBoundary> : <div className="lab-flat"><p>WebGL is not available. All parts are described in the list.</p></div>}
+    {gl && <div className={`show-spots${look.labels ? " always" : ""}`}>{d.parts.map((p) => <button key={p.id} ref={(el) => { nodes.current[p.id] = el; }} className={p.id === look.selected ? "on" : ""} onClick={() => pick(p.id === look.selected ? null : p.id)} aria-label={p.name}><i /><span>{p.name}</span></button>)}</div>}
+    {gl && <ZoomButtons zoom={zoom} />}<div className="show-title"><h2>{d.name}{manta ? " “Manta”" : ""}</h2><p>{d.sizing.span_m.toFixed(1)} m across · {d.budget.total_kg} kg · {manta ? `only ${(100 * d.sizing.thick_m).toFixed(0)} cm thick` : `${(d.sizing.array_w / 1000).toFixed(1)} kW`}</p></div>
+    <div className="show-bar"><div role="group" aria-label="What to see"><button aria-pressed={!!look.labels} onClick={() => set({ labels: !look.labels })}>Labels</button><button aria-pressed={look.xray} onClick={() => set({ xray: !look.xray })}>See inside</button><button aria-pressed={look.explode > 0} onClick={() => set({ explode: look.explode > 0 ? 0 : 1, open: 1, edge: false })}>Take apart</button><button aria-pressed={look.open < 0.5} onClick={() => set({ open: look.open < 0.5 ? 1 : 0 })}>{look.open < 0.5 ? "Unfold wings" : "Fold wings"}</button>
+      <button aria-pressed={look.engine === "hall"} onClick={() => set({ engine: look.engine === "hall" ? "off" : "hall" })}>Plasma engine</button>{manta ? <><button aria-pressed={!!look.jump} onClick={() => set({ jump: !look.jump })}>Jump engines</button><button aria-pressed={!!look.wing} onClick={() => set({ wing: look.wing ? 0 : 55, open: 1 })}>{look.wing ? "Snap flat" : "Turn wings"}</button></> : <><button aria-pressed={look.engine === "chemical"} onClick={() => set({ engine: look.engine === "chemical" ? "off" : "chemical" })}>Chemical engine</button><button aria-pressed={look.edge} onClick={() => set({ edge: !look.edge, explode: 0 })}>Duck</button></>}</div>
       <label className="show-turn"><button aria-pressed={look.spin} onClick={() => set({ spin: !look.spin, selected: null })} aria-label={look.spin ? "Stop turning" : "Turn automatically"}>{look.spin ? "❚❚" : "⟳"}</button><input type="range" min={0} max={360} value={az} aria-label="Turn the satellite, degrees" onChange={(e) => { turn.current.set = (+e.target.value * Math.PI) / 180; setAz(+e.target.value); if (look.spin) set({ spin: false }); }} /><b>{az}°</b></label></div></section>
     <aside className="lab-card show-info" aria-live="polite">{part ? <><div className="show-head"><span className={`lab-pill ${TONE[part.maturity]}`}>{WORD[part.maturity]}</span><button onClick={() => pick(null)} aria-label="Close">×</button></div><h2>{part.name}</h2><p>{part.does}</p><p className="show-why">{part.why}</p><dl className="lab-kv"><dt>Group</dt><dd>{part.group}</dd><dt>Mass</dt><dd>{part.mass_kg} kg</dd></dl><div className="lab-actions"><button onClick={() => step(-1)}>← Previous</button><button onClick={() => step(1)}>Next →</button></div></>
-      : <><h2>A satellite that can protect itself</h2><p>AEGIS-01 watches the Earth and looks after its own safety. It has a thrifty plasma engine for normal days, a strong one for emergencies, a shield for what nobody can see, and a sail to clean up after itself.</p><p className="lab-muted">Drag to turn it, scroll to zoom. Click a dot or a part to learn what it does.</p></>}
+      : manta ? <><h2>Built to dodge</h2><p>Most satellites are boxes that must decide a day ahead. AEGIS-02 is shaped by 13,154 real collision warnings: almost everything comes from the side. So it is a thin blade from the side, armoured around the rim, with eyes all around, and it jumps straight up or down.</p><p className="lab-muted">Drag to turn it, scroll to zoom. <b>See inside</b> makes the shells transparent, <b>Take apart</b> spreads all parts, <b>Labels</b> names them. Click any part.</p></> : <><h2>A satellite that can protect itself</h2><p>AEGIS-01 watches the Earth and looks after its own safety. It has a thrifty plasma engine for normal days, a strong one for emergencies, a shield for what nobody can see, and a sail to clean up after itself.</p><p className="lab-muted">Drag to turn it, scroll to zoom. Click a dot or a part to learn what it does.</p></>}
       <div className="show-list">{groups.map((g) => <div key={g}><h3>{g}</h3>{d.parts.filter((p) => p.group === g).map((p) => <button key={p.id} aria-pressed={p.id === look.selected} onClick={() => pick(p.id)}>{p.name}</button>)}</div>)}</div></aside></div>;
+}
+
+function MantaNumbers({ d }: { d: MantaDesign }) {
+  const g = Object.entries(d.budget.groups).sort((a, b) => b[1] - a[1]), max = g[0][1], z = d.sizing;
+  const rows: [string, string, string][] = [["Thickness", `${(100 * z.thick_m).toFixed(0)} cm`, "everything lies side by side on one deck"], ["Target seen from the side", `${z.edge_m2.toFixed(2)} m²`, `a box-shaped satellite of the same mass: ${z.boxy_side_m2.toFixed(1)} to ${z.boxy_m2.toFixed(1)} m²`], ["Armoured rim", `${z.rim_edge_m.toFixed(1)} m long, ${z.rim_kg.toFixed(1)} kg`, "1 mm + 2 mm walls, 60 mm apart, all the way around"], ["Jump engines", `${(d.jump.thrust_n * d.jump.count).toFixed(0)} N upwards or downwards`, `${z.accel_g.toFixed(3)} g: gentle for the wings`], ["Fuel for a 100 m jump and back", `${z.jump_100_g.toFixed(0)} g`, "with 20 minutes of warning"], ["Jumps in the tank", `about ${Math.round(z.jumps / 10) * 10}`, `${z.dv_jump_m_s.toFixed(0)} m/s in total`], ["Speed change, plasma", `${z.dv_hall_m_s.toFixed(0)} m/s`, "from 4 kg of xenon"], ["Wings", `${z.wing_m2.toFixed(1)} m², ${z.wing_w.toFixed(0)} W`, `plus ${z.deck_m2.toFixed(1)} m² of cells on the back`], ["Wings snap flat", "2 seconds", `${z.snap_n_m.toFixed(1)} N·m for each motor`], ["Tilt by 30°", `${z.tilt_s.toFixed(1)} s`, `with ${"5 N·m"} from the gyros`], ["Heat to remove", `${z.waste_w.toFixed(0)} W`, `${z.radiator_m2.toFixed(2)} m² of radiator needed`]];
+  return <div className="lab-two"><section className="lab-card"><h2>Mass: {d.budget.total_kg} kg</h2><div className="lab-bars mass">{g.map(([n, v]) => <div key={n}><span>{n}</span><div className="bar"><i style={{ width: `${(100 * v) / max}%`, background: n === "Margin" ? "#5b6b8c" : COST[0].color }} /></div><b>{v.toFixed(1)}</b></div>)}</div><p className="lab-muted">Only {(100 * d.budget.margin_share).toFixed(0)} % is left as margin. For a first design that is thin; 20 % would be usual.</p></section>
+    <section className="lab-card"><h2>How it was sized</h2><div className="lab-scroll"><table><thead><tr><th>Quantity</th><th>Value</th><th>Why</th></tr></thead><tbody>{rows.map(([a, b, c]) => <tr key={a}><td>{a}</td><td>{b}</td><td className="wrap">{c}</td></tr>)}</tbody></table></div><p className="lab-muted">Typical values were assumed for solar cells, batteries and part masses. A real project would replace them with measured ones.</p></section></div>;
 }
 
 function Engine({ d }: { d: Spacecraft }) {

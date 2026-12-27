@@ -9,7 +9,7 @@ from typing import Literal
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field
 
-from app.aegis import debris, decision, lab, launch, sling, spacecraft, veil
+from app.aegis import debris, decision, lab, launch, manta, sling, spacecraft, veil
 from app.aegis.catalogue import LIMITS, OTHERS, SCENARIOS, SOURCES, THRUSTERS, TRACKABLE_M
 from app.core.config import REPO_ROOT, get_settings
 
@@ -184,6 +184,27 @@ class Veil(BaseModel):
     sigma_m: float = Field(15, ge=2, le=80)
 
 
+class Dodge(BaseModel):
+    minutes: float = Field(40, ge=0.25, le=1440)
+    azimuth_deg: float = Field(45, ge=0, le=90)
+    miss_up_m: float = Field(10, ge=-500, le=500)
+    miss_side_m: float = Field(40, ge=-2000, le=2000)
+    sigma_up_m: float = Field(0, ge=0, le=2000)  # 0: the typical value of real warnings
+    sigma_side_m: float = Field(0, ge=0, le=50000)
+    debris_m: float = Field(0.5, ge=0.01, le=10)
+    altitude_km: float = Field(550, ge=250, le=1200)
+    target: float = Field(1e-6, ge=1e-7, le=1e-4)
+    second: bool = False
+    second_up_m: float = Field(150, ge=-600, le=600)
+
+
+class Wind(BaseModel):
+    pitch_deg: float = Field(0, ge=-90, le=90)
+    wing_deg: float = Field(0, ge=0, le=90)
+    altitude_km: float = Field(400, ge=180, le=700)
+    solar: float = Field(1, ge=0.2, le=5)
+
+
 @router.post("/timing")
 def timing(p: TimingStudy):
     return _study("timing", p.model_dump(), decision.timing)
@@ -215,6 +236,24 @@ def cascade(p: Cascade):
 def the_veil(p: Veil):
     """AEGIS-01 blows xenon across the path of a dead object, so that it misses another dead object."""
     return _study("veil", p.model_dump(), veil.study)
+
+
+@router.get("/manta")
+def the_manta():
+    """AEGIS-02: the flat satellite that dodges late, straight up or down."""
+    return _study("manta", {}, lambda _: manta.describe())
+
+
+@router.post("/dodge")
+def dodge(p: Dodge):
+    """Fourteen million possible futures of one encounter, and the smallest jump that is safe in nearly all of them."""
+    return _study("dodge", p.model_dump(), lambda q: {"provenance": "hypothetical_simulation", "params": q, **manta.futures(q)})
+
+
+@router.post("/wind")
+def the_wind(p: Wind):
+    q = p.model_dump()
+    return _study("wind", q, lambda _: {"provenance": "hypothetical_simulation", "params": q, **manta.wind(q["pitch_deg"], q["wing_deg"], q["altitude_km"], q["solar"])})
 
 
 @router.get("/spacecraft")

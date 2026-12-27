@@ -1,12 +1,13 @@
 """Build AEGIS-01, the proposed spacecraft, and a cutaway of its plasma engine.
 
-    blender --background --factory-startup --python scripts/blender/build_aegis.py -- --out frontend/public/assets/models [--render <folder>] [--only sling]
+    blender --background --factory-startup --python scripts/blender/build_aegis.py -- --out frontend/public/assets/models [--render <folder>] [--only sling|manta]
 
 Original work made entirely by this script: no third-party meshes, textures or fonts. All dimensions come from
 backend/app/aegis/spacecraft.py, so the picture, the laboratory and the tests describe the same spacecraft.
 
 Outputs   aegis-01.glb       every part is an empty named "part_<id>" with its meshes below it; wings unfold through nested hinges
           hall-cutaway.glb   the Hall thruster with a quarter removed; parts "engine_<id>"
+          aegis-02.glb       the flat, dodging satellite (backend/app/aegis/manta.py); same naming as aegis-01.glb
           sling.glb          a kinetic launcher (chamber, arm, tunnel, buildings) and its projectile; parts "sling_<id>"
           launcher.glb       a rocket of the SSLV class with separable stages, nose cone and pad: "stage_<id>", "fairing_L/R", "pad"
 Axes      Blender +X flight direction, +Z zenith, wings along Y. In glTF / three.js: forward +X, up +Y, wings along Z.
@@ -28,7 +29,7 @@ from mathutils import Matrix, Vector
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "backend"))
-from app.aegis import spacecraft as sc  # noqa: E402
+from app.aegis import manta as mt, spacecraft as sc  # noqa: E402
 
 argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
 arg = lambda k, d=None: argv[argv.index(k) + 1] if k in argv else d  # noqa: E731
@@ -342,6 +343,22 @@ def label(text, size, parent, at, rot, mat="ink", hull=0.0):
 def bolts(name, spots, parent, axis, r=0.0045, h=0.004, mat="steel"):
     for p in spots:
         cyl(name, r, h, mat, parent, p, axis, seg=6)
+
+
+def loft(name, rings, mat, parent, at=(0, 0, 0), uv=0.5):
+    """Skin over closed rings of points (all with the same number of points), with end caps."""
+    bm = bmesh.new()
+    v = [[bm.verts.new(p) for p in r] for r in rings]
+    n = len(v[0])
+    for a, b in zip(v, v[1:]):
+        for i in range(n):
+            bm.faces.new((a[i], a[(i + 1) % n], b[(i + 1) % n], b[i]))
+    bm.faces.new(v[0]); bm.faces.new(v[-1])
+    layer = bm.loops.layers.uv.new("UVMap")
+    for f in bm.faces:
+        for l in f.loops:
+            l[layer].uv = ((l.vert.co.x + l.vert.co.z) * uv, l.vert.co.y * uv)
+    return finish(bm, name, mat, parent, at, smooth=40)
 
 
 R = math.radians
@@ -687,6 +704,281 @@ if not ONLY:
     export(engine, OUT / "hall-cutaway.glb")
 
 
+# ------------------------------------------------------------------ AEGIS-02 "Manta"
+def manta_model():
+    root = empty("AEGIS_02", at=(100, 0, 0))
+    P = {p["id"]: empty(f"part_{p['id']}", root, explode=[p["explode"][0], p["explode"][2], -p["explode"][1]]) for p in mt.parts()}
+    Lx, H = mt.BODY["length"] / 2, mt.BODY["thick"] / 2
+    w = mt.half_width
+
+    def high(x):  # half thickness: slimmer towards nose and tail
+        u = (x + Lx) / (2 * Lx)
+        return H * (0.50 + 0.50 * math.sin(math.pi * min(1, max(0, u * 0.94 + 0.06))) ** 0.55)
+    band = 0.60  # share of the height that is rim
+    xs = [-Lx + 2 * Lx * (1 - math.cos(math.pi * q / 56)) / 2 for q in range(57)]
+
+    # shells: rounded from the rim towards the flat back and belly
+    def shell(part, sgn, mats, cell):
+        bm = bmesh.new()
+        layer = bm.loops.layers.uv.new("UVMap")
+        rs = [-1, -0.985, -0.95, -0.9, -0.82, -0.7, -0.55, -0.4, -0.2, 0, 0.2, 0.4, 0.55, 0.7, 0.82, 0.9, 0.95, 0.985, 1]
+        g = [[bm.verts.new((x, r * w(x) * 0.992, sgn * high(x) * (band + (1 - band) * (1 - abs(r) ** 5) ** 0.7))) for r in rs] for x in xs]
+        for i in range(len(xs) - 1):
+            for k in range(len(rs) - 1):
+                f = bm.faces.new((g[i][k], g[i + 1][k], g[i + 1][k + 1], g[i][k + 1]))
+                f.material_index = 1 if cell(sum(v.co.x for v in f.verts) / 4, (rs[k] + rs[k + 1]) / 2) else 0
+                for l in f.loops:
+                    l[layer].uv = (l.vert.co.x / 0.95 + 0.5, l.vert.co.y / 1.1 + 0.5)
+        o = finish(bm, "shell", mats, P[part], smooth=50)
+        for i, m in enumerate(mats):  # merge() keeps one material per mesh
+            q = o.copy()
+            q.data = o.data.copy()
+            bpy.context.collection.objects.link(q)
+            b = bmesh.new()
+            b.from_mesh(q.data)
+            bmesh.ops.delete(b, geom=[f for f in b.faces if f.material_index != i], context="FACES")
+            for f in b.faces:
+                f.material_index = 0
+            b.to_mesh(q.data)
+            b.free()
+            q.data.materials.clear()
+            q.data.materials.append(MAT[m])
+        bpy.data.objects.remove(o)
+    shell("upper_shell", 1, ("carbon", "cells"), lambda x, r: abs(r) < 0.82 and -0.92 < x < 0.80)
+    shell("lower_shell", -1, ("white", "osr"), lambda x, r: abs(r) < 0.82 and -0.95 < x < 0.10)
+    top, low = lambda x: high(x) + 0.001, lambda x: -high(x) - 0.001  # noqa: E731
+    for y in (-0.41, 0, 0.41):  # joints between the cell fields
+        tube("seam", [(x, y, top(x) + 0.001) for x in np.linspace(-0.92, 0.78, 14)], 0.004, "iridite", P["upper_shell"], 2)
+    for x in (-0.55, 0.0, 0.5):
+        tube("seam", [(x, y, top(x) + 0.001) for y in (-0.80 * w(x), 0, 0.80 * w(x))], 0.004, "iridite", P["upper_shell"], 2)
+    label("VYOMA", 0.17, P["lower_shell"], (0.02, -0.52, low(0.2) - 0.002), (math.pi, 0, 0), "ink")
+    label("AEGIS-02", 0.085, P["upper_shell"], (0.66, 0, top(0.66) + 0.009), (0, R(6), R(90)), "ink_white")
+
+    # armoured rim: bumper outside, wall inside, with the seams of its segments
+    def outline(inset):
+        side = [(x, w(x) - inset) for x in xs]
+        return [(x + (inset if q == 0 else 0) - (inset if q == len(xs) - 1 else 0), y) for q, (x, y) in enumerate(side)]
+    for inset, mat, sh in ((0.0, "graphite", 1.0), (mt.RIM["gap_mm"] / 1000, "alu", 0.92)):
+        bm = bmesh.new()
+        layer = bm.loops.layers.uv.new("UVMap")
+        path = outline(inset)
+        path = path + [(x, -y) for x, y in reversed(path)]
+        prof = [(-1, 0.0), (-0.8, 0.012), (0, 0.018), (0.8, 0.012), (1, 0.0)]
+        run = np.concatenate(([0], np.cumsum([math.dist(a, b) for a, b in zip(path, path[1:] + path[:1])])))
+        g = []
+        for x, y in path:
+            n = Vector((x / Lx * 0.5, y / (mt.BODY["width"] / 2), 0)).normalized()
+            g.append([bm.verts.new((x + n.x * o, y + n.y * o, q * band * high(x) * sh)) for q, o in prof])
+        for i in range(len(path)):
+            j = (i + 1) % len(path)
+            for k in range(len(prof) - 1):
+                f = bm.faces.new((g[i][k], g[j][k], g[j][k + 1], g[i][k + 1]))
+                for l, (q, e) in zip(f.loops, ((i, k), (i + 1, k), (i + 1, k + 1), (i, k + 1))):
+                    l[layer].uv = (run[q] * 4, e)
+        finish(bm, "bumper" if inset == 0 else "inner_wall", mat, P["rim_shield"], smooth=60)
+    for q in (-1, 1):
+        for s in (-1, 1):
+            tube("rim_line", [(x, q * (w(x) + 0.004), s * band * high(x)) for x in xs[1:-1:2]], 0.0045, "gold", P["rim_shield"], 2)
+    for x in np.linspace(-0.95, 0.98, 12):
+        for q in (-1, 1):
+            tube("rim_joint", [(x, q * (w(x) + 0.006), -band * high(x)), (x, q * (w(x) + 0.0235), 0), (x, q * (w(x) + 0.006), band * high(x))], 0.0035, "alu", P["rim_shield"], 2)
+
+    # core deck
+    bm = bmesh.new()
+    zd = -0.085
+    ring = [(x * 0.955, y * 0.90) for x, y in outline(0.0)[1:-1]]
+    ring = ring + [(x, -y) for x, y in reversed(ring)]
+    f = bm.faces.new([bm.verts.new((x, y, zd)) for x, y in ring])
+    e = bmesh.ops.extrude_face_region(bm, geom=[f])
+    bmesh.ops.translate(bm, vec=(0, 0, 0.018), verts=[v for v in e["geom"] if isinstance(v, bmesh.types.BMVert)])
+    finish(bm, "deck", "iridite", P["core_deck"], smooth=0)
+    zt = zd + 0.018
+    for x, y in ((-0.72, 0.45), (-0.72, -0.45), (0.1, 0.74), (0.1, -0.74), (0.72, 0.42), (0.72, -0.42)):
+        cyl("post", 0.012, 0.19, "titanium", P["core_deck"], (x, y, 0.02), seg=20)
+    for pts in ([(-0.55, 0.12, zt + 0.015), (-0.1, 0.2, zt + 0.012), (0.3, 0.55, zt + 0.015)], [(-0.55, -0.12, zt + 0.015), (-0.1, -0.2, zt + 0.012), (0.3, -0.55, zt + 0.015)], [(-0.62, 0.1, zt + 0.05), (-0.85, 0.04, 0.0), (-1.02, 0.0, 0.0)], [(0.27, 0.62, zt + 0.02), (0.5, 0.6, zt + 0.015), (0.7, 0.36, zt + 0.02)]):
+        tube("harness", pts, 0.007, "cable", P["core_deck"])
+
+    def unit(part, size, at, mat="board", ports=4, turn=0.0):
+        o = box("unit", size, mat, P[part], at, (0, 0, turn), bevel=0.006)
+        n = int(size[1] / 0.022)
+        for k in range(n):
+            box("fin", (size[0] * 0.92, 0.004, 0.009), mat, o, (0, (k + 0.5) * 0.022 - n * 0.011, size[2] / 2 + 0.004), bevel=0)
+        for k in range(ports):
+            cyl("connector", 0.010, 0.018, "steel", o, (-size[0] / 2 - 0.007, (k - (ports - 1) / 2) * 0.04, 0), "x", 18, 0.002)
+            cyl("connector_core", 0.007, 0.020, "green", o, (-size[0] / 2 - 0.008, (k - (ports - 1) / 2) * 0.04, 0), "x", 14)
+        return o
+    unit("ppu", (0.24, 0.30, 0.10), (-0.66, 0, zt + 0.05), "alu_dark", 6)
+    for x, y in ((0.30, 0.43), (0.30, -0.43), (0.56, 0.36), (0.56, -0.36)):
+        b = unit("batteries", (0.20, 0.17, 0.09), (x, y, zt + 0.045), "alu_dark", 2)
+        box("battery_label", (0.09, 0.05, 0.002), "orange", b, (0, 0, 0.0545), bevel=0)
+    for y in (-1, 1):
+        b = unit("dodge_brain", (0.24, 0.17, 0.085), (0.24, y * 0.655, zt + 0.0425), "board", 4)
+        box("brain_stripe", (0.18, 0.012, 0.002), "violet", b, (0, 0, 0.053), bevel=0)
+
+    def tank(part, d, at, mat):
+        lathe("tank_shell", [(d / 2 * math.sin(t), -d / 2 * math.cos(t)) for t in np.linspace(0, math.pi, 25)], mat, P[part], at, seg=48, smooth=80)
+        lathe("tank_band", [(d / 2 + 0.001, -0.006), (d / 2 + 0.004, -0.006), (d / 2 + 0.004, 0.006), (d / 2 + 0.001, 0.006)], "steel", P[part], at, seg=48, closed=True)
+        for a in (45, 135, 225, 315):
+            tube("tank_strut", [(at[0] + d / 2 * math.cos(R(a)), at[1] + d / 2 * math.sin(R(a)), at[2]), (at[0] + (d / 2 + 0.03) * math.cos(R(a)), at[1] + (d / 2 + 0.03) * math.sin(R(a)), zt)], 0.0045, "titanium", P[part], 3)
+        cyl("tank_port", 0.008, 0.024, "steel", P[part], (at[0], at[1], at[2] + d / 2 + 0.006), seg=16)
+    z = mt.sizing()
+    for y in (-1, 1):
+        tank("xenon_tanks", z["xenon_tank_m"], (-0.50, y * 0.33, zt + 0.078), "carbon")
+        tube("xenon_line", [(-0.50, y * 0.33, zt + 0.155), (-0.62, y * 0.25, 0.09), (-0.84, y * 0.08, 0.05), (-1.0, y * 0.03, 0.02)], 0.003, "steel", P["xenon_tanks"])
+    tank("fuel_tank", z["fuel_tank_m"], (-0.30, 0, zt + 0.108), "titanium")
+    for y in (-1, 1):
+        tube("fuel_line", [(-0.30, 0, 0.05), (-0.2, y * 0.12, 0.04), (0.0, y * 0.30, 0.0)], 0.0032, "steel", P["fuel_tank"])
+
+    # jump engines: one pair up, one pair down, left and right of the centre of mass
+    bell = [(0.0055 + 0.024 * math.sqrt(t), 0.030 + 0.062 * t) for t in np.linspace(0, 1, 16)]
+    for y in (-1, 1):
+        for s in (-1, 1):
+            m = empty("jump_mount", P["jump_engines"], (0.0, y * 0.31, s * 0.055))
+            m.rotation_euler = (0 if s > 0 else math.pi, 0, 0)
+            lathe("jump_nozzle", [(0.013, -0.03), (0.014, 0.015), (0.0115, 0.024)] + [(r + 0.0013, q) for r, q in bell] + [(r, q) for r, q in reversed(bell)], "niobium", m, seg=56, smooth=60)
+            cyl("jump_bed", 0.018, 0.03, "titanium", m, (0, 0, -0.02), seg=36, bevel=0.003)
+            box("jump_valve", (0.02, 0.028, 0.026), "steel", m, (0.03, 0, -0.022), bevel=0.003)
+            lathe("jump_port", [(0.040, 0.0), (0.052, 0.0), (0.052, 0.006), (0.040, 0.006)], "alu", P["jump_engines"], (0.0, y * 0.31, s * high(0) - (0.0 if s > 0 else 0.006)), seg=48, closed=True)
+            lathe("jump_ring", [(0.053, 0.0), (0.062, 0.0), (0.062, 0.003), (0.053, 0.003)], "orange", P["jump_engines"], (0.0, y * 0.31, s * high(0) - (0.0 if s > 0 else 0.003)), seg=48, closed=True)
+            cyl("jump_dark", 0.041, 0.002, "black", P["jump_engines"], (0.0, y * 0.31, s * (high(0) - 0.012)), seg=40) if False else None
+
+    # plasma engine, sail and docking fixture in the tail
+    h = empty("hall_mount", P["hall_thruster"], (-Lx - 0.004, 0, 0.0))
+    h.rotation_euler = (0, R(-90), 0)
+    hall_engine(h)
+    lathe("gimbal_ring", [(0.082, -0.03), (0.092, -0.03), (0.092, -0.006), (0.082, -0.006)], "alu", h, seg=64, closed=True)
+    hollow_cathode(P["hall_thruster"], (-Lx - 0.02, 0.112, 0.0), (0, R(-90), R(20)))
+    box("sail_case", (0.13, 0.22, 0.10), "alu_dark", P["drag_sail"], (-Lx + 0.02, -0.27, 0), bevel=0.008)
+    box("sail_foil", (0.008, 0.19, 0.075), "gold", P["drag_sail"], (-Lx - 0.046, -0.27, 0), bevel=0.002, uv=3)
+    g = empty("dock", P["docking"], (-Lx - 0.012, 0.28, 0))
+    g.rotation_euler = (0, R(-90), 0)
+    cyl("dock_plate", 0.062, 0.01, "alu", g, seg=48, bevel=0.002)
+    tube("dock_bar", [(-0.038, 0, 0.0), (-0.038, 0, 0.026), (-0.026, 0, 0.038), (0.026, 0, 0.038), (0.038, 0, 0.026), (0.038, 0, 0.0)], 0.005, "steel", g)
+    for a in (45, 135, 225, 315):
+        cyl("dock_marker", 0.007, 0.003, "ink", g, (0.049 * math.cos(R(a)), 0.049 * math.sin(R(a)), 0.006), seg=20)
+
+    # gyros: wheels in tilting frames
+    for x, y, t in ((-0.72, 0.42, 40), (-0.72, -0.42, -40), (-0.22, 0.58, -40), (-0.22, -0.58, 40)):
+        g = empty("gyro", P["gyros"], (x, y, zt + 0.095))
+        box("gyro_base", (0.20, 0.20, 0.018), "alu", g, (0, 0, -0.085), bevel=0.003)
+        for s in (-1, 1):
+            box("gyro_post", (0.02, 0.05, 0.10), "alu_dark", g, (s * 0.092, 0, -0.035), bevel=0.004)
+        k = empty("gyro_frame", g)
+        k.rotation_euler = (R(t), 0, 0)
+        lathe("gyro_ring", [(0.072, -0.012), (0.081, -0.012), (0.081, 0.012), (0.072, 0.012)], "titanium", k, seg=56, closed=True)
+        lathe("gyro_wheel", [(0.0, -0.012), (0.02, -0.014), (0.045, -0.006), (0.052, -0.024), (0.068, -0.024), (0.068, 0.024), (0.052, 0.024), (0.045, 0.006), (0.02, 0.014), (0, 0.012)], "steel", k, seg=64)
+        cyl("gyro_axle", 0.007, 0.165, "steel", k, (0, 0, 0), "x", 20)
+
+    # telescope: a barrel lying in the nose, a slanted mirror and a window in the belly
+    t = empty("scope", P["telescope"], (-0.12, 0, 0.0))
+    lathe("scope_barrel", [(0.0, 0.93), (0.085, 0.93), (0.112, 0.90), (0.118, 0.86), (0.118, 0.46), (0.110, 0.46), (0.110, 0.84), (0.0, 0.84)], "black_foil", t, axis="x", seg=64)
+    lathe("scope_mirror", [(0.028, 0.835), (0.07, 0.828), (0.108, 0.812), (0.108, 0.80), (0.028, 0.822)], "steel", t, axis="x", seg=64, closed=True, smooth=80)
+    cyl("scope_second", 0.026, 0.024, "black", t, (0.52, 0, 0), "x", 36, 0.003)
+    for a in (0, 90, 180, 270):
+        box("spider", (0.016, 0.088, 0.003), "black", t, (0.52, 0.066 * math.cos(R(a)), 0.066 * math.sin(R(a))), (R(a), 0, 0), bevel=0)
+    box("fold_mirror", (0.006, 0.21, 0.27), "steel", t, (0.36, 0, 0.005), (0, R(45), 0), bevel=0.002)
+    box("fold_frame", (0.012, 0.23, 0.29), "alu_dark", t, (0.352, 0, 0.013), (0, R(45), 0), bevel=0.003)
+    lathe("window_ring", [(0.108, 0.0), (0.128, 0.0), (0.128, 0.012), (0.108, 0.012)], "alu", P["telescope"], (0.24, 0, low(0.24) - 0.006), seg=64, closed=True)
+    cyl("window", 0.109, 0.004, "glass", P["telescope"], (0.24, 0, low(0.24) - 0.003), seg=64)
+
+    # belly antennas, laser link, trackers, navigation
+    for x, y, a, b in ((-0.30, 0.40, 0.40, 0.44), (0.64, 0.27, 0.26, 0.20), (0.64, -0.27, 0.26, 0.20)):
+        g = box("antenna_panel", (a, b, 0.012), "white", P["antennas"], (x, y, low(x) - 0.004), bevel=0.003)
+        nx, ny = int(a / 0.034), int(b / 0.034)
+        for i in range(nx):
+            for j in range(ny):
+                box("patch", (0.023, 0.023, 0.002), "iridite", g, ((i - (nx - 1) / 2) * 0.034, (j - (ny - 1) / 2) * 0.034, -0.0068), bevel=0)
+    g = empty("laser", P["laser_link"], (0.62, 0.30, top(0.62)))
+    lathe("laser_well", [(0.062, -0.05), (0.062, 0.004), (0.072, 0.004), (0.072, -0.05)], "alu", g, seg=48, closed=True)
+    lathe("laser_ball", [(0.05 * math.sin(q), -0.012 - 0.05 * math.cos(q)) for q in np.linspace(0, math.pi, 21)], "white", g, seg=48, smooth=80)
+    cyl("laser_lens", 0.026, 0.012, "glass", g, (0.016, 0.012, 0.030), seg=36, rot=(R(-18), R(24), 0))
+    for y in (-1, 1):
+        g = empty("tracker", P["star_trackers"], (0.62, -0.30 if y < 0 else -0.18, top(0.62) - 0.03))
+        g.rotation_euler = (R(16) * y, R(10), 0)
+        lathe("tracker_cup", [(0.022, -0.05), (0.022, 0.0), (0.040, 0.036), (0.044, 0.036), (0.026, -0.05)], "black", g, seg=40, closed=True)
+        cyl("tracker_lens", 0.021, 0.004, "glass", g, (0, 0, -0.012), seg=32)
+        cyl("gnss_disc", 0.045, 0.012, "white", P["gnss"], (-0.98, y * 0.26, top(-0.98) + 0.004), seg=48, bevel=0.004)
+
+    # halo: eight eyes in the rim
+    def rim_at(a):
+        d = (math.cos(R(a)), math.sin(R(a)))
+        best = max((q for q in np.linspace(0.3, 1.2, 400) if abs(q * d[0]) < Lx and abs(q * d[1]) <= w(q * d[0])), default=0.8)
+        return best * d[0], best * d[1]
+    for a in (14, 60, 104, 148, 212, 256, 300, 346):
+        x, y = rim_at(a)
+        o = 0.018
+        g = empty("eye", P["halo"], (x + o * math.cos(R(a)), y + o * math.sin(R(a)), 0))
+        g.rotation_euler = (0, 0, R(a))
+        box("eye_body", (0.05, 0.13, 0.066), "alu_dark", g, (-0.01, 0, 0), bevel=0.012, seg=3)
+        for q, r in ((-0.03, 0.021), (0.034, 0.013)):
+            lathe("eye_ring", [(r, 0.012), (r + 0.005, 0.012), (r + 0.005, 0.022), (r, 0.024)], "gold", g, (0, q, 0), "x", 36, closed=True)
+            cyl("eye_lens", r, 0.004, "glass", g, (0.016, q, 0), "x", 36)
+    for a in (35, 128, 232, 325):  # attitude jets
+        x, y = rim_at(a)
+        g = empty("jet", P["jets"], (x, y, 0))
+        g.rotation_euler = (0, 0, R(a))
+        for s in (-1, 1):
+            lathe("jet_nozzle", [(0.004, 0.0), (0.0035, 0.006), (0.010, 0.028), (0.009, 0.028), (0.003, 0.006)], "niobium", g, (0.012, 0.0, s * 0.03), "x", 24, smooth=60)
+        box("jet_block", (0.02, 0.05, 0.10), "alu", g, (0.006, 0, 0), bevel=0.006)
+
+    # wings: they turn about their shoulder, and fold for the launch
+    W = mt.WING
+    x0 = -0.12
+    for side, name in ((1, "L"), (-1, "R")):
+        yb = w(x0) + 0.02
+        drv = P["wing_drives"]
+        cyl("drive_motor", 0.052, 0.11, "alu_dark", drv, (x0, side * (yb - 0.12), 0), "y", 48, 0.004)
+        cyl("drive_collar", 0.046, 0.05, "steel", drv, (x0, side * (yb + 0.005), 0), "y", 48, 0.004)
+        cyl("drive_band", 0.0535, 0.018, "violet", drv, (x0, side * (yb - 0.12), 0), "y", 48)
+        wing = empty(f"wing_{name}", P["wings"], (x0, side * yb, 0))
+        yoke = empty(f"yoke_{name}", wing, fold=180.0 * side, lift=0.20 if side > 0 else 0.31)  # for the launch the wings lie on the back, one above the other
+        yl = W["yoke"] - 0.02
+        for x in (-1, 1):
+            tube("yoke_arm", [(x * 0.02, 0.0, 0), (x * 0.10, side * 0.045, 0), (x * 0.40, side * yl, 0)], 0.014, "carbon", yoke)
+        cyl("yoke_hub", 0.03, 0.06, "titanium", yoke, (0, side * 0.03, 0), "y", 36, 0.003)
+        parent, at, back = yoke, (0, side * yl, 0), 0.0
+        th = W["thick"]
+        for k in range(3):
+            up = 1 if k % 2 == 0 else -1
+            hinge = empty(f"hinge_{name}{k + 1}", parent, (at[0], at[1], at[2] + up * (th / 2 + 0.003)), fold=float(up * side * 180))
+            zc, y0, y1 = -up * (th / 2 + 0.003), side * W["gap"] / 2, side * (W["gap"] / 2 + W["lengths"][k])
+            c0, c1 = W["chords"][k], W["chords"][k + 1]
+            b1 = back - W["sweep"] * W["lengths"][k] * (0.6 + 0.7 * k)
+            quad = [(back - c0 / 2, y0), (back + c0 / 2, y0), (b1 + c1 / 2, y1), (b1 - c1 / 2, y1)]
+            loft("panel_core", [[(x, y, zc + s * th * 0.4) for x, y in quad] for s in (-1, 1)], "carbon", hinge, uv=5)
+            bm = bmesh.new()
+            layer = bm.loops.layers.uv.new("UVMap")
+            m = 0.012
+            inner = [(quad[0][0] + m, y0 + side * m), (quad[1][0] - m, y0 + side * m), (quad[2][0] - m, y1 - side * m), (quad[3][0] + m, y1 - side * m)]
+            grid = [[bm.verts.new((*(np.array(inner[0]) * (1 - u) * (1 - v) + np.array(inner[1]) * u * (1 - v) + np.array(inner[2]) * u * v + np.array(inner[3]) * (1 - u) * v), 0)) for v in np.linspace(0, 1, 7)] for u in np.linspace(0, 1, 7)]
+            for i in range(6):
+                for j in range(6):
+                    f = bm.faces.new((grid[i][j], grid[i + 1][j], grid[i + 1][j + 1], grid[i][j + 1]))
+                    for l in f.loops:
+                        l[layer].uv = ((l.vert.co.x - quad[0][0]) / 0.95, abs(l.vert.co.y - y0) / 1.1)
+            finish(bm, "panel_cells", "cells", hinge, (0, 0, zc + th * 0.4 + 0.0012), smooth=0)
+            for a, b in ((0, 3), (1, 2)):
+                tube("wing_edge", [(*quad[a], zc), (*quad[b], zc)], 0.0095, "graphite", hinge, 1)
+            if k == 2:
+                tube("wing_tip", [(*quad[3], zc), (*quad[2], zc)], 0.0095, "gold", hinge, 1)
+                box("tip_light", (0.05, 0.02, 0.018), "violet", hinge, (b1, y1, zc), bevel=0.004)
+            for x in (-0.3, 0.3):
+                cyl("hinge_barrel", 0.009, 0.07, "steel", hinge, (back + x * c0, 0, 0), "x", 20, 0.001)
+            tube("back_stiffener", [(back, y0, zc - th * 0.55), (b1, y1, zc - th * 0.55)], 0.008, "carbon", hinge, 1)
+            parent, at, back = hinge, (0, side * (W["gap"] + W["lengths"][k]), zc), b1
+    return root
+
+
+MAT["graphite"] = material("graphite_ceramic", (0.045, 0.047, 0.055), 0.35, 0.42, coat=0.25)
+MAT["violet"] = material("signal_violet", (0.30, 0.16, 0.85), 0.0, 0.4, emit=(0.30, 0.16, 0.85))
+if ONLY in (None, "manta"):
+    manta = manta_model()
+    merge(manta)
+    export(manta, OUT / "aegis-02.glb")
+    if ONLY and RENDER is None:
+        sys.exit(0)
+
+
 # ------------------------------------------------------------------ the launcher and its pad
 def launcher():
     """34 m tall; stage lengths and diameters as published for ISRO's SSLV. Shapes in between, markings and the pad are ours. Local +Z up."""
@@ -782,22 +1074,6 @@ if not ONLY:
 
 
 # ------------------------------------------------------------------ the sling (kinetic launcher)
-def loft(name, rings, mat, parent, at=(0, 0, 0), uv=0.5):
-    """Skin over closed rings of points (all with the same number of points), with end caps."""
-    bm = bmesh.new()
-    v = [[bm.verts.new(p) for p in r] for r in rings]
-    n = len(v[0])
-    for a, b in zip(v, v[1:]):
-        for i in range(n):
-            bm.faces.new((a[i], a[(i + 1) % n], b[(i + 1) % n], b[i]))
-    bm.faces.new(v[0]); bm.faces.new(v[-1])
-    layer = bm.loops.layers.uv.new("UVMap")
-    for f in bm.faces:
-        for l in f.loops:
-            l[layer].uv = ((l.vert.co.x + l.vert.co.z) * uv, l.vert.co.y * uv)
-    return finish(bm, name, mat, parent, at, smooth=40)
-
-
 def sling_model():
     """A 100 m kinetic launcher. Sizes that matter (arm, tunnel, projectile) come from backend/app/aegis/sling.py; the look is ours.
     The chamber lies flat here: +X is the throw, +Z the axis of the arm, the projectile lets go at y = -50. The page stands it

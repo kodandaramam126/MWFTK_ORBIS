@@ -89,3 +89,13 @@ def test_the_veil_answers_and_refuses_the_impossible(client):
     assert b["gap_low_m"] < b["gap_after_m"] < b["gap_high_m"] and len(b["curve"]) == 72
     assert client.post("/api/aegis/veil", json={"case": "nowhere"}).status_code == 422
     assert client.post("/api/aegis/veil", json={"xenon_kg": 50}).status_code == 422
+
+
+def test_the_dodging_satellite(client):
+    d = client.get("/api/aegis/manta").json()
+    assert d["name"] == "AEGIS-02" and len(d["layers"]) == 6 and len(d["parts"]) == 23
+    r = client.post("/api/aegis/dodge", json={}).json()
+    assert r["provenance"] == "hypothetical_simulation" and r["count"] == 14_000_605 and r["best_hits"] <= r["limit"]
+    assert client.post("/api/aegis/dodge", json={"minutes": 0}).status_code == 422
+    assert client.post("/api/aegis/wind", json={"altitude_km": 300}).json()["drag_mn"] > 0
+    assert client.post("/api/aegis/wind", json={"altitude_km": 20}).status_code == 422

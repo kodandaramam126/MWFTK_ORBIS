@@ -18,7 +18,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "backend"))
 import numpy as np  # noqa: E402
 
-from app.aegis import debris as d, decision, lab, launch as L, physics as ph, sling as sl, spacecraft as sc, veil as vl  # noqa: E402
+from app.aegis import debris as d, decision, lab, launch as L, manta as mt, physics as ph, sling as sl, spacecraft as sc, veil as vl  # noqa: E402
 from app.aegis.catalogue import SCENARIOS, THRUSTERS  # noqa: E402
 from app.environment import ephemeris as eph  # noqa: E402
 from app.environment.illumination import intervals, visible_fraction  # noqa: E402
@@ -185,6 +185,21 @@ fly = lambda v: solve_ivp(lambda _, y: [y[2], y[3], *(-vl.MU * y[:2] / np.hypot(
 p0, p1 = fly(v5), fly(v5 - 0.0125)
 check("Xenon veil", "Shift along the path a day after 12.5 mm/s", abs(float(ph.response(v5 / r5, np.array(day))[1, 1])) * 0.0125, abs(float((p1 - p0) @ np.array([-p0[1], p0[0]]) / r5)), "m", 0.005, "reference", "orbit integrated step by step")
 
+# ---- AEGIS-02
+jm, a6 = mt.jump(100, 1200), mt.RE + 550e3
+v6 = math.sqrt(mt.MU / a6)
+go = lambda up, t: solve_ivp(lambda _, y: [y[2], y[3], *(-mt.MU * y[:2] / np.hypot(*y[:2]) ** 3)], (0, t), [a6, 0, up, v6], rtol=1e-12, atol=1e-7, method="DOP853").y[:2, -1]  # noqa: E731
+check("AEGIS-02", "Height of a jump after 20 minutes", 100, float(np.hypot(*go(jm["dv_m_s"], 1200)) - a6), "m", 0.01, "reference", "orbit integrated step by step")
+check("AEGIS-02", "Distance from the old place after one orbit", 0, float(np.hypot(*(go(jm["dv_m_s"], jm["return_s"]) - go(0, jm["return_s"])))), "m", 0.5, "reference", "orbit integrated step by step", relative=False)
+W = mt.wind_table()
+check("AEGIS-02", "Target seen from ahead, design against 3D model", sum(k_ * w_ * h_ for k_, w_, h_ in mt.shape(0, 0)), W["manta"]["around"][0]["area"], "m²", 0.13, "geometry", "rays shot at the finished model")
+check("AEGIS-02", "Target seen from the side, design against 3D model", sum(k_ * w_ * h_ for k_, w_, h_ in mt.shape(90, 0)), W["manta"]["around"][6]["area"], "m²", 0.13, "geometry", "rays shot at the finished model")
+warm = math.sqrt(0.95 * 2 * 2 * 1.380649e-23 * 300 / (16 * 1.66053907e-27) / 7700 ** 2 + 0.05)
+check("AEGIS-02", "Drag coefficient broadside to the wind", W["manta"]["drag"][0][-1] / W["manta"]["area"][0][-1], 2 * (1 + 2 / 3 * warm), "", 0.04, "formula", "flat plate in free-molecular flow")
+fu = mt.futures({"minutes": 40, "azimuth_deg": 45, "miss_up_m": 10, "miss_side_m": 40, "sigma_up_m": 0, "sigma_side_m": 0, "debris_m": 0.5, "altitude_km": 550, "target": 1e-6, "second": False, "second_up_m": 0})
+cut = lambda half, mu, s: 0.5 * (math.erf((half - mu) / s / math.sqrt(2)) - math.erf((-half - mu) / s / math.sqrt(2)))  # noqa: E731
+check("AEGIS-02", "Hits among 14 million futures", fu["stay"], mt.FUTURES * sum(k_ * cut(w_ / 2, 40, fu["sigma_side_m"]) * cut(h_ / 2, 10, fu["sigma_up_m"]) for k_, w_, h_ in mt.shape(45, 0.5)), "futures", 0.12, "formula", "exact integral of the same errors")
+
 # ---- debris
 f = d.fragments("collision", 5000, 0.1, False, np.random.default_rng(2), 100000)
 check("Debris", "Fragments over 20 cm in a simulated break-up", np.sum(f["size_m"] >= 0.2), len(f["size_m"]) * (0.2 ** -1.71 - 1) / (0.1 ** -1.71 - 1), "pieces", 0.08, "formula", "NASA Standard Breakup Model")
@@ -203,7 +218,8 @@ GAPS = [
     ("Strength limits", "Allowed loads of mirror, bearings, bolts and walls are typical values. No structural analysis was made.", "The sling's verdict is safe, because loads exceed the limits 6 to 77 times. A real design needs tests."),
     ("Sling details", "The projectile's masses, engines and drag, the arm's material and the clamp that stops the tumbling are our estimates. No sling has reached orbit.", "The flight shows what would be needed, not that it can be built."),
     ("Xenon veil", "The shape of the jet, the speed of the valve and the precision of the flyby are assumed. How the push turns the dead object, and whether the new path is free, is not calculated.", "The size of the effect is right; that it can be done with this precision has not been shown."),
-    ("Spacecraft design", "Part masses and efficiencies are typical assumptions. Nothing has been built, tested or reviewed by a space agency.", "It is a first concept with 14 % margin."),
+    ("Late dodging", "Position errors are those the warnings state; real ones are often larger. Only one or two objects are checked, not all traffic, and flight rules for decisions on board do not exist yet.", "The physics of the jump is right. Whether operators would allow it is open."),
+    ("Spacecraft design", "Part masses and efficiencies are typical assumptions. Nothing has been built, tested or reviewed by a space agency.", "Both are first concepts, with 14 % and 9 % margin."),
     ("AI risk models", "One automatic test fails, because the trained model files on this computer are older than the code.", "Predictions work, but these files should be renewed."),
 ]
 out = {"generated_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"), "rows": rows, "gaps": [{"topic": a_, "what": b_, "effect": c_} for a_, b_, c_ in GAPS]}

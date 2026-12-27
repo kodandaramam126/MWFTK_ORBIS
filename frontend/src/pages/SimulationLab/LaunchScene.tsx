@@ -5,10 +5,10 @@ import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { OrbitControls, useGLTF } from "@react-three/drei";
 import * as THREE from "three";
 import { EnhancedEarth } from "../../rendering/environment/EnhancedEarth";
-import { unfold, useCraft } from "./craft";
+import { CRAFT_URL, MANTA_URL, unfold, useCraft } from "./craft";
 import { HALL_PLUME, Plume, type PlumeLook } from "./Plume";
 import { DeepSky, LAUNCH_DAY, Lens, skyTurn, sunAt, type Zoom } from "./Space";
-import { OrbitLight, overPlace } from "./SpacecraftScene";
+import { OrbitLight, overPlace, type CraftId } from "./SpacecraftScene";
 import type { LaunchRow, LaunchStudy } from "./types";
 
 export const END = 960;
@@ -38,8 +38,8 @@ function behind(s: LaunchStudy, t0: number, t: number, spring: number) {
 export const STAGE_PLUME: PlumeLook[] = [{ r0: 0.78, reach: 150, spread: 0.42, core: "#fff0cf", edge: "#ff7a22", power: 1.25, flicker: 0.42 }, { r0: 0.5, reach: 46, spread: 0.62, core: "#fff3df", edge: "#c9793f", power: 0.22, flicker: 0.2 }, { r0: 0.42, reach: 40, spread: 0.7, core: "#fff3df", edge: "#b98a6a", power: 0.26, flicker: 0.2 }];
 const NOZZLE = [0.0, 23.5, 27.45], FOCUS = [13, 28, 30, 31.7], SPAN = [62, 21, 15, 9.5];
 
-function Vehicle({ s, clock }: { s: LaunchStudy; clock: MutableRefObject<Clock> }) {
-  const { scene } = useGLTF(URL), craft = useCraft(), { camera, controls } = useThree();
+function Vehicle({ s, clock, aboard }: { s: LaunchStudy; clock: MutableRefObject<Clock>; aboard: CraftId }) {
+  const manta = aboard === "aegis-02", { scene } = useGLTF(URL), craft = useCraft(manta ? MANTA_URL : CRAFT_URL), { camera, controls } = useThree();
   const m = useMemo(() => {
     const root = scene.clone(true), get = (n: string) => { let x: THREE.Object3D | null = null; root.traverse((o) => { if (o.name === n) x = o; }); return x as unknown as THREE.Object3D; };
     root.traverse((o) => { if (o.name === "LAUNCHER") o.position.set(0, 0, 0); if (o instanceof THREE.Mesh) { o.castShadow = o.receiveShadow = true; o.frustumCulled = false; } });
@@ -81,7 +81,7 @@ function Vehicle({ s, clock }: { s: LaunchStudy; clock: MutableRefObject<Clock> 
   useEffect(() => { dist.current = -1; }, []);
   return <><group ref={pad} /><group ref={body}><group ref={axis}>
     {[m.ss1, m.ss2, m.ss3, m.vtm, m.L, m.R].map((o, i) => <primitive key={i} object={o} />)}
-    <group ref={sat} position={[0, 31.6, 0]} rotation={[0, 0, Math.PI / 2]}><primitive object={craft.root} /><group position={[-0.577, 0.02, 0]} rotation={[0, 0, -Math.PI / 2]}><Plume look={HALL_PLUME} level={hall} /></group></group>
+    <group ref={sat} position={[0, manta ? 32.2 : 31.6, 0]} rotation={[0, 0, Math.PI / 2]}><primitive object={craft.root} /><group position={manta ? [-1.155, 0, 0] : [-0.577, 0.02, 0]} rotation={[0, 0, -Math.PI / 2]}><Plume look={HALL_PLUME} level={hall} /></group></group>
     {STAGE_PLUME.map((look, i) => <group key={i} position={[0, NOZZLE[i], 0]}><Plume look={look} level={plumes[i]} now={shape[i]} /></group>)}
     <pointLight ref={glow} position={[0, -5, 0]} color="#ffb067" distance={260} decay={1.6} />
   </group></group></>;
@@ -138,12 +138,12 @@ export function World({ at, site: where, drop = 20, shore = 420, sun, red = fals
     <mesh ref={ground} material={mat} rotation={[-Math.PI / 2, 0, 0]} receiveShadow renderOrder={-1}><circleGeometry args={[260000, 128]} /></mesh></>;
 }
 
-export function LaunchScene({ s, clock, zoom }: { s: LaunchStudy; clock: MutableRefObject<Clock>; zoom: Zoom }) {
+export function LaunchScene({ s, clock, zoom, aboard }: { aboard: CraftId; s: LaunchStudy; clock: MutableRefObject<Clock>; zoom: Zoom }) {
   const sun = useRef(new THREE.Vector3(0.2, 0.77, 0.6));
   const site = useMemo(() => ({ ...s.site, lon_deg: 80.23 }), [s]);
   return <Canvas shadows dpr={[1, 1.5]} gl={{ antialias: true, logarithmicDepthBuffer: true, powerPreference: "high-performance" }} camera={{ fov: 40, near: 0.05, far: 6e7, position: [34, 6, 51] }} style={{ background: "#000" }} onCreated={({ gl }) => { gl.toneMapping = THREE.ACESFilmicToneMapping; }}>
     <World at={() => stateAt(s, clock.current.t)} site={site} sun={sun} /><OrbitLight sun={[12, 46, 36]} follow={sun} /><hemisphereLight args={["#bcd4ff", "#3b4250", 0.5]} />
-    <Suspense fallback={null}><Vehicle s={s} clock={clock} /></Suspense><Smoke s={s} clock={clock} />
+    <Suspense fallback={null}><Vehicle key={aboard} s={s} clock={clock} aboard={aboard} /></Suspense><Smoke s={s} clock={clock} />
     <OrbitControls makeDefault enablePan={false} enableZoom={false} enableDamping dampingFactor={0.1} /><Lens zoom={zoom} />
   </Canvas>;
 }
