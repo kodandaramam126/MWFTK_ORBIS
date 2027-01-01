@@ -20,6 +20,7 @@ from app.websocket.mission import Hub, link_watchdog, router as ws_router, simul
 from app.api.link import router as link_router
 from app.api.reports import router as reports_router
 from app.api.environment import router as environment_router
+from app.api.response import router as response_router
 
 settings = get_settings()
 configure_logging(settings.orbis_log_level)
@@ -30,6 +31,8 @@ log = get_logger("main")
 async def lifespan(app: FastAPI):
     app.state.sessions = SessionManager(settings.orbis_default_session_id)
     app.state.hub = Hub()
+    from app.response_feasibility.service import Store
+    app.state.responses, app.state.responses_running = Store(), 0
     from app.link.manager import MissionLink
     op_token = settings.orbis_operator_token
     if settings.operator_token_is_default:
@@ -90,6 +93,7 @@ app.include_router(live_router)
 app.include_router(link_router)
 app.include_router(reports_router)
 app.include_router(environment_router)
+app.include_router(response_router)
 app.include_router(ws_router)
 
 # Production/LAN mode: serve the built frontend from the same origin.

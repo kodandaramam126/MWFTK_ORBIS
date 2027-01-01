@@ -14,6 +14,9 @@ import { SystemSettings } from "./ground-station/SystemSettings";
 import { DecisionCenter } from "./ground-station/DecisionCenter";
 import { DigitalTwin } from "./ground-station/DigitalTwin";
 import { LiveMonitoring } from "./ground-station/LiveMonitoring";
+import { Watch } from "./ground-station/Watch";
+import { Protect } from "./ground-station/Protect";
+import { Explore } from "./ground-station/Explore";
 
 export function App() {
   return (
@@ -22,6 +25,9 @@ export function App() {
       <Route path="/simulator" element={<SpaceSimulator />} />
       <Route path="/ground-station" element={<GroundStationLayout />}>
         <Route index element={<MissionOverview />} />
+        <Route path="watch" element={<Watch />} />
+        <Route path="protect" element={<Protect />} />
+        <Route path="explore" element={<Explore />} />
         <Route path="cdm" element={<CdmIntelligence />} />
         <Route path="current-cdm" element={<CurrentCdm />} />
         <Route path="prediction" element={<PredictionPage />} />

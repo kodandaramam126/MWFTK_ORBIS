@@ -7,6 +7,7 @@ backed by the exact same authoritative MissionLink and MissionSessionManager.
 from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel
 
+from app.core.operator import OperatorDenied, guard
 from app.link.manager import LinkError
 
 router = APIRouter(tags=["mission-link"])
@@ -71,6 +72,11 @@ async def _broadcast(request: Request, mission_id: str | None = None) -> None:
 # ------------------------------------------------------------------ /api/link/* (Phase 9 compatible)
 @router.post("/api/link/claim")
 async def claim(body: Claim, request: Request):
+    try:
+        guard.check(body.operator_token, request.app.state.link._operator_token, request.client.host if request.client else "?")
+    except OperatorDenied as e:
+        if e.paused:
+            raise HTTPException(429, str(e)) from e
     try:
         d = request.app.state.link.claim_ground_station(body.operator_token, device_name=body.device_name)
     except LinkError as e:

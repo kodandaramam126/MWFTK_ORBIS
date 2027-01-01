@@ -16,6 +16,8 @@ import re
 from collections import defaultdict
 from datetime import datetime, timezone
 
+from app.live.spacetrack import time_state
+
 HIGH_PC, ELEVATED_PC, RISE_FACTOR = 1e-3, 1e-4, 10.0
 TIERS = ("HIGH", "ELEVATED", "MONITOR")
 _DEB = re.compile(r"^(.*?)\s+DEB\b")
@@ -36,13 +38,6 @@ def _tier(latest: float | None, first: float | None) -> str:
     return "ELEVATED" if latest >= ELEVATED_PC else "MONITOR"
 
 
-def _tca(t: str) -> datetime | None:
-    try:
-        return datetime.fromisoformat(t.replace(" ", "T")[:19]).replace(tzinfo=timezone.utc)
-    except ValueError:
-        return None
-
-
 def watch_roles(report: dict) -> dict[int, dict]:
     """{norad_id: role} for every object in an UPCOMING debris conjunction; the worst (highest-Pc) conjunction wins."""
     out: dict[int, dict] = {}
@@ -52,13 +47,13 @@ def watch_roles(report: dict) -> dict[int, dict]:
         for o, role, other in [(d, "debris", c["threatened"]) for d in c["debris"]] + [(c["threatened"], "threatened", c["debris"][0])]:
             nid = int(o["norad_id"])
             if nid not in out or (c["latest_pc"] or 0) > (out[nid]["pc"] or 0):
-                out[nid] = {"role": role, "tier": c["tier"], "partner": other["name"], "tca": c["tca"], "pc": c["latest_pc"],
+                out[nid] = {"role": role, "tier": c["tier"], "partner": other["name"], "partner_id": int(other["norad_id"]), "tca": c["tca"], "pc": c["latest_pc"],
                             "sources": c["sources"]}
     return out
 
 
 async def watch_objects() -> tuple[list[dict], dict[int, dict]]:
-    """For the 3D views: roles from the (hourly-cached) public CDMs and current elements for those objects."""
+    """For the 3D views: roles from the (cached) public CDMs and current elements for those objects."""
     from app.live.spacetrack import fetch_cdm_public, fetch_gp, group_events
     roles = watch_roles(analyse(group_events((await fetch_cdm_public())["rows"])))
     return await fetch_gp(list(roles)), roles
@@ -77,11 +72,11 @@ def analyse(events: list[dict], now: datetime | None = None) -> dict:
         all_debris = [o for o in sides if o.get("type") == "DEBRIS"]
         pcs = [u["pc"] for u in e["history"] if u["pc"] is not None]
         first, latest = (pcs[0], pcs[-1]) if pcs else (None, None)
-        t = _tca(e["tca"])
-        upcoming = t is None or t > now
+        state = time_state(e["tca"], now)
+        upcoming = state == "UPCOMING"  # a time that cannot be read is UNKNOWN, never upcoming
         tier = _tier(latest, first)
         srcs = sorted({s for s in (fragmentation_source(o["name"]) for o in all_debris) if s})
-        row = {"tca": e["tca"], "upcoming": upcoming, "tier": tier, "debris": debris, "threatened": other,
+        row = {"tca": e["tca"], "upcoming": upcoming, "time_state": state, "tier": tier, "debris": debris, "threatened": other,
                "threatened_is_active_payload": other.get("type") == "PAYLOAD", "sources": srcs,
                "latest_pc": latest, "first_pc": first, "pc_trend": None if not first or latest is None else latest / first,
                "latest_min_rng": e["latest_min_rng"], "n_updates": e["n_updates"]}
@@ -99,7 +94,7 @@ def analyse(events: list[dict], now: datetime | None = None) -> dict:
     return {
         "rule": {"high_pc": HIGH_PC, "elevated_pc": ELEVATED_PC, "rise_factor": RISE_FACTOR,
                  "note": "VYOMA display tiers on Space-Track's published Pc; not an operational standard."},
-        "summary": {"debris_conjunctions": len(rows), "upcoming": len(up),
+        "summary": {"debris_conjunctions": len(rows), "upcoming": len(up), "time_unknown": sum(r["time_state"] == "UNKNOWN" for r in rows),
                     "upcoming_by_tier": {t: sum(r["tier"] == t for r in up) for t in TIERS},
                     "upcoming_threatening_active_payloads": sum(r["threatened_is_active_payload"] for r in up),
                     "distinct_debris_objects": len({o["norad_id"] for r in rows for o in r["debris"] + [r["threatened"]] if o.get("type") == "DEBRIS"})},

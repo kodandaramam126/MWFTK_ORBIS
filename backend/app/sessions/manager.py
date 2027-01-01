@@ -11,7 +11,6 @@ Counters:
 """
 from __future__ import annotations
 
-import hmac
 import math
 import time
 import uuid
@@ -20,6 +19,7 @@ from dataclasses import dataclass, field
 from typing import Callable, Literal
 
 from app.core.config import get_settings
+from app.core.operator import OperatorDenied, guard
 from app.decision_engine.policy import POLICY, decide
 from app.presentation import director
 from app.digital_twin.twin import fingerprint, rtn_to_eci, simulate_candidate
@@ -728,8 +728,11 @@ class MissionSession:
         # for exactly the presented candidate of exactly this run, in the AWAITING_APPROVAL stage.
         judge = (pres.get("active") and pres["state"] == "AWAITING_APPROVAL" and cid == pres.get("candidate_b")
                  and p.get("presentation_run_id") == pres.get("run_id"))
-        if not judge and not hmac.compare_digest(str(p.get("operator_token", "")), token):
-            raise CommandError("operator authorisation failed (invalid operator token)")
+        if not judge:
+            try:
+                guard.check(str(p.get("operator_token", "")), token, f"approval:{self.session_id}")
+            except OperatorDenied as exc:
+                raise CommandError(str(exc))
         if cmd.generation is None or cmd.generation != self.generation or cand["generation"] != self.generation:
             raise CommandError(f"stale scenario generation (candidate {cand['generation']}, current {self.generation})")
         if cand["status"] in ("approved", "executed"):

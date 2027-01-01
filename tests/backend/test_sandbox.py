@@ -66,10 +66,12 @@ def test_sandbox_validates_inputs_and_roles():
 def test_official_warning_matches_either_side_of_the_pair():
     from types import SimpleNamespace
     from app.live.proximity import _official
-    m = SimpleNamespace(watch_roles={7: {"partner": "ISS (ZARYA)", "pc": 2.1e-4, "tca": "2026-12-14T01:00:00", "tier": "HIGH"}})
+    m = SimpleNamespace(watch_roles={7: {"partner": "ISS (ZARYA)", "partner_id": 25544, "pc": 2.1e-4, "tca": "2026-12-14T01:00:00", "tier": "HIGH"}})
     iss, deb, other = {"norad_id": 25544, "name": "ISS (ZARYA)"}, {"norad_id": 7, "name": "FENGYUN 1C DEB"}, {"norad_id": 9, "name": "X"}
     assert _official(m, iss, deb)["pc"] == 2.1e-4 and _official(m, deb, iss)["tier"] == "HIGH"
     assert _official(m, iss, other) is None
+    same_name = {"norad_id": 99999, "name": "ISS (ZARYA)"}  # a name is a description, not an identity
+    assert _official(m, same_name, deb) is None
 
 
 def test_practice_plan_reproduces_the_real_meeting(monkeypatch):

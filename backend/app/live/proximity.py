@@ -213,6 +213,18 @@ def ground_track(monitor, norad_id: int, samples: int = 180) -> list[list[float]
     return pts
 
 
+CO_LOCATED_KM = 5.0
+
+
+def co_located(monitor, norad_id: int, t0: datetime, hours: float = 24.0) -> set[int]:
+    """Catalogue numbers that stay within CO_LOCATED_KM of the object (docked modules, formations): parts of one flight, not encounters."""
+    i = monitor.index[norad_id]
+    _, r, e = _teme_states(monitor, t0, hours * 3600, hours * 3600 / 47)
+    d = np.linalg.norm(r - r[i][None], axis=2)
+    d[e != 0] = np.inf
+    return {monitor.entries[j].get("norad_id") for j in np.where(d.max(axis=1) < CO_LOCATED_KM)[0]} - {norad_id}
+
+
 def state_at(monitor, norad_id: int, t: datetime):
     """SGP4 position (km) and velocity (km/s) of one catalogued object at time t, ECI J2000 axes; None if unavailable."""
     i = monitor.index.get(norad_id)
@@ -229,7 +241,7 @@ def _official(monitor, a: dict, b: dict) -> dict | None:
     """Space-Track public conjunction (real Pc) for this pair, if one is published (the debris watch keeps the worst per object)."""
     for x, y in ((a, b), (b, a)):
         w = getattr(monitor, "watch_roles", {}).get(x["norad_id"])
-        if w and w.get("partner") == y["name"]:
+        if w and w.get("partner_id") == y["norad_id"]:
             return {"pc": w.get("pc"), "tca_utc": w.get("tca"), "tier": w.get("tier"), "source": "Space-Track public CDM"}
     return None
 
@@ -239,13 +251,14 @@ def _j2000(jd_full: float, r_teme) -> np.ndarray:
     return m @ np.asarray(r_teme, dtype=float)
 
 
-def pair_tca(monitor, a: int, b: int, hours: float = 24.0, step: float = 30.0) -> dict | None:
-    """Closest approach between two catalogued objects over the next `hours` (SGP4 grid + bounded Brent)."""
+def pair_tca(monitor, a: int, b: int, hours: float = 24.0, step: float = 30.0, epoch: datetime | None = None) -> dict | None:
+    """Closest approach between two catalogued objects over the `hours` after `epoch` (default: now), by SGP4 grid and bounded
+    Brent. The epoch is returned as `reference_epoch_utc`; `tca_offset_s` counts from it and from nothing else."""
     ia, ib = monitor.index.get(a), monitor.index.get(b)
     if ia is None or ib is None or ia == ib:
         return None
     sa, sb = monitor.sets[ia].satrec, monitor.sets[ib].satrec
-    t0 = datetime.now(timezone.utc)
+    t0 = epoch or datetime.now(timezone.utc)
     jd, fr = jd_of(t0)
     offs = np.arange(0.0, hours * 3600 + 1e-9, step)
     ea, ra, va = sa.sgp4_array(np.full(offs.shape, jd), fr + offs / 86400.0)
@@ -283,6 +296,7 @@ def pair_tca(monitor, a: int, b: int, hours: float = 24.0, step: float = 30.0) -
 
     return {"arc_a": encounter_arc(sa), "arc_b": encounter_arc(sb),
             "a": a, "b": b, "name_a": ea_["name"], "name_b": rr["name"], "tca_utc": (t0 + timedelta(seconds=t)).isoformat(), "tca_offset_s": t,
+            "reference_epoch_utc": t0.isoformat(),
             "miss_km": round(float(res.fun), 3), "rel_speed_km_s": round(float(np.linalg.norm(np.subtract(v1, v2))), 3),
             "r_a_tca_km": [round(float(c), 3) for c in _j2000(jt, r1)], "r_b_tca_km": [round(float(c), 3) for c in _j2000(jt, r2)],
             "current_distance_km": round(float(d[0]), 2), "window_hours": hours,

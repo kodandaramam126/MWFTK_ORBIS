@@ -26,17 +26,25 @@ def gmst_rad(jd_ut1: float) -> float:
     return math.radians((sec % 86400) / 240.0) % (2 * math.pi)
 
 
+def _date_to_j2000(jd: float, v) -> tuple[float, float, float]:
+    """Mean equator and equinox of date -> J2000 axes, the axes of every satellite state in VYOMA (IAU-76 precession)."""
+    from app.orbital_physics.sgp4_prop import precession_mod_to_j2000  # imported here: that module needs this one
+    m = precession_mod_to_j2000(jd + 69.184 / 86400.0)
+    return tuple(sum(m[i][k] * v[k] for k in range(3)) for i in range(3))  # type: ignore[return-value]
+
+
 def sun_unit_eci(jd: float) -> tuple[float, float, float]:
+    """Direction of the Sun, J2000 axes (within 0.01 deg of JPL Horizons)."""
     n = jd - JD_J2000
     L = math.radians((280.460 + 0.9856474 * n) % 360)
     g = math.radians((357.528 + 0.9856003 * n) % 360)
     lam = L + math.radians(1.915) * math.sin(g) + math.radians(0.020) * math.sin(2 * g)
     eps = math.radians(23.439 - 4.0e-7 * n)
-    return (math.cos(lam), math.cos(eps) * math.sin(lam), math.sin(eps) * math.sin(lam))
+    return _date_to_j2000(jd, (math.cos(lam), math.cos(eps) * math.sin(lam), math.sin(eps) * math.sin(lam)))
 
 
 def moon_eci_km(jd: float) -> tuple[float, float, float]:
-    """Geocentric Moon position (km) in ECI (equator/equinox of date ~ J2000 axes).
+    """Geocentric Moon position (km) in J2000 axes.
 
     Low-precision lunar ephemeris from the Astronomical Almanac (accuracy ~0.3 deg in longitude,
     ~0.2 deg in latitude, ~0.2 Earth radii in distance). Adequate for visualising the Moon's direction,
@@ -57,7 +65,7 @@ def moon_eci_km(jd: float) -> tuple[float, float, float]:
     x = math.cos(beta) * math.cos(lam)
     y = math.cos(eps) * math.cos(beta) * math.sin(lam) - math.sin(eps) * math.sin(beta)
     z = math.sin(eps) * math.cos(beta) * math.sin(lam) + math.cos(eps) * math.sin(beta)
-    return (r * x, r * y, r * z)
+    return _date_to_j2000(jd, (r * x, r * y, r * z))
 
 
 # JPL "Approximate Positions of the Planets", Table 1, valid 1800-2050 (https://ssd.jpl.nasa.gov/planets/approx_pos.html).

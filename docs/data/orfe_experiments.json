@@ -1,0 +1,5006 @@
+{
+ "model_version": "orfe-1.0",
+ "grid": {
+  "n_times": 24,
+  "n_sizes": 10
+ },
+ "summary": [
+  {
+   "experiment": "E0",
+   "model": "Instant push, 2 km distance goal",
+   "encounters": 18,
+   "proposals": 18,
+   "robust_in_complete_model": 0,
+   "nominal_in_complete_model": 0,
+   "rejected_by_complete_model": 18,
+   "rejected_because": {
+    "Enough time": 18
+   },
+   "rejected_only_for_time": 18,
+   "proposals_where_probability_asks_for_none": 9,
+   "encounters_with_no_working_burn": 0,
+   "proposals_hitting_the_planted_object": 0,
+   "share_of_grid_that_worked": 0.16284722222222223,
+   "median_dv_m_s": 0.036444314331396443,
+   "median_propellant_g": 3.55207649438416,
+   "median_decision_h_before": 0.3933003952569172,
+   "median_runtime_s": 0.96,
+   "largest_numerical_difference_m": 0.0013523891855271586
+  },
+  {
+   "experiment": "E1",
+   "model": "+ engine and propellant limits",
+   "encounters": 18,
+   "proposals": 17,
+   "robust_in_complete_model": 0,
+   "nominal_in_complete_model": 0,
+   "rejected_by_complete_model": 17,
+   "rejected_because": {
+    "Enough time": 17
+   },
+   "rejected_only_for_time": 17,
+   "proposals_where_probability_asks_for_none": 8,
+   "encounters_with_no_working_burn": 1,
+   "proposals_hitting_the_planted_object": 0,
+   "share_of_grid_that_worked": 0.16149691358024693,
+   "median_dv_m_s": 0.026800709448310943,
+   "median_propellant_g": 3.55207649438416,
+   "median_decision_h_before": 0.7017754621311929,
+   "median_runtime_s": 1.275,
+   "largest_numerical_difference_m": 0.0013523891855271586
+  },
+  {
+   "experiment": "E2",
+   "model": "+ finite burns",
+   "encounters": 18,
+   "proposals": 17,
+   "robust_in_complete_model": 0,
+   "nominal_in_complete_model": 0,
+   "rejected_by_complete_model": 17,
+   "rejected_because": {
+    "Enough time": 17
+   },
+   "rejected_only_for_time": 17,
+   "proposals_where_probability_asks_for_none": 8,
+   "encounters_with_no_working_burn": 1,
+   "proposals_hitting_the_planted_object": 0,
+   "share_of_grid_that_worked": 0.1553240740740741,
+   "median_dv_m_s": 0.026800709448310943,
+   "median_propellant_g": 3.55207649438416,
+   "median_decision_h_before": 1.2593469277757834,
+   "median_runtime_s": 1.41,
+   "largest_numerical_difference_m": 0.0013516279508962725
+  },
+  {
+   "experiment": "E3",
+   "model": "+ uncertainty (probability goal)",
+   "encounters": 18,
+   "proposals": 9,
+   "robust_in_complete_model": 0,
+   "nominal_in_complete_model": 0,
+   "rejected_by_complete_model": 9,
+   "rejected_because": {
+    "Enough time": 9,
+    "Risk low enough": 9,
+    "No new encounter": 4
+   },
+   "rejected_only_for_time": 0,
+   "proposals_where_probability_asks_for_none": 0,
+   "encounters_with_no_working_burn": 0,
+   "proposals_hitting_the_planted_object": 4,
+   "share_of_grid_that_worked": 0.5272376543209876,
+   "median_dv_m_s": 0.011603446362366779,
+   "median_propellant_g": 0.8962341495610815,
+   "median_decision_h_before": 0.09463698247295085,
+   "median_runtime_s": 1.0550000000000002,
+   "largest_numerical_difference_m": 0.001351326549992038
+  },
+  {
+   "experiment": "E4",
+   "model": "+ burn errors",
+   "encounters": 18,
+   "proposals": 9,
+   "robust_in_complete_model": 0,
+   "nominal_in_complete_model": 0,
+   "rejected_by_complete_model": 9,
+   "rejected_because": {
+    "Enough time": 9,
+    "Risk low enough": 9,
+    "No new encounter": 4
+   },
+   "rejected_only_for_time": 0,
+   "proposals_where_probability_asks_for_none": 0,
+   "encounters_with_no_working_burn": 0,
+   "proposals_hitting_the_planted_object": 4,
+   "share_of_grid_that_worked": 0.5272376543209876,
+   "median_dv_m_s": 0.012763790998603457,
+   "median_propellant_g": 0.9858574761545391,
+   "median_decision_h_before": 0.09463698247295085,
+   "median_runtime_s": 1.68,
+   "largest_numerical_difference_m": 0.0013523432962347925
+  },
+  {
+   "experiment": "E5",
+   "model": "+ delays",
+   "encounters": 18,
+   "proposals": 8,
+   "robust_in_complete_model": 0,
+   "nominal_in_complete_model": 0,
+   "rejected_by_complete_model": 8,
+   "rejected_because": {
+    "Risk low enough": 8,
+    "No new encounter": 5
+   },
+   "rejected_only_for_time": 0,
+   "proposals_where_probability_asks_for_none": 0,
+   "encounters_with_no_working_burn": 1,
+   "proposals_hitting_the_planted_object": 5,
+   "share_of_grid_that_worked": 0.29170524691358024,
+   "median_dv_m_s": 0.018523503590410807,
+   "median_propellant_g": 2.7140507172784822,
+   "median_decision_h_before": 2.0038567493112946,
+   "median_runtime_s": 1.225,
+   "largest_numerical_difference_m": 0.0009514151371181612
+  },
+  {
+   "experiment": "E6",
+   "model": "+ check for new encounters",
+   "encounters": 18,
+   "proposals": 7,
+   "robust_in_complete_model": 0,
+   "nominal_in_complete_model": 0,
+   "rejected_by_complete_model": 7,
+   "rejected_because": {
+    "Risk low enough": 7
+   },
+   "rejected_only_for_time": 0,
+   "proposals_where_probability_asks_for_none": 0,
+   "encounters_with_no_working_burn": 2,
+   "proposals_hitting_the_planted_object": 0,
+   "share_of_grid_that_worked": 0.29170524691358024,
+   "median_dv_m_s": 0.018523503590410807,
+   "median_propellant_g": 1.1587670811219475,
+   "median_decision_h_before": 2.0038567493112946,
+   "median_runtime_s": 1.4449999999999998,
+   "largest_numerical_difference_m": 0.0009090503979569675
+  },
+  {
+   "experiment": "E7",
+   "model": "+ half and double uncertainty (complete)",
+   "encounters": 18,
+   "proposals": 7,
+   "robust_in_complete_model": 7,
+   "nominal_in_complete_model": 0,
+   "rejected_by_complete_model": 0,
+   "rejected_because": {},
+   "rejected_only_for_time": 0,
+   "proposals_where_probability_asks_for_none": 0,
+   "encounters_with_no_working_burn": 2,
+   "proposals_hitting_the_planted_object": 0,
+   "share_of_grid_that_worked": 0.15968364197530865,
+   "median_dv_m_s": 0.03579012216686973,
+   "median_propellant_g": 8.294423892218905,
+   "median_decision_h_before": 2.00702479338843,
+   "median_runtime_s": 1.3050000000000002,
+   "largest_numerical_difference_m": 0.0009106520899582193
+  }
+ ],
+ "scenarios": [
+  {
+   "scenario": 0,
+   "hours": 3.0,
+   "spacecraft": "SYN-CHEM",
+   "miss_km": 0.05,
+   "crossing_deg": 60.0,
+   "planted_object": true,
+   "pc_without_response": 0.00255797242176842,
+   "results": [
+    {
+     "experiment": "E0",
+     "outcome": "NOMINALLY_FEASIBLE",
+     "tried": 1440,
+     "worked": 189,
+     "failed_by": {
+      "too_late": 0,
+      "no_engine": 0,
+      "propellant": 0,
+      "burn_limit": 0,
+      "orbit_limit": 0,
+      "goal_not_met": 1251
+     },
+     "listed": 3,
+     "robust": 0,
+     "nominal": 3,
+     "rejected_new_encounter": 0,
+     "proposal": {
+      "burn_start_s": -10799.0,
+      "dv_m_s": 0.06653763970362916,
+      "direction": "-T",
+      "propellant_g": 15.420105392516259,
+      "miss_km": 2.014563641922258,
+      "pc": null,
+      "difference_m": 0.0006987341554243187
+     },
+     "last_burn_s": -1451.5375494071143,
+     "decision_by_s": -1451.5375494071143,
+     "runtime_s": 0.55,
+     "complete_model": {
+      "status": "NOT_FEASIBLE",
+      "fails": [
+       "Enough time"
+      ],
+      "fraction": null
+     }
+    },
+    {
+     "experiment": "E1",
+     "outcome": "NOMINALLY_FEASIBLE",
+     "tried": 1440,
+     "worked": 189,
+     "failed_by": {
+      "too_late": 0,
+      "no_engine": 0,
+      "propellant": 0,
+      "burn_limit": 0,
+      "orbit_limit": 0,
+      "goal_not_met": 1251
+     },
+     "listed": 3,
+     "robust": 0,
+     "nominal": 3,
+     "rejected_new_encounter": 0,
+     "proposal": {
+      "burn_start_s": -10799.0,
+      "dv_m_s": 0.06653763970362916,
+      "direction": "-T",
+      "propellant_g": 15.420105392516259,
+      "miss_km": 2.014563641922258,
+      "pc": null,
+      "difference_m": 0.0006987341554243187
+     },
+     "last_burn_s": -1451.5375494071143,
+     "decision_by_s": -1451.5375494071143,
+     "runtime_s": 0.91,
+     "complete_model": {
+      "status": "NOT_FEASIBLE",
+      "fails": [
+       "Enough time"
+      ],
+      "fraction": null
+     }
+    },
+    {
+     "experiment": "E2",
+     "outcome": "NOMINALLY_FEASIBLE",
+     "tried": 1440,
+     "worked": 189,
+     "failed_by": {
+      "too_late": 0,
+      "no_engine": 0,
+      "propellant": 0,
+      "burn_limit": 0,
+      "orbit_limit": 0,
+      "goal_not_met": 1251
+     },
+     "listed": 3,
+     "robust": 0,
+     "nominal": 3,
+     "rejected_new_encounter": 0,
+     "proposal": {
+      "burn_start_s": -10799.0,
+      "dv_m_s": 0.06653763970362916,
+      "direction": "-T",
+      "propellant_g": 15.420105392516259,
+      "miss_km": 2.014562271997053,
+      "pc": null,
+      "difference_m": 0.0006976151984972034
+     },
+     "last_burn_s": -1462.7905138339918,
+     "decision_by_s": -1462.7905138339918,
+     "runtime_s": 1.04,
+     "complete_model": {
+      "status": "NOT_FEASIBLE",
+      "fails": [
+       "Enough time"
+      ],
+      "fraction": null
+     }
+    },
+    {
+     "experiment": "E3",
+     "outcome": "NOMINALLY_FEASIBLE",
+     "tried": 1440,
+     "worked": 401,
+     "failed_by": {
+      "too_late": 0,
+      "no_engine": 0,
+      "propellant": 0,
+      "burn_limit": 0,
+      "orbit_limit": 0,
+      "goal_not_met": 1039
+     },
+     "listed": 3,
+     "robust": 0,
+     "nominal": 3,
+     "rejected_new_encounter": 0,
+     "proposal": {
+      "burn_start_s": -10799.0,
+      "dv_m_s": 0.02781715442073499,
+      "direction": "-T",
+      "propellant_g": 6.44668647664659,
+      "miss_km": 0.8439373987630504,
+      "pc": 2.7416295855455394e-06,
+      "difference_m": 0.0006968645487326341
+     },
+     "last_burn_s": -313.88429752066116,
+     "decision_by_s": -313.88429752066116,
+     "runtime_s": 1.06,
+     "complete_model": {
+      "status": "NOT_FEASIBLE",
+      "fails": [
+       "Enough time",
+       "Risk low enough",
+       "No new encounter"
+      ],
+      "fraction": null
+     }
+    },
+    {
+     "experiment": "E4",
+     "outcome": "ROBUSTLY_FEASIBLE",
+     "tried": 1440,
+     "worked": 401,
+     "failed_by": {
+      "too_late": 0,
+      "no_engine": 0,
+      "propellant": 0,
+      "burn_limit": 0,
+      "orbit_limit": 0,
+      "goal_not_met": 1039
+     },
+     "listed": 6,
+     "robust": 3,
+     "nominal": 3,
+     "rejected_new_encounter": 0,
+     "proposal": {
+      "burn_start_s": -10799.0,
+      "dv_m_s": 0.03059886986280849,
+      "direction": "-T",
+      "propellant_g": 7.091350552712594,
+      "miss_km": 0.9279650208481786,
+      "pc": 6.77199586058763e-07,
+      "difference_m": 0.00069720682827068
+     },
+     "last_burn_s": -313.88429752066116,
+     "decision_by_s": -313.88429752066116,
+     "runtime_s": 1.97,
+     "complete_model": {
+      "status": "NOT_FEASIBLE",
+      "fails": [
+       "Enough time",
+       "Risk low enough",
+       "No new encounter"
+      ],
+      "fraction": null
+     }
+    },
+    {
+     "experiment": "E5",
+     "outcome": "ROBUSTLY_FEASIBLE",
+     "tried": 1440,
+     "worked": 30,
+     "failed_by": {
+      "too_late": 1260,
+      "no_engine": 0,
+      "propellant": 0,
+      "burn_limit": 0,
+      "orbit_limit": 0,
+      "goal_not_met": 150
+     },
+     "listed": 6,
+     "robust": 3,
+     "nominal": 3,
+     "rejected_new_encounter": 0,
+     "proposal": {
+      "burn_start_s": -1267.739130434782,
+      "dv_m_s": 0.09061179046828413,
+      "direction": "-T",
+      "propellant_g": 20.999175346703147,
+      "miss_km": 0.18599708800536133,
+      "pc": 9.84209611887852e-07,
+      "difference_m": 9.593098038163106e-06
+     },
+     "last_burn_s": -313.88429752066116,
+     "decision_by_s": -7213.884297520661,
+     "runtime_s": 1.35,
+     "complete_model": {
+      "status": "NOT_FEASIBLE",
+      "fails": [
+       "Risk low enough",
+       "No new encounter"
+      ],
+      "fraction": null
+     }
+    },
+    {
+     "experiment": "E6",
+     "outcome": "NOMINALLY_FEASIBLE",
+     "tried": 1440,
+     "worked": 30,
+     "failed_by": {
+      "too_late": 1260,
+      "no_engine": 0,
+      "propellant": 0,
+      "burn_limit": 0,
+      "orbit_limit": 0,
+      "goal_not_met": 150
+     },
+     "listed": 6,
+     "robust": 0,
+     "nominal": 1,
+     "rejected_new_encounter": 5,
+     "proposal": {
+      "burn_start_s": -813.8695652173919,
+      "dv_m_s": 0.1731394684053493,
+      "direction": "-R",
+      "propellant_g": 40.124099752125716,
+      "miss_km": 0.20017771401536183,
+      "pc": 2.728705781087917e-06,
+      "difference_m": 4.790100871510106e-06
+     },
+     "last_burn_s": -313.88429752066116,
+     "decision_by_s": -7213.884297520661,
+     "runtime_s": 2.43,
+     "complete_model": {
+      "status": "NOT_FEASIBLE",
+      "fails": [
+       "Risk low enough"
+      ],
+      "fraction": null
+     }
+    },
+    {
+     "experiment": "E7",
+     "outcome": "ROBUSTLY_FEASIBLE",
+     "tried": 1440,
+     "worked": 20,
+     "failed_by": {
+      "too_late": 1260,
+      "no_engine": 0,
+      "propellant": 0,
+      "burn_limit": 0,
+      "orbit_limit": 0,
+      "goal_not_met": 160
+     },
+     "listed": 6,
+     "robust": 1,
+     "nominal": 1,
+     "rejected_new_encounter": 4,
+     "proposal": {
+      "burn_start_s": -1267.739130434782,
+      "dv_m_s": 0.31061253192971255,
+      "direction": "-R",
+      "propellant_g": 71.98041713196713,
+      "miss_km": 0.5175807458895592,
+      "pc": 2.8141968529972455e-15,
+      "difference_m": 8.157825748256187e-06
+     },
+     "last_burn_s": -325.2892561983471,
+     "decision_by_s": -7225.289256198347,
+     "runtime_s": 2.55,
+     "complete_model": {
+      "status": "ROBUSTLY_FEASIBLE",
+      "fails": [],
+      "fraction": 1.0
+     }
+    }
+   ]
+  },
+  {
+   "scenario": 1,
+   "hours": 3.0,
+   "spacecraft": "SYN-CHEM",
+   "miss_km": 0.3,
+   "crossing_deg": 120.0,
+   "planted_object": false,
+   "pc_without_response": 1.752650167440069e-12,
+   "results": [
+    {
+     "experiment": "E0",
+     "outcome": "NOMINALLY_FEASIBLE",
+     "tried": 1440,
+     "worked": 129,
+     "failed_by": {
+      "too_late": 0,
+      "no_engine": 0,
+      "propellant": 0,
+      "burn_limit": 0,
+      "orbit_limit": 0,
+      "goal_not_met": 1311
+     },
+     "listed": 3,
+     "robust": 0,
+     "nominal": 3,
+     "rejected_new_encounter": 0,
+     "proposal": {
+      "burn_start_s": -10799.0,
+      "dv_m_s": 0.11274437333367969,
+      "direction": "-T",
+      "propellant_g": 26.128241248146722,
+      "miss_km": 2.0015049462746863,
+      "pc": null,
+      "difference_m": 0.0003976345279710358
+     },
+     "last_burn_s": -1365.264822134387,
+     "decision_by_s": -1365.264822134387,
+     "runtime_s": 0.59,
+     "complete_model": {
+      "status": "NOT_FEASIBLE",
+      "fails": [
+       "Enough time"
+      ],
+      "fraction": null
+     }
+    },
+    {
+     "experiment": "E1",
+     "outcome": "NOMINALLY_FEASIBLE",
+     "tried": 1440,
+     "worked": 129,
+     "failed_by": {
+      "too_late": 0,
+      "no_engine": 0,
+      "propellant": 0,
+      "burn_limit": 0,
+      "orbit_limit": 0,
+      "goal_not_met": 1311
+     },
+     "listed": 3,
+     "robust": 0,
+     "nominal": 3,
+     "rejected_new_encounter": 0,
+     "proposal": {
+      "burn_start_s": -10799.0,
+      "dv_m_s": 0.11274437333367969,
+      "direction": "-T",
+      "propellant_g": 26.128241248146722,
+      "miss_km": 2.0015049462746863,
+      "pc": null,
+      "difference_m": 0.0003976345279710358
+     },
+     "last_burn_s": -1365.264822134387,
+     "decision_by_s": -1365.264822134387,
+     "runtime_s": 0.82,
+     "complete_model": {
+      "status": "NOT_FEASIBLE",
+      "fails": [
+       "Enough time"
+      ],
+      "fraction": null
+     }
+    },
+    {
+     "experiment": "E2",
+     "outcome": "NOMINALLY_FEASIBLE",
+     "tried": 1440,
+     "worked": 129,
+     "failed_by": {
+      "too_late": 0,
+      "no_engine": 0,
+      "propellant": 0,
+      "burn_limit": 0,
+      "orbit_limit": 0,
+      "goal_not_met": 1311
+     },
+     "listed": 3,
+     "robust": 0,
+     "nominal": 3,
+     "rejected_new_encounter": 0,
+     "proposal": {
+      "burn_start_s": -10799.0,
+      "dv_m_s": 0.11274437333367969,
+      "direction": "-T",
+      "propellant_g": 26.128241248146722,
+      "miss_km": 2.0015362158696535,
+      "pc": null,
+      "difference_m": 0.0003966615853556732
+     },
+     "last_burn_s": -1380.268774703557,
+     "decision_by_s": -1380.268774703557,
+     "runtime_s": 1.06,
+     "complete_model": {
+      "status": "NOT_FEASIBLE",
+      "fails": [
+       "Enough time"
+      ],
+      "fraction": null
+     }
+    },
+    {
+     "experiment": "E3",
+     "outcome": "NO_RESPONSE_NEEDED",
+     "tried": 1440,
+     "worked": 1391,
+     "failed_by": {
+      "too_late": 0,
+      "no_engine": 0,
+      "propellant": 0,
+      "burn_limit": 0,
+      "orbit_limit": 0,
+      "goal_not_met": 49
+     },
+     "listed": 0,
+     "robust": 0,
+     "nominal": 0,
+     "rejected_new_encounter": 0,
+     "proposal": null,
+     "last_burn_s": -300.495867768595,
+     "decision_by_s": -300.495867768595,
+     "runtime_s": 0.68,
+     "complete_model": null
+    },
+    {
+     "experiment": "E4",
+     "outcome": "NO_RESPONSE_NEEDED",
+     "tried": 1440,
+     "worked": 1391,
+     "failed_by": {
+      "too_late": 0,
+      "no_engine": 0,
+      "propellant": 0,
+      "burn_limit": 0,
+      "orbit_limit": 0,
+      "goal_not_met": 49
+     },
+     "listed": 0,
+     "robust": 0,
+     "nominal": 0,
+     "rejected_new_encounter": 0,
+     "proposal": null,
+     "last_burn_s": -300.495867768595,
+     "decision_by_s": -300.495867768595,
+     "runtime_s": 0.63,
+     "complete_model": null
+    },
+    {
+     "experiment": "E5",
+     "outcome": "NO_RESPONSE_NEEDED",
+     "tried": 1440,
+     "worked": 168,
+     "failed_by": {
+      "too_late": 1260,
+      "no_engine": 0,
+      "propellant": 0,
+      "burn_limit": 0,
+      "orbit_limit": 0,
+      "goal_not_met": 12
+     },
+     "listed": 0,
+     "robust": 0,
+     "nominal": 0,
+     "rejected_new_encounter": 0,
+     "proposal": null,
+     "last_burn_s": -300.495867768595,
+     "decision_by_s": -7200.495867768595,
+     "runtime_s": 0.64,
+     "complete_model": null
+    },
+    {
+     "experiment": "E6",
+     "outcome": "NO_RESPONSE_NEEDED",
+     "tried": 1440,
+     "worked": 168,
+     "failed_by": {
+      "too_late": 1260,
+      "no_engine": 0,
+      "propellant": 0,
+      "burn_limit": 0,
+      "orbit_limit": 0,
+      "goal_not_met": 12
+     },
+     "listed": 0,
+     "robust": 0,
+     "nominal": 0,
+     "rejected_new_encounter": 0,
+     "proposal": null,
+     "last_burn_s": -300.495867768595,
+     "decision_by_s": -7200.495867768595,
+     "runtime_s": 0.7,
+     "complete_model": null
+    },
+    {
+     "experiment": "E7",
+     "outcome": "NO_RESPONSE_NEEDED",
+     "tried": 1440,
+     "worked": 47,
+     "failed_by": {
+      "too_late": 1260,
+      "no_engine": 0,
+      "propellant": 0,
+      "burn_limit": 0,
+      "orbit_limit": 0,
+      "goal_not_met": 133
+     },
+     "listed": 0,
+     "robust": 0,
+     "nominal": 0,
+     "rejected_new_encounter": 0,
+     "proposal": null,
+     "last_burn_s": -302.4793388429752,
+     "decision_by_s": -7202.479338842975,
+     "runtime_s": 0.68,
+     "complete_model": null
+    }
+   ]
+  },
+  {
+   "scenario": 2,
+   "hours": 3.0,
+   "spacecraft": "SYN-ELEC",
+   "miss_km": 0.05,
+   "crossing_deg": 60.0,
+   "planted_object": false,
+   "pc_without_response": 0.00255797242176842,
+   "results": [
+    {
+     "experiment": "E0",
+     "outcome": "NOMINALLY_FEASIBLE",
+     "tried": 1440,
+     "worked": 189,
+     "failed_by": {
+      "too_late": 0,
+      "no_engine": 0,
+      "propellant": 0,
+      "burn_limit": 0,
+      "orbit_limit": 0,
+      "goal_not_met": 1251
+     },
+     "listed": 3,
+     "robust": 0,
+     "nominal": 3,
+     "rejected_new_encounter": 0,
+     "proposal": {
+      "burn_start_s": -10799.0,
+      "dv_m_s": 0.06653763970362916,
+      "direction": "-T",
+      "propellant_g": 0.9046580870419874,
+      "miss_km": 2.014563641922258,
+      "pc": null,
+      "difference_m": 0.0006987341554243187
+     },
+     "last_burn_s": -1451.5375494071143,
+     "decision_by_s": -1451.5375494071143,
+     "runtime_s": 0.56,
+     "complete_model": {
+      "status": "NOT_FEASIBLE",
+      "fails": [
+       "Enough time"
+      ],
+      "fraction": null
+     }
+    },
+    {
+     "experiment": "E1",
+     "outcome": "NOMINALLY_FEASIBLE",
+     "tried": 480,
+     "worked": 83,
+     "failed_by": {
+      "too_late": 0,
+      "no_engine": 0,
+      "propellant": 0,
+      "burn_limit": 96,
+      "orbit_limit": 0,
+      "goal_not_met": 301
+     },
+     "listed": 3,
+     "robust": 0,
+     "nominal": 3,
+     "rejected_new_encounter": 0,
+     "proposal": {
+      "burn_start_s": -10799.0,
+      "dv_m_s": 0.06653763970362916,
+      "direction": "-T",
+      "propellant_g": 0.9046580870419874,
+      "miss_km": 2.014563641922258,
+      "pc": null,
+      "difference_m": 0.0006987341554243187
+     },
+     "last_burn_s": -2520.569169960474,
+     "decision_by_s": -2520.569169960474,
+     "runtime_s": 0.44,
+     "complete_model": {
+      "status": "NOT_FEASIBLE",
+      "fails": [
+       "Enough time"
+      ],
+      "fraction": null
+     }
+    },
+    {
+     "experiment": "E2",
+     "outcome": "NOMINALLY_FEASIBLE",
+     "tried": 480,
+     "worked": 65,
+     "failed_by": {
+      "too_late": 128,
+      "no_engine": 0,
+      "propellant": 0,
+      "burn_limit": 14,
+      "orbit_limit": 0,
+      "goal_not_met": 273
+     },
+     "listed": 3,
+     "robust": 0,
+     "nominal": 3,
+     "rejected_new_encounter": 0,
+     "proposal": {
+      "burn_start_s": -10799.0,
+      "dv_m_s": 0.0671975028397766,
+      "direction": "-T",
+      "propellant_g": 0.9136296881040451,
+      "miss_km": 2.006766544898946,
+      "pc": null,
+      "difference_m": 0.0005970434697744054
+     },
+     "last_burn_s": -4527.347826086957,
+     "decision_by_s": -4527.347826086957,
+     "runtime_s": 1.12,
+     "complete_model": {
+      "status": "NOT_FEASIBLE",
+      "fails": [
+       "Enough time"
+      ],
+      "fraction": null
+     }
+    },
+    {
+     "experiment": "E3",
+     "outcome": "NOMINALLY_FEASIBLE",
+     "tried": 480,
+     "worked": 138,
+     "failed_by": {
+      "too_late": 128,
+      "no_engine": 0,
+      "propellant": 0,
+      "burn_limit": 14,
+      "orbit_limit": 0,
+      "goal_not_met": 200
+     },
+     "listed": 3,
+     "robust": 0,
+     "nominal": 3,
+     "rejected_new_encounter": 0,
+     "proposal": {
+      "burn_start_s": -10799.0,
+      "dv_m_s": 0.02720728743728056,
+      "direction": "-T",
+      "propellant_g": 0.3699158193759544,
+      "miss_km": 0.824053568826606,
+      "pc": 2.9323113177215786e-06,
+      "difference_m": 0.0006994148419314783
+     },
+     "last_burn_s": -1774.122529644269,
+     "decision_by_s": -1774.122529644269,
+     "runtime_s": 0.93,
+     "complete_model": {
+      "status": "NOT_FEASIBLE",
+      "fails": [
+       "Enough time",
+       "Risk low enough"
+      ],
+      "fraction": null
+     }
+    },
+    {
+     "experiment": "E4",
+     "outcome": "ROBUSTLY_FEASIBLE",
+     "tried": 480,
+     "worked": 138,
+     "failed_by": {
+      "too_late": 128,
+      "no_engine": 0,
+      "propellant": 0,
+      "burn_limit": 14,
+      "orbit_limit": 0,
+      "goal_not_met": 200
+     },
+     "listed": 5,
+     "robust": 2,
+     "nominal": 3,
+     "rejected_new_encounter": 0,
+     "proposal": {
+      "burn_start_s": -10799.0,
+      "dv_m_s": 0.029928016181008616,
+      "direction": "-T",
+      "propellant_g": 0.40690736369253244,
+      "miss_km": 0.905662386866411,
+      "pc": 7.298933969065593e-07,
+      "difference_m": 0.0006798411611441679
+     },
+     "last_burn_s": -1774.122529644269,
+     "decision_by_s": -1774.122529644269,
+     "runtime_s": 2.19,
+     "complete_model": {
+      "status": "NOT_FEASIBLE",
+      "fails": [
+       "Enough time",
+       "Risk low enough"
+      ],
+      "fraction": null
+     }
+    },
+    {
+     "experiment": "E5",
+     "outcome": "NO_FEASIBLE_RESPONSE",
+     "tried": 480,
+     "worked": 0,
+     "failed_by": {
+      "too_late": 462,
+      "no_engine": 0,
+      "propellant": 0,
+      "burn_limit": 0,
+      "orbit_limit": 0,
+      "goal_not_met": 18
+     },
+     "listed": 1,
+     "robust": 0,
+     "nominal": 0,
+     "rejected_new_encounter": 0,
+     "proposal": null,
+     "last_burn_s": null,
+     "decision_by_s": null,
+     "runtime_s": 0.42,
+     "complete_model": null
+    },
+    {
+     "experiment": "E6",
+     "outcome": "NO_FEASIBLE_RESPONSE",
+     "tried": 480,
+     "worked": 0,
+     "failed_by": {
+      "too_late": 462,
+      "no_engine": 0,
+      "propellant": 0,
+      "burn_limit": 0,
+      "orbit_limit": 0,
+      "goal_not_met": 18
+     },
+     "listed": 1,
+     "robust": 0,
+     "nominal": 0,
+     "rejected_new_encounter": 0,
+     "proposal": null,
+     "last_burn_s": null,
+     "decision_by_s": null,
+     "runtime_s": 0.93,
+     "complete_model": null
+    },
+    {
+     "experiment": "E7",
+     "outcome": "NO_FEASIBLE_RESPONSE",
+     "tried": 480,
+     "worked": 0,
+     "failed_by": {
+      "too_late": 462,
+      "no_engine": 0,
+      "propellant": 0,
+      "burn_limit": 0,
+      "orbit_limit": 0,
+      "goal_not_met": 18
+     },
+     "listed": 1,
+     "robust": 0,
+     "nominal": 0,
+     "rejected_new_encounter": 0,
+     "proposal": null,
+     "last_burn_s": null,
+     "decision_by_s": null,
+     "runtime_s": 1.03,
+     "complete_model": null
+    }
+   ]
+  },
+  {
+   "scenario": 3,
+   "hours": 3.0,
+   "spacecraft": "SYN-ELEC",
+   "miss_km": 0.3,
+   "crossing_deg": 120.0,
+   "planted_object": false,
+   "pc_without_response": 1.752650167440069e-12,
+   "results": [
+    {
+     "experiment": "E0",
+     "outcome": "NOMINALLY_FEASIBLE",
+     "tried": 1440,
+     "worked": 129,
+     "failed_by": {
+      "too_late": 0,
+      "no_engine": 0,
+      "propellant": 0,
+      "burn_limit": 0,
+      "orbit_limit": 0,
+      "goal_not_met": 1311
+     },
+     "listed": 3,
+     "robust": 0,
+     "nominal": 3,
+     "rejected_new_encounter": 0,
+     "proposal": {
+      "burn_start_s": -10799.0,
+      "dv_m_s": 0.11274437333367969,
+      "direction": "-T",
+      "propellant_g": 1.5328909977130323,
+      "miss_km": 2.0015049462746863,
+      "pc": null,
+      "difference_m": 0.0003976345279710358
+     },
+     "last_burn_s": -1365.264822134387,
+     "decision_by_s": -1365.264822134387,
+     "runtime_s": 0.5,
+     "complete_model": {
+      "status": "NOT_FEASIBLE",
+      "fails": [
+       "Enough time"
+      ],
+      "fraction": null
+     }
+    },
+    {
+     "experiment": "E1",
+     "outcome": "NOMINALLY_FEASIBLE",
+     "tried": 480,
+     "worked": 48,
+     "failed_by": {
+      "too_late": 0,
+      "no_engine": 0,
+      "propellant": 0,
+      "burn_limit": 96,
+      "orbit_limit": 0,
+      "goal_not_met": 336
+     },
+     "listed": 3,
+     "robust": 0,
+     "nominal": 3,
+     "rejected_new_encounter": 0,
+     "proposal": {
+      "burn_start_s": -10799.0,
+      "dv_m_s": 0.11274437333367969,
+      "direction": "-T",
+      "propellant_g": 1.5328909977130323,
+      "miss_km": 2.0015049462746863,
+      "pc": null,
+      "difference_m": 0.0003976345279710358
+     },
+     "last_burn_s": -2944.4308300395255,
+     "decision_by_s": -2944.4308300395255,
+     "runtime_s": 0.43,
+     "complete_model": {
+      "status": "NOT_FEASIBLE",
+      "fails": [
+       "Enough time"
+      ],
+      "fraction": null
+     }
+    },
+    {
+     "experiment": "E2",
+     "outcome": "NOMINALLY_FEASIBLE",
+     "tried": 480,
+     "worked": 31,
+     "failed_by": {
+      "too_late": 128,
+      "no_engine": 0,
+      "propellant": 0,
+      "burn_limit": 14,
+      "orbit_limit": 0,
+      "goal_not_met": 307
+     },
+     "listed": 3,
+     "robust": 0,
+     "nominal": 3,
+     "rejected_new_encounter": 0,
+     "proposal": {
+      "burn_start_s": -10799.0,
+      "dv_m_s": 0.11631089708882193,
+      "direction": "-T",
+      "propellant_g": 1.5813818481369424,
+      "miss_km": 2.0064478288945318,
+      "pc": null,
+      "difference_m": 0.00032722991294420467
+     },
+     "last_burn_s": -5521.359683794466,
+     "decision_by_s": -5521.359683794466,
+     "runtime_s": 1.18,
+     "complete_model": {
+      "status": "NOT_FEASIBLE",
+      "fails": [
+       "Enough time"
+      ],
+      "fraction": null
+     }
+    },
+    {
+     "experiment": "E3",
+     "outcome": "NO_RESPONSE_NEEDED",
+     "tried": 480,
+     "worked": 328,
+     "failed_by": {
+      "too_late": 128,
+      "no_engine": 0,
+      "propellant": 0,
+      "burn_limit": 14,
+      "orbit_limit": 0,
+      "goal_not_met": 10
+     },
+     "listed": 0,
+     "robust": 0,
+     "nominal": 0,
+     "rejected_new_encounter": 0,
+     "proposal": null,
+     "last_burn_s": -367.501976284585,
+     "decision_by_s": -367.501976284585,
+     "runtime_s": 0.34,
+     "complete_model": null
+    },
+    {
+     "experiment": "E4",
+     "outcome": "NO_RESPONSE_NEEDED",
+     "tried": 480,
+     "worked": 328,
+     "failed_by": {
+      "too_late": 128,
+      "no_engine": 0,
+      "propellant": 0,
+      "burn_limit": 14,
+      "orbit_limit": 0,
+      "goal_not_met": 10
+     },
+     "listed": 0,
+     "robust": 0,
+     "nominal": 0,
+     "rejected_new_encounter": 0,
+     "proposal": null,
+     "last_burn_s": -367.501976284585,
+     "decision_by_s": -367.501976284585,
+     "runtime_s": 0.28,
+     "complete_model": null
+    },
+    {
+     "experiment": "E5",
+     "outcome": "NO_RESPONSE_NEEDED",
+     "tried": 480,
+     "worked": 18,
+     "failed_by": {
+      "too_late": 462,
+      "no_engine": 0,
+      "propellant": 0,
+      "burn_limit": 0,
+      "orbit_limit": 0,
+      "goal_not_met": 0
+     },
+     "listed": 0,
+     "robust": 0,
+     "nominal": 0,
+     "rejected_new_encounter": 0,
+     "proposal": null,
+     "last_burn_s": -367.501976284585,
+     "decision_by_s": -7267.501976284585,
+     "runtime_s": 0.33,
+     "complete_model": null
+    },
+    {
+     "experiment": "E6",
+     "outcome": "NO_RESPONSE_NEEDED",
+     "tried": 480,
+     "worked": 18,
+     "failed_by": {
+      "too_late": 462,
+      "no_engine": 0,
+      "propellant": 0,
+      "burn_limit": 0,
+      "orbit_limit": 0,
+      "goal_not_met": 0
+     },
+     "listed": 0,
+     "robust": 0,
+     "nominal": 0,
+     "rejected_new_encounter": 0,
+     "proposal": null,
+     "last_burn_s": -367.501976284585,
+     "decision_by_s": -7267.501976284585,
+     "runtime_s": 0.31,
+     "complete_model": null
+    },
+    {
+     "experiment": "E7",
+     "outcome": "NO_RESPONSE_NEEDED",
+     "tried": 480,
+     "worked": 2,
+     "failed_by": {
+      "too_late": 462,
+      "no_engine": 0,
+      "propellant": 0,
+      "burn_limit": 0,
+      "orbit_limit": 0,
+      "goal_not_met": 16
+     },
+     "listed": 0,
+     "robust": 0,
+     "nominal": 0,
+     "rejected_new_encounter": 0,
+     "proposal": null,
+     "last_burn_s": -1005.1699604743084,
+     "decision_by_s": -7905.169960474308,
+     "runtime_s": 0.41,
+     "complete_model": null
+    }
+   ]
+  },
+  {
+   "scenario": 4,
+   "hours": 3.0,
+   "spacecraft": "SYN-LOW",
+   "miss_km": 0.05,
+   "crossing_deg": 60.0,
+   "planted_object": true,
+   "pc_without_response": 0.00255797242176842,
+   "results": [
+    {
+     "experiment": "E0",
+     "outcome": "NOMINALLY_FEASIBLE",
+     "tried": 1440,
+     "worked": 189,
+     "failed_by": {
+      "too_late": 0,
+      "no_engine": 0,
+      "propellant": 0,
+      "burn_limit": 0,
+      "orbit_limit": 0,
+      "goal_not_met": 1251
+     },
+     "listed": 3,
+     "robust": 0,
+     "nominal": 3,
+     "rejected_new_encounter": 0,
+     "proposal": {
+      "burn_start_s": -10799.0,
+      "dv_m_s": 0.06653763970362916,
+      "direction": "-T",
+      "propellant_g": 15.420105392516259,
+      "miss_km": 2.014563641922258,
+      "pc": null,
+      "difference_m": 0.0006987341554243187
+     },
+     "last_burn_s": -1451.5375494071143,
+     "decision_by_s": -1451.5375494071143,
+     "runtime_s": 0.47,
+     "complete_model": {
+      "status": "NOT_FEASIBLE",
+      "fails": [
+       "Enough time"
+      ],
+      "fraction": null
+     }
+    },
+    {
+     "experiment": "E1",
+     "outcome": "NOMINALLY_FEASIBLE",
+     "tried": 1440,
+     "worked": 12,
+     "failed_by": {
+      "too_late": 0,
+      "no_engine": 0,
+      "propellant": 576,
+      "burn_limit": 0,
+      "orbit_limit": 0,
+      "goal_not_met": 852
+     },
+     "listed": 3,
+     "robust": 0,
+     "nominal": 3,
+     "rejected_new_encounter": 0,
+     "proposal": {
+      "burn_start_s": -10799.0,
+      "dv_m_s": 0.06653763970362916,
+      "direction": "-T",
+      "propellant_g": 15.420105392516259,
+      "miss_km": 2.014563641922258,
+      "pc": null,
+      "difference_m": 0.0006987341554243187
+     },
+     "last_burn_s": -8334.600790513834,
+     "decision_by_s": -8334.600790513834,
+     "runtime_s": 0.96,
+     "complete_model": {
+      "status": "NOT_FEASIBLE",
+      "fails": [
+       "Enough time"
+      ],
+      "fraction": null
+     }
+    },
+    {
+     "experiment": "E2",
+     "outcome": "NOMINALLY_FEASIBLE",
+     "tried": 1440,
+     "worked": 12,
+     "failed_by": {
+      "too_late": 0,
+      "no_engine": 0,
+      "propellant": 576,
+      "burn_limit": 0,
+      "orbit_limit": 0,
+      "goal_not_met": 852
+     },
+     "listed": 3,
+     "robust": 0,
+     "nominal": 3,
+     "rejected_new_encounter": 0,
+     "proposal": {
+      "burn_start_s": -10799.0,
+      "dv_m_s": 0.06653763970362916,
+      "direction": "-T",
+      "propellant_g": 15.420105392516259,
+      "miss_km": 2.014562271997053,
+      "pc": null,
+      "difference_m": 0.0006976151984972034
+     },
+     "last_burn_s": -8334.600790513834,
+     "decision_by_s": -8334.600790513834,
+     "runtime_s": 1.12,
+     "complete_model": {
+      "status": "NOT_FEASIBLE",
+      "fails": [
+       "Enough time"
+      ],
+      "fraction": null
+     }
+    },
+    {
+     "experiment": "E3",
+     "outcome": "NOMINALLY_FEASIBLE",
+     "tried": 1440,
+     "worked": 77,
+     "failed_by": {
+      "too_late": 0,
+      "no_engine": 0,
+      "propellant": 576,
+      "burn_limit": 0,
+      "orbit_limit": 0,
+      "goal_not_met": 787
+     },
+     "listed": 3,
+     "robust": 0,
+     "nominal": 3,
+     "rejected_new_encounter": 0,
+     "proposal": {
+      "burn_start_s": -10799.0,
+      "dv_m_s": 0.02781715442073499,
+      "direction": "-T",
+      "propellant_g": 6.44668647664659,
+      "miss_km": 0.8439373987630504,
+      "pc": 2.7416295855455394e-06,
+      "difference_m": 0.0006968645487326341
+     },
+     "last_burn_s": -1166.462450592885,
+     "decision_by_s": -1166.462450592885,
+     "runtime_s": 1.05,
+     "complete_model": {
+      "status": "NOT_FEASIBLE",
+      "fails": [
+       "Enough time",
+       "Risk low enough",
+       "No new encounter"
+      ],
+      "fraction": null
+     }
+    },
+    {
+     "experiment": "E4",
+     "outcome": "ROBUSTLY_FEASIBLE",
+     "tried": 1440,
+     "worked": 77,
+     "failed_by": {
+      "too_late": 0,
+      "no_engine": 0,
+      "propellant": 576,
+      "burn_limit": 0,
+      "orbit_limit": 0,
+      "goal_not_met": 787
+     },
+     "listed": 6,
+     "robust": 3,
+     "nominal": 3,
+     "rejected_new_encounter": 0,
+     "proposal": {
+      "burn_start_s": -10799.0,
+      "dv_m_s": 0.03059886986280849,
+      "direction": "-T",
+      "propellant_g": 7.091350552712594,
+      "miss_km": 0.9279650208481786,
+      "pc": 6.77199586058763e-07,
+      "difference_m": 0.00069720682827068
+     },
+     "last_burn_s": -1166.462450592885,
+     "decision_by_s": -1166.462450592885,
+     "runtime_s": 1.91,
+     "complete_model": {
+      "status": "NOT_FEASIBLE",
+      "fails": [
+       "Enough time",
+       "Risk low enough",
+       "No new encounter"
+      ],
+      "fraction": null
+     }
+    },
+    {
+     "experiment": "E5",
+     "outcome": "ROBUSTLY_FEASIBLE",
+     "tried": 1440,
+     "worked": 1,
+     "failed_by": {
+      "too_late": 1260,
+      "no_engine": 0,
+      "propellant": 72,
+      "burn_limit": 0,
+      "orbit_limit": 0,
+      "goal_not_met": 107
+     },
+     "listed": 4,
+     "robust": 2,
+     "nominal": 2,
+     "rejected_new_encounter": 0,
+     "proposal": {
+      "burn_start_s": -1267.739130434782,
+      "dv_m_s": 0.09061179046828413,
+      "direction": "-T",
+      "propellant_g": 20.999175346703147,
+      "miss_km": 0.18599708800536133,
+      "pc": 9.84209611887852e-07,
+      "difference_m": 9.593098038163106e-06
+     },
+     "last_burn_s": -1166.462450592885,
+     "decision_by_s": -8066.462450592885,
+     "runtime_s": 1.1,
+     "complete_model": {
+      "status": "NOT_FEASIBLE",
+      "fails": [
+       "Risk low enough",
+       "No new encounter"
+      ],
+      "fraction": null
+     }
+    },
+    {
+     "experiment": "E6",
+     "outcome": "NO_FEASIBLE_RESPONSE",
+     "tried": 1440,
+     "worked": 1,
+     "failed_by": {
+      "too_late": 1260,
+      "no_engine": 0,
+      "propellant": 72,
+      "burn_limit": 0,
+      "orbit_limit": 0,
+      "goal_not_met": 107
+     },
+     "listed": 4,
+     "robust": 0,
+     "nominal": 0,
+     "rejected_new_encounter": 4,
+     "proposal": null,
+     "last_burn_s": -1166.462450592885,
+     "decision_by_s": -8066.462450592885,
+     "runtime_s": 2.36,
+     "complete_model": null
+    },
+    {
+     "experiment": "E7",
+     "outcome": "NO_FEASIBLE_RESPONSE",
+     "tried": 1440,
+     "worked": 0,
+     "failed_by": {
+      "too_late": 1260,
+      "no_engine": 0,
+      "propellant": 72,
+      "burn_limit": 0,
+      "orbit_limit": 0,
+      "goal_not_met": 108
+     },
+     "listed": 1,
+     "robust": 0,
+     "nominal": 0,
+     "rejected_new_encounter": 0,
+     "proposal": null,
+     "last_burn_s": null,
+     "decision_by_s": null,
+     "runtime_s": 1.07,
+     "complete_model": null
+    }
+   ]
+  },
+  {
+   "scenario": 5,
+   "hours": 3.0,
+   "spacecraft": "SYN-LOW",
+   "miss_km": 0.3,
+   "crossing_deg": 120.0,
+   "planted_object": false,
+   "pc_without_response": 1.752650167440069e-12,
+   "results": [
+    {
+     "experiment": "E0",
+     "outcome": "NOMINALLY_FEASIBLE",
+     "tried": 1440,
+     "worked": 129,
+     "failed_by": {
+      "too_late": 0,
+      "no_engine": 0,
+      "propellant": 0,
+      "burn_limit": 0,
+      "orbit_limit": 0,
+      "goal_not_met": 1311
+     },
+     "listed": 3,
+     "robust": 0,
+     "nominal": 3,
+     "rejected_new_encounter": 0,
+     "proposal": {
+      "burn_start_s": -10799.0,
+      "dv_m_s": 0.11274437333367969,
+      "direction": "-T",
+      "propellant_g": 26.128241248146722,
+      "miss_km": 2.0015049462746863,
+      "pc": null,
+      "difference_m": 0.0003976345279710358
+     },
+     "last_burn_s": -1365.264822134387,
+     "decision_by_s": -1365.264822134387,
+     "runtime_s": 0.54,
+     "complete_model": {
+      "status": "NOT_FEASIBLE",
+      "fails": [
+       "Enough time"
+      ],
+      "fraction": null
+     }
+    },
+    {
+     "experiment": "E1",
+     "outcome": "NO_FEASIBLE_RESPONSE",
+     "tried": 1440,
+     "worked": 0,
+     "failed_by": {
+      "too_late": 0,
+      "no_engine": 0,
+      "propellant": 576,
+      "burn_limit": 0,
+      "orbit_limit": 0,
+      "goal_not_met": 864
+     },
+     "listed": 1,
+     "robust": 0,
+     "nominal": 0,
+     "rejected_new_encounter": 0,
+     "proposal": null,
+     "last_burn_s": null,
+     "decision_by_s": null,
+     "runtime_s": 0.46,
+     "complete_model": null
+    },
+    {
+     "experiment": "E2",
+     "outcome": "NO_FEASIBLE_RESPONSE",
+     "tried": 1440,
+     "worked": 0,
+     "failed_by": {
+      "too_late": 0,
+      "no_engine": 0,
+      "propellant": 576,
+      "burn_limit": 0,
+      "orbit_limit": 0,
+      "goal_not_met": 864
+     },
+     "listed": 1,
+     "robust": 0,
+     "nominal": 0,
+     "rejected_new_encounter": 0,
+     "proposal": null,
+     "last_burn_s": null,
+     "decision_by_s": null,
+     "runtime_s": 0.44,
+     "complete_model": null
+    },
+    {
+     "experiment": "E3",
+     "outcome": "NO_RESPONSE_NEEDED",
+     "tried": 1440,
+     "worked": 854,
+     "failed_by": {
+      "too_late": 0,
+      "no_engine": 0,
+      "propellant": 576,
+      "burn_limit": 0,
+      "orbit_limit": 0,
+      "goal_not_met": 10
+     },
+     "listed": 0,
+     "robust": 0,
+     "nominal": 0,
+     "rejected_new_encounter": 0,
+     "proposal": null,
+     "last_burn_s": -300.495867768595,
+     "decision_by_s": -300.495867768595,
+     "runtime_s": 0.69,
+     "complete_model": null
+    },
+    {
+     "experiment": "E4",
+     "outcome": "NO_RESPONSE_NEEDED",
+     "tried": 1440,
+     "worked": 854,
+     "failed_by": {
+      "too_late": 0,
+      "no_engine": 0,
+      "propellant": 576,
+      "burn_limit": 0,
+      "orbit_limit": 0,
+      "goal_not_met": 10
+     },
+     "listed": 0,
+     "robust": 0,
+     "nominal": 0,
+     "rejected_new_encounter": 0,
+     "proposal": null,
+     "last_burn_s": -300.495867768595,
+     "decision_by_s": -300.495867768595,
+     "runtime_s": 0.76,
+     "complete_model": null
+    },
+    {
+     "experiment": "E5",
+     "outcome": "NO_RESPONSE_NEEDED",
+     "tried": 1440,
+     "worked": 107,
+     "failed_by": {
+      "too_late": 1260,
+      "no_engine": 0,
+      "propellant": 72,
+      "burn_limit": 0,
+      "orbit_limit": 0,
+      "goal_not_met": 1
+     },
+     "listed": 0,
+     "robust": 0,
+     "nominal": 0,
+     "rejected_new_encounter": 0,
+     "proposal": null,
+     "last_burn_s": -300.495867768595,
+     "decision_by_s": -7200.495867768595,
+     "runtime_s": 0.74,
+     "complete_model": null
+    },
+    {
+     "experiment": "E6",
+     "outcome": "NO_RESPONSE_NEEDED",
+     "tried": 1440,
+     "worked": 107,
+     "failed_by": {
+      "too_late": 1260,
+      "no_engine": 0,
+      "propellant": 72,
+      "burn_limit": 0,
+      "orbit_limit": 0,
+      "goal_not_met": 1
+     },
+     "listed": 0,
+     "robust": 0,
+     "nominal": 0,
+     "rejected_new_encounter": 0,
+     "proposal": null,
+     "last_burn_s": -300.495867768595,
+     "decision_by_s": -7200.495867768595,
+     "runtime_s": 0.72,
+     "complete_model": null
+    },
+    {
+     "experiment": "E7",
+     "outcome": "NO_RESPONSE_NEEDED",
+     "tried": 1440,
+     "worked": 12,
+     "failed_by": {
+      "too_late": 1260,
+      "no_engine": 0,
+      "propellant": 72,
+      "burn_limit": 0,
+      "orbit_limit": 0,
+      "goal_not_met": 96
+     },
+     "listed": 0,
+     "robust": 0,
+     "nominal": 0,
+     "rejected_new_encounter": 0,
+     "proposal": null,
+     "last_burn_s": -302.4793388429752,
+     "decision_by_s": -7202.479338842975,
+     "runtime_s": 0.74,
+     "complete_model": null
+    }
+   ]
+  },
+  {
+   "scenario": 6,
+   "hours": 8.0,
+   "spacecraft": "SYN-CHEM",
+   "miss_km": 0.05,
+   "crossing_deg": 60.0,
+   "planted_object": false,
+   "pc_without_response": 0.00255797242176842,
+   "results": [
+    {
+     "experiment": "E0",
+     "outcome": "NOMINALLY_FEASIBLE",
+     "tried": 1440,
+     "worked": 264,
+     "failed_by": {
+      "too_late": 0,
+      "no_engine": 0,
+      "propellant": 0,
+      "burn_limit": 0,
+      "orbit_limit": 0,
+      "goal_not_met": 1176
+     },
+     "listed": 3,
+     "robust": 0,
+     "nominal": 3,
+     "rejected_new_encounter": 0,
+     "proposal": {
+      "burn_start_s": -28799.0,
+      "dv_m_s": 0.026800709448310943,
+      "direction": "+T",
+      "propellant_g": 6.2111245906493195,
+      "miss_km": 2.0011053656582205,
+      "pc": null,
+      "difference_m": 0.0013523891855271586
+     },
+     "last_burn_s": -1453.414660438375,
+     "decision_by_s": -1453.414660438375,
+     "runtime_s": 1.0,
+     "complete_model": {
+      "status": "NOT_FEASIBLE",
+      "fails": [
+       "Enough time"
+      ],
+      "fraction": null
+     }
+    },
+    {
+     "experiment": "E1",
+     "outcome": "NOMINALLY_FEASIBLE",
+     "tried": 1440,
+     "worked": 264,
+     "failed_by": {
+      "too_late": 0,
+      "no_engine": 0,
+      "propellant": 0,
+      "burn_limit": 0,
+      "orbit_limit": 0,
+      "goal_not_met": 1176
+     },
+     "listed": 3,
+     "robust": 0,
+     "nominal": 3,
+     "rejected_new_encounter": 0,
+     "proposal": {
+      "burn_start_s": -28799.0,
+      "dv_m_s": 0.026800709448310943,
+      "direction": "+T",
+      "propellant_g": 6.2111245906493195,
+      "miss_km": 2.0011053656582205,
+      "pc": null,
+      "difference_m": 0.0013523891855271586
+     },
+     "last_burn_s": -1453.414660438375,
+     "decision_by_s": -1453.414660438375,
+     "runtime_s": 1.45,
+     "complete_model": {
+      "status": "NOT_FEASIBLE",
+      "fails": [
+       "Enough time"
+      ],
+      "fraction": null
+     }
+    },
+    {
+     "experiment": "E2",
+     "outcome": "NOMINALLY_FEASIBLE",
+     "tried": 1440,
+     "worked": 264,
+     "failed_by": {
+      "too_late": 0,
+      "no_engine": 0,
+      "propellant": 0,
+      "burn_limit": 0,
+      "orbit_limit": 0,
+      "goal_not_met": 1176
+     },
+     "listed": 3,
+     "robust": 0,
+     "nominal": 3,
+     "rejected_new_encounter": 0,
+     "proposal": {
+      "burn_start_s": -28799.0,
+      "dv_m_s": 0.026800709448310943,
+      "direction": "+T",
+      "propellant_g": 6.2111245906493195,
+      "miss_km": 2.0011127202879857,
+      "pc": null,
+      "difference_m": 0.0013516279508962725
+     },
+     "last_burn_s": -1463.6334890406029,
+     "decision_by_s": -1463.6334890406029,
+     "runtime_s": 1.41,
+     "complete_model": {
+      "status": "NOT_FEASIBLE",
+      "fails": [
+       "Enough time"
+      ],
+      "fraction": null
+     }
+    },
+    {
+     "experiment": "E3",
+     "outcome": "NOMINALLY_FEASIBLE",
+     "tried": 1440,
+     "worked": 447,
+     "failed_by": {
+      "too_late": 0,
+      "no_engine": 0,
+      "propellant": 0,
+      "burn_limit": 0,
+      "orbit_limit": 0,
+      "goal_not_met": 993
+     },
+     "listed": 3,
+     "robust": 0,
+     "nominal": 3,
+     "rejected_new_encounter": 0,
+     "proposal": {
+      "burn_start_s": -28799.0,
+      "dv_m_s": 0.011603446362366779,
+      "direction": "+T",
+      "propellant_g": 2.6891342190249468,
+      "miss_km": 0.8675497805174985,
+      "pc": 2.7674966939732433e-06,
+      "difference_m": 0.001351326549992038
+     },
+     "last_burn_s": -313.88429752066116,
+     "decision_by_s": -313.88429752066116,
+     "runtime_s": 1.43,
+     "complete_model": {
+      "status": "NOT_FEASIBLE",
+      "fails": [
+       "Enough time",
+       "Risk low enough"
+      ],
+      "fraction": null
+     }
+    },
+    {
+     "experiment": "E4",
+     "outcome": "ROBUSTLY_FEASIBLE",
+     "tried": 1440,
+     "worked": 447,
+     "failed_by": {
+      "too_late": 0,
+      "no_engine": 0,
+      "propellant": 0,
+      "burn_limit": 0,
+      "orbit_limit": 0,
+      "goal_not_met": 993
+     },
+     "listed": 6,
+     "robust": 3,
+     "nominal": 3,
+     "rejected_new_encounter": 0,
+     "proposal": {
+      "burn_start_s": -28799.0,
+      "dv_m_s": 0.012763790998603457,
+      "direction": "+T",
+      "propellant_g": 2.9580468454692976,
+      "miss_km": 0.9540305820791839,
+      "pc": 6.594521745354273e-07,
+      "difference_m": 0.0013523432962347925
+     },
+     "last_burn_s": -313.88429752066116,
+     "decision_by_s": -313.88429752066116,
+     "runtime_s": 2.81,
+     "complete_model": {
+      "status": "NOT_FEASIBLE",
+      "fails": [
+       "Enough time",
+       "Risk low enough"
+      ],
+      "fraction": null
+     }
+    },
+    {
+     "experiment": "E5",
+     "outcome": "ROBUSTLY_FEASIBLE",
+     "tried": 1440,
+     "worked": 277,
+     "failed_by": {
+      "too_late": 480,
+      "no_engine": 0,
+      "propellant": 0,
+      "burn_limit": 0,
+      "orbit_limit": 0,
+      "goal_not_met": 683
+     },
+     "listed": 6,
+     "robust": 3,
+     "nominal": 3,
+     "rejected_new_encounter": 0,
+     "proposal": {
+      "burn_start_s": -18907.17391304348,
+      "dv_m_s": 0.018523503590410807,
+      "direction": "-T",
+      "propellant_g": 4.292871783051488,
+      "miss_km": 0.8588334912572617,
+      "pc": 7.509446986689793e-07,
+      "difference_m": 0.0009090503979569675
+     },
+     "last_burn_s": -313.88429752066116,
+     "decision_by_s": -7213.884297520661,
+     "runtime_s": 2.43,
+     "complete_model": {
+      "status": "NOT_FEASIBLE",
+      "fails": [
+       "Risk low enough"
+      ],
+      "fraction": null
+     }
+    },
+    {
+     "experiment": "E6",
+     "outcome": "ROBUSTLY_FEASIBLE",
+     "tried": 1440,
+     "worked": 277,
+     "failed_by": {
+      "too_late": 480,
+      "no_engine": 0,
+      "propellant": 0,
+      "burn_limit": 0,
+      "orbit_limit": 0,
+      "goal_not_met": 683
+     },
+     "listed": 6,
+     "robust": 3,
+     "nominal": 3,
+     "rejected_new_encounter": 0,
+     "proposal": {
+      "burn_start_s": -18907.17391304348,
+      "dv_m_s": 0.018523503590410807,
+      "direction": "-T",
+      "propellant_g": 4.292871783051488,
+      "miss_km": 0.8588334912572617,
+      "pc": 7.509446986689793e-07,
+      "difference_m": 0.0009090503979569675
+     },
+     "last_burn_s": -313.88429752066116,
+     "decision_by_s": -7213.884297520661,
+     "runtime_s": 4.04,
+     "complete_model": {
+      "status": "NOT_FEASIBLE",
+      "fails": [
+       "Risk low enough"
+      ],
+      "fraction": null
+     }
+    },
+    {
+     "experiment": "E7",
+     "outcome": "ROBUSTLY_FEASIBLE",
+     "tried": 1440,
+     "worked": 216,
+     "failed_by": {
+      "too_late": 480,
+      "no_engine": 0,
+      "propellant": 0,
+      "burn_limit": 0,
+      "orbit_limit": 0,
+      "goal_not_met": 744
+     },
+     "listed": 6,
+     "robust": 3,
+     "nominal": 3,
+     "rejected_new_encounter": 0,
+     "proposal": {
+      "burn_start_s": -18907.17391304348,
+      "dv_m_s": 0.03579012216686973,
+      "direction": "-T",
+      "propellant_g": 8.294423892218905,
+      "miss_km": 1.6549856294334846,
+      "pc": 1.1079812445808919e-15,
+      "difference_m": 0.0009106520899582193
+     },
+     "last_burn_s": -325.2892561983471,
+     "decision_by_s": -7225.289256198347,
+     "runtime_s": 3.92,
+     "complete_model": {
+      "status": "ROBUSTLY_FEASIBLE",
+      "fails": [],
+      "fraction": 1.0
+     }
+    }
+   ]
+  },
+  {
+   "scenario": 7,
+   "hours": 8.0,
+   "spacecraft": "SYN-CHEM",
+   "miss_km": 0.3,
+   "crossing_deg": 120.0,
+   "planted_object": false,
+   "pc_without_response": 1.752650167440069e-12,
+   "results": [
+    {
+     "experiment": "E0",
+     "outcome": "NOMINALLY_FEASIBLE",
+     "tried": 1440,
+     "worked": 196,
+     "failed_by": {
+      "too_late": 0,
+      "no_engine": 0,
+      "propellant": 0,
+      "burn_limit": 0,
+      "orbit_limit": 0,
+      "goal_not_met": 1244
+     },
+     "listed": 3,
+     "robust": 0,
+     "nominal": 3,
+     "rejected_new_encounter": 0,
+     "proposal": {
+      "burn_start_s": -28799.0,
+      "dv_m_s": 0.04608791921448194,
+      "direction": "+T",
+      "propellant_g": 10.68093101730394,
+      "miss_km": 2.009169889364558,
+      "pc": null,
+      "difference_m": 0.000777048753786147
+     },
+     "last_burn_s": -1371.6640316205526,
+     "decision_by_s": -1371.6640316205526,
+     "runtime_s": 1.03,
+     "complete_model": {
+      "status": "NOT_FEASIBLE",
+      "fails": [
+       "Enough time"
+      ],
+      "fraction": null
+     }
+    },
+    {
+     "experiment": "E1",
+     "outcome": "NOMINALLY_FEASIBLE",
+     "tried": 1440,
+     "worked": 196,
+     "failed_by": {
+      "too_late": 0,
+      "no_engine": 0,
+      "propellant": 0,
+      "burn_limit": 0,
+      "orbit_limit": 0,
+      "goal_not_met": 1244
+     },
+     "listed": 3,
+     "robust": 0,
+     "nominal": 3,
+     "rejected_new_encounter": 0,
+     "proposal": {
+      "burn_start_s": -28799.0,
+      "dv_m_s": 0.04608791921448194,
+      "direction": "+T",
+      "propellant_g": 10.68093101730394,
+      "miss_km": 2.009169889364558,
+      "pc": null,
+      "difference_m": 0.000777048753786147
+     },
+     "last_burn_s": -1371.6640316205526,
+     "decision_by_s": -1371.6640316205526,
+     "runtime_s": 1.23,
+     "complete_model": {
+      "status": "NOT_FEASIBLE",
+      "fails": [
+       "Enough time"
+      ],
+      "fraction": null
+     }
+    },
+    {
+     "experiment": "E2",
+     "outcome": "NOMINALLY_FEASIBLE",
+     "tried": 1440,
+     "worked": 196,
+     "failed_by": {
+      "too_late": 0,
+      "no_engine": 0,
+      "propellant": 0,
+      "burn_limit": 0,
+      "orbit_limit": 0,
+      "goal_not_met": 1244
+     },
+     "listed": 3,
+     "robust": 0,
+     "nominal": 3,
+     "rejected_new_encounter": 0,
+     "proposal": {
+      "burn_start_s": -28799.0,
+      "dv_m_s": 0.04608791921448194,
+      "direction": "+T",
+      "propellant_g": 10.68093101730394,
+      "miss_km": 2.0091828800679163,
+      "pc": null,
+      "difference_m": 0.0007759942737273207
+     },
+     "last_burn_s": -1381.8828602227804,
+     "decision_by_s": -1381.8828602227804,
+     "runtime_s": 1.41,
+     "complete_model": {
+      "status": "NOT_FEASIBLE",
+      "fails": [
+       "Enough time"
+      ],
+      "fraction": null
+     }
+    },
+    {
+     "experiment": "E3",
+     "outcome": "NO_RESPONSE_NEEDED",
+     "tried": 1440,
+     "worked": 1401,
+     "failed_by": {
+      "too_late": 0,
+      "no_engine": 0,
+      "propellant": 0,
+      "burn_limit": 0,
+      "orbit_limit": 0,
+      "goal_not_met": 39
+     },
+     "listed": 0,
+     "robust": 0,
+     "nominal": 0,
+     "rejected_new_encounter": 0,
+     "proposal": null,
+     "last_burn_s": -300.495867768595,
+     "decision_by_s": -300.495867768595,
+     "runtime_s": 0.77,
+     "complete_model": null
+    },
+    {
+     "experiment": "E4",
+     "outcome": "NO_RESPONSE_NEEDED",
+     "tried": 1440,
+     "worked": 1401,
+     "failed_by": {
+      "too_late": 0,
+      "no_engine": 0,
+      "propellant": 0,
+      "burn_limit": 0,
+      "orbit_limit": 0,
+      "goal_not_met": 39
+     },
+     "listed": 0,
+     "robust": 0,
+     "nominal": 0,
+     "rejected_new_encounter": 0,
+     "proposal": null,
+     "last_burn_s": -300.495867768595,
+     "decision_by_s": -300.495867768595,
+     "runtime_s": 0.77,
+     "complete_model": null
+    },
+    {
+     "experiment": "E5",
+     "outcome": "NO_RESPONSE_NEEDED",
+     "tried": 1440,
+     "worked": 931,
+     "failed_by": {
+      "too_late": 480,
+      "no_engine": 0,
+      "propellant": 0,
+      "burn_limit": 0,
+      "orbit_limit": 0,
+      "goal_not_met": 29
+     },
+     "listed": 0,
+     "robust": 0,
+     "nominal": 0,
+     "rejected_new_encounter": 0,
+     "proposal": null,
+     "last_burn_s": -300.495867768595,
+     "decision_by_s": -7200.495867768595,
+     "runtime_s": 0.92,
+     "complete_model": null
+    },
+    {
+     "experiment": "E6",
+     "outcome": "NO_RESPONSE_NEEDED",
+     "tried": 1440,
+     "worked": 931,
+     "failed_by": {
+      "too_late": 480,
+      "no_engine": 0,
+      "propellant": 0,
+      "burn_limit": 0,
+      "orbit_limit": 0,
+      "goal_not_met": 29
+     },
+     "listed": 0,
+     "robust": 0,
+     "nominal": 0,
+     "rejected_new_encounter": 0,
+     "proposal": null,
+     "last_burn_s": -300.495867768595,
+     "decision_by_s": -7200.495867768595,
+     "runtime_s": 0.8,
+     "complete_model": null
+    },
+    {
+     "experiment": "E7",
+     "outcome": "NO_RESPONSE_NEEDED",
+     "tried": 1440,
+     "worked": 339,
+     "failed_by": {
+      "too_late": 480,
+      "no_engine": 0,
+      "propellant": 0,
+      "burn_limit": 0,
+      "orbit_limit": 0,
+      "goal_not_met": 621
+     },
+     "listed": 0,
+     "robust": 0,
+     "nominal": 0,
+     "rejected_new_encounter": 0,
+     "proposal": null,
+     "last_burn_s": -302.4793388429752,
+     "decision_by_s": -7202.479338842975,
+     "runtime_s": 0.83,
+     "complete_model": null
+    }
+   ]
+  },
+  {
+   "scenario": 8,
+   "hours": 8.0,
+   "spacecraft": "SYN-ELEC",
+   "miss_km": 0.05,
+   "crossing_deg": 60.0,
+   "planted_object": true,
+   "pc_without_response": 0.00255797242176842,
+   "results": [
+    {
+     "experiment": "E0",
+     "outcome": "NOMINALLY_FEASIBLE",
+     "tried": 1440,
+     "worked": 264,
+     "failed_by": {
+      "too_late": 0,
+      "no_engine": 0,
+      "propellant": 0,
+      "burn_limit": 0,
+      "orbit_limit": 0,
+      "goal_not_met": 1176
+     },
+     "listed": 3,
+     "robust": 0,
+     "nominal": 3,
+     "rejected_new_encounter": 0,
+     "proposal": {
+      "burn_start_s": -28799.0,
+      "dv_m_s": 0.026800709448310943,
+      "direction": "+T",
+      "propellant_g": 0.3643879072923184,
+      "miss_km": 2.0011053656582205,
+      "pc": null,
+      "difference_m": 0.0013523891855271586
+     },
+     "last_burn_s": -1453.414660438375,
+     "decision_by_s": -1453.414660438375,
+     "runtime_s": 0.96,
+     "complete_model": {
+      "status": "NOT_FEASIBLE",
+      "fails": [
+       "Enough time"
+      ],
+      "fraction": null
+     }
+    },
+    {
+     "experiment": "E1",
+     "outcome": "NOMINALLY_FEASIBLE",
+     "tried": 480,
+     "worked": 150,
+     "failed_by": {
+      "too_late": 0,
+      "no_engine": 0,
+      "propellant": 0,
+      "burn_limit": 96,
+      "orbit_limit": 0,
+      "goal_not_met": 234
+     },
+     "listed": 3,
+     "robust": 0,
+     "nominal": 3,
+     "rejected_new_encounter": 0,
+     "proposal": {
+      "burn_start_s": -28799.0,
+      "dv_m_s": 0.026800709448310943,
+      "direction": "+T",
+      "propellant_g": 0.3643879072923184,
+      "miss_km": 2.0011053656582205,
+      "pc": null,
+      "difference_m": 0.0013523891855271586
+     },
+     "last_burn_s": -2526.3916636722943,
+     "decision_by_s": -2526.3916636722943,
+     "runtime_s": 0.76,
+     "complete_model": {
+      "status": "NOT_FEASIBLE",
+      "fails": [
+       "Enough time"
+      ],
+      "fraction": null
+     }
+    },
+    {
+     "experiment": "E2",
+     "outcome": "NOMINALLY_FEASIBLE",
+     "tried": 480,
+     "worked": 144,
+     "failed_by": {
+      "too_late": 58,
+      "no_engine": 0,
+      "propellant": 0,
+      "burn_limit": 62,
+      "orbit_limit": 0,
+      "goal_not_met": 216
+     },
+     "listed": 3,
+     "robust": 0,
+     "nominal": 3,
+     "rejected_new_encounter": 0,
+     "proposal": {
+      "burn_start_s": -28799.0,
+      "dv_m_s": 0.026800709448310943,
+      "direction": "+T",
+      "propellant_g": 0.3643879072923184,
+      "miss_km": 2.0049794549742717,
+      "pc": null,
+      "difference_m": 0.0012880910253976197
+     },
+     "last_burn_s": -4529.282069708946,
+     "decision_by_s": -4529.282069708946,
+     "runtime_s": 1.28,
+     "complete_model": {
+      "status": "NOT_FEASIBLE",
+      "fails": [
+       "Enough time"
+      ],
+      "fraction": null
+     }
+    },
+    {
+     "experiment": "E3",
+     "outcome": "NOMINALLY_FEASIBLE",
+     "tried": 480,
+     "worked": 213,
+     "failed_by": {
+      "too_late": 58,
+      "no_engine": 0,
+      "propellant": 0,
+      "burn_limit": 62,
+      "orbit_limit": 0,
+      "goal_not_met": 147
+     },
+     "listed": 3,
+     "robust": 0,
+     "nominal": 3,
+     "rejected_new_encounter": 0,
+     "proposal": {
+      "burn_start_s": -28799.0,
+      "dv_m_s": 0.011603446362366779,
+      "direction": "+T",
+      "propellant_g": 0.1577629028748362,
+      "miss_km": 0.8682894414495201,
+      "pc": 2.732618033192505e-06,
+      "difference_m": 0.0012947212388869644
+     },
+     "last_burn_s": -1780.4171757096647,
+     "decision_by_s": -1780.4171757096647,
+     "runtime_s": 1.18,
+     "complete_model": {
+      "status": "NOT_FEASIBLE",
+      "fails": [
+       "Enough time",
+       "Risk low enough"
+      ],
+      "fraction": null
+     }
+    },
+    {
+     "experiment": "E4",
+     "outcome": "ROBUSTLY_FEASIBLE",
+     "tried": 480,
+     "worked": 213,
+     "failed_by": {
+      "too_late": 58,
+      "no_engine": 0,
+      "propellant": 0,
+      "burn_limit": 62,
+      "orbit_limit": 0,
+      "goal_not_met": 147
+     },
+     "listed": 5,
+     "robust": 2,
+     "nominal": 3,
+     "rejected_new_encounter": 0,
+     "proposal": {
+      "burn_start_s": -28799.0,
+      "dv_m_s": 0.012763790998603457,
+      "direction": "+T",
+      "propellant_g": 0.1735391863100233,
+      "miss_km": 0.9549249446652289,
+      "pc": 6.486895824266787e-07,
+      "difference_m": 0.0012892115859308717
+     },
+     "last_burn_s": -1780.4171757096647,
+     "decision_by_s": -1780.4171757096647,
+     "runtime_s": 2.99,
+     "complete_model": {
+      "status": "NOT_FEASIBLE",
+      "fails": [
+       "Enough time",
+       "Risk low enough"
+      ],
+      "fraction": null
+     }
+    },
+    {
+     "experiment": "E5",
+     "outcome": "ROBUSTLY_FEASIBLE",
+     "tried": 480,
+     "worked": 118,
+     "failed_by": {
+      "too_late": 218,
+      "no_engine": 0,
+      "propellant": 0,
+      "burn_limit": 30,
+      "orbit_limit": 0,
+      "goal_not_met": 114
+     },
+     "listed": 5,
+     "robust": 2,
+     "nominal": 3,
+     "rejected_new_encounter": 0,
+     "proposal": {
+      "burn_start_s": -18907.17391304348,
+      "dv_m_s": 0.018970739378277385,
+      "direction": "-T",
+      "propellant_g": 0.2579301072280771,
+      "miss_km": 0.8715228364021325,
+      "pc": 7.206961899371309e-07,
+      "difference_m": 0.0009514151371181612
+     },
+     "last_burn_s": -1780.4171757096647,
+     "decision_by_s": -8680.417175709665,
+     "runtime_s": 2.54,
+     "complete_model": {
+      "status": "NOT_FEASIBLE",
+      "fails": [
+       "Risk low enough",
+       "No new encounter"
+      ],
+      "fraction": null
+     }
+    },
+    {
+     "experiment": "E6",
+     "outcome": "ROBUSTLY_FEASIBLE",
+     "tried": 480,
+     "worked": 118,
+     "failed_by": {
+      "too_late": 218,
+      "no_engine": 0,
+      "propellant": 0,
+      "burn_limit": 30,
+      "orbit_limit": 0,
+      "goal_not_met": 114
+     },
+     "listed": 9,
+     "robust": 4,
+     "nominal": 0,
+     "rejected_new_encounter": 5,
+     "proposal": {
+      "burn_start_s": -18907.17391304348,
+      "dv_m_s": 0.029240177382128654,
+      "direction": "+T",
+      "propellant_g": 0.39755537750707504,
+      "miss_km": 1.331065455110992,
+      "pc": 4.618290842843278e-10,
+      "difference_m": 0.0009007925099169256
+     },
+     "last_burn_s": -1780.4171757096647,
+     "decision_by_s": -8680.417175709665,
+     "runtime_s": 7.39,
+     "complete_model": {
+      "status": "NOT_FEASIBLE",
+      "fails": [
+       "Risk low enough"
+      ],
+      "fraction": null
+     }
+    },
+    {
+     "experiment": "E7",
+     "outcome": "ROBUSTLY_FEASIBLE",
+     "tried": 480,
+     "worked": 88,
+     "failed_by": {
+      "too_late": 218,
+      "no_engine": 0,
+      "propellant": 0,
+      "burn_limit": 30,
+      "orbit_limit": 0,
+      "goal_not_met": 144
+     },
+     "listed": 10,
+     "robust": 4,
+     "nominal": 0,
+     "rejected_new_encounter": 6,
+     "proposal": {
+      "burn_start_s": -18907.17391304348,
+      "dv_m_s": 0.05268051384453322,
+      "direction": "+T",
+      "propellant_g": 0.7162543717909031,
+      "miss_km": 2.3811725901749337,
+      "pc": 1.3283052857946736e-25,
+      "difference_m": 0.000848986680956898
+     },
+     "last_burn_s": -2567.2669780812053,
+     "decision_by_s": -9467.266978081205,
+     "runtime_s": 7.61,
+     "complete_model": {
+      "status": "ROBUSTLY_FEASIBLE",
+      "fails": [],
+      "fraction": 1.0
+     }
+    }
+   ]
+  },
+  {
+   "scenario": 9,
+   "hours": 8.0,
+   "spacecraft": "SYN-ELEC",
+   "miss_km": 0.3,
+   "crossing_deg": 120.0,
+   "planted_object": false,
+   "pc_without_response": 1.752650167440069e-12,
+   "results": [
+    {
+     "experiment": "E0",
+     "outcome": "NOMINALLY_FEASIBLE",
+     "tried": 1440,
+     "worked": 196,
+     "failed_by": {
+      "too_late": 0,
+      "no_engine": 0,
+      "propellant": 0,
+      "burn_limit": 0,
+      "orbit_limit": 0,
+      "goal_not_met": 1244
+     },
+     "listed": 3,
+     "robust": 0,
+     "nominal": 3,
+     "rejected_new_encounter": 0,
+     "proposal": {
+      "burn_start_s": -28799.0,
+      "dv_m_s": 0.04608791921448194,
+      "direction": "+T",
+      "propellant_g": 0.6266203309790441,
+      "miss_km": 2.009169889364558,
+      "pc": null,
+      "difference_m": 0.000777048753786147
+     },
+     "last_burn_s": -1371.6640316205526,
+     "decision_by_s": -1371.6640316205526,
+     "runtime_s": 0.89,
+     "complete_model": {
+      "status": "NOT_FEASIBLE",
+      "fails": [
+       "Enough time"
+      ],
+      "fraction": null
+     }
+    },
+    {
+     "experiment": "E1",
+     "outcome": "NOMINALLY_FEASIBLE",
+     "tried": 480,
+     "worked": 107,
+     "failed_by": {
+      "too_late": 0,
+      "no_engine": 0,
+      "propellant": 0,
+      "burn_limit": 96,
+      "orbit_limit": 0,
+      "goal_not_met": 277
+     },
+     "listed": 3,
+     "robust": 0,
+     "nominal": 3,
+     "rejected_new_encounter": 0,
+     "proposal": {
+      "burn_start_s": -28799.0,
+      "dv_m_s": 0.04608791921448194,
+      "direction": "+T",
+      "propellant_g": 0.6266203309790441,
+      "miss_km": 2.009169889364558,
+      "pc": null,
+      "difference_m": 0.000777048753786147
+     },
+     "last_burn_s": -2945.363636363634,
+     "decision_by_s": -2945.363636363634,
+     "runtime_s": 0.79,
+     "complete_model": {
+      "status": "NOT_FEASIBLE",
+      "fails": [
+       "Enough time"
+      ],
+      "fraction": null
+     }
+    },
+    {
+     "experiment": "E2",
+     "outcome": "NOMINALLY_FEASIBLE",
+     "tried": 480,
+     "worked": 101,
+     "failed_by": {
+      "too_late": 58,
+      "no_engine": 0,
+      "propellant": 0,
+      "burn_limit": 62,
+      "orbit_limit": 0,
+      "goal_not_met": 259
+     },
+     "listed": 3,
+     "robust": 0,
+     "nominal": 3,
+     "rejected_new_encounter": 0,
+     "proposal": {
+      "burn_start_s": -28799.0,
+      "dv_m_s": 0.04572166395725687,
+      "direction": "-T",
+      "propellant_g": 0.6216406608583469,
+      "miss_km": 2.0001718552401235,
+      "pc": null,
+      "difference_m": 0.000758661946598238
+     },
+     "last_burn_s": -5520.508444125045,
+     "decision_by_s": -5520.508444125045,
+     "runtime_s": 1.31,
+     "complete_model": {
+      "status": "NOT_FEASIBLE",
+      "fails": [
+       "Enough time"
+      ],
+      "fraction": null
+     }
+    },
+    {
+     "experiment": "E3",
+     "outcome": "NO_RESPONSE_NEEDED",
+     "tried": 480,
+     "worked": 357,
+     "failed_by": {
+      "too_late": 58,
+      "no_engine": 0,
+      "propellant": 0,
+      "burn_limit": 62,
+      "orbit_limit": 0,
+      "goal_not_met": 3
+     },
+     "listed": 0,
+     "robust": 0,
+     "nominal": 0,
+     "rejected_new_encounter": 0,
+     "proposal": null,
+     "last_burn_s": -370.2188286022278,
+     "decision_by_s": -370.2188286022278,
+     "runtime_s": 0.41,
+     "complete_model": null
+    },
+    {
+     "experiment": "E4",
+     "outcome": "NO_RESPONSE_NEEDED",
+     "tried": 480,
+     "worked": 357,
+     "failed_by": {
+      "too_late": 58,
+      "no_engine": 0,
+      "propellant": 0,
+      "burn_limit": 62,
+      "orbit_limit": 0,
+      "goal_not_met": 3
+     },
+     "listed": 0,
+     "robust": 0,
+     "nominal": 0,
+     "rejected_new_encounter": 0,
+     "proposal": null,
+     "last_burn_s": -370.2188286022278,
+     "decision_by_s": -370.2188286022278,
+     "runtime_s": 0.45,
+     "complete_model": null
+    },
+    {
+     "experiment": "E5",
+     "outcome": "NO_RESPONSE_NEEDED",
+     "tried": 480,
+     "worked": 229,
+     "failed_by": {
+      "too_late": 218,
+      "no_engine": 0,
+      "propellant": 0,
+      "burn_limit": 30,
+      "orbit_limit": 0,
+      "goal_not_met": 3
+     },
+     "listed": 0,
+     "robust": 0,
+     "nominal": 0,
+     "rejected_new_encounter": 0,
+     "proposal": null,
+     "last_burn_s": -370.2188286022278,
+     "decision_by_s": -7270.218828602228,
+     "runtime_s": 0.4,
+     "complete_model": null
+    },
+    {
+     "experiment": "E6",
+     "outcome": "NO_RESPONSE_NEEDED",
+     "tried": 480,
+     "worked": 229,
+     "failed_by": {
+      "too_late": 218,
+      "no_engine": 0,
+      "propellant": 0,
+      "burn_limit": 30,
+      "orbit_limit": 0,
+      "goal_not_met": 3
+     },
+     "listed": 0,
+     "robust": 0,
+     "nominal": 0,
+     "rejected_new_encounter": 0,
+     "proposal": null,
+     "last_burn_s": -370.2188286022278,
+     "decision_by_s": -7270.218828602228,
+     "runtime_s": 0.46,
+     "complete_model": null
+    },
+    {
+     "experiment": "E7",
+     "outcome": "NO_RESPONSE_NEEDED",
+     "tried": 480,
+     "worked": 136,
+     "failed_by": {
+      "too_late": 218,
+      "no_engine": 0,
+      "propellant": 0,
+      "burn_limit": 30,
+      "orbit_limit": 0,
+      "goal_not_met": 96
+     },
+     "listed": 0,
+     "robust": 0,
+     "nominal": 0,
+     "rejected_new_encounter": 0,
+     "proposal": null,
+     "last_burn_s": -1003.7862019403516,
+     "decision_by_s": -7903.786201940351,
+     "runtime_s": 0.5,
+     "complete_model": null
+    }
+   ]
+  },
+  {
+   "scenario": 10,
+   "hours": 8.0,
+   "spacecraft": "SYN-LOW",
+   "miss_km": 0.05,
+   "crossing_deg": 60.0,
+   "planted_object": false,
+   "pc_without_response": 0.00255797242176842,
+   "results": [
+    {
+     "experiment": "E0",
+     "outcome": "NOMINALLY_FEASIBLE",
+     "tried": 1440,
+     "worked": 264,
+     "failed_by": {
+      "too_late": 0,
+      "no_engine": 0,
+      "propellant": 0,
+      "burn_limit": 0,
+      "orbit_limit": 0,
+      "goal_not_met": 1176
+     },
+     "listed": 3,
+     "robust": 0,
+     "nominal": 3,
+     "rejected_new_encounter": 0,
+     "proposal": {
+      "burn_start_s": -28799.0,
+      "dv_m_s": 0.026800709448310943,
+      "direction": "+T",
+      "propellant_g": 6.2111245906493195,
+      "miss_km": 2.0011053656582205,
+      "pc": null,
+      "difference_m": 0.0013523891855271586
+     },
+     "last_burn_s": -1453.414660438375,
+     "decision_by_s": -1453.414660438375,
+     "runtime_s": 0.96,
+     "complete_model": {
+      "status": "NOT_FEASIBLE",
+      "fails": [
+       "Enough time"
+      ],
+      "fraction": null
+     }
+    },
+    {
+     "experiment": "E1",
+     "outcome": "NOMINALLY_FEASIBLE",
+     "tried": 1440,
+     "worked": 64,
+     "failed_by": {
+      "too_late": 0,
+      "no_engine": 0,
+      "propellant": 576,
+      "burn_limit": 0,
+      "orbit_limit": 0,
+      "goal_not_met": 800
+     },
+     "listed": 3,
+     "robust": 0,
+     "nominal": 3,
+     "rejected_new_encounter": 0,
+     "proposal": {
+      "burn_start_s": -28799.0,
+      "dv_m_s": 0.026800709448310943,
+      "direction": "+T",
+      "propellant_g": 6.2111245906493195,
+      "miss_km": 2.0011053656582205,
+      "pc": null,
+      "difference_m": 0.0013523891855271586
+     },
+     "last_burn_s": -8340.905138339922,
+     "decision_by_s": -8340.905138339922,
+     "runtime_s": 1.32,
+     "complete_model": {
+      "status": "NOT_FEASIBLE",
+      "fails": [
+       "Enough time"
+      ],
+      "fraction": null
+     }
+    },
+    {
+     "experiment": "E2",
+     "outcome": "NOMINALLY_FEASIBLE",
+     "tried": 1440,
+     "worked": 64,
+     "failed_by": {
+      "too_late": 0,
+      "no_engine": 0,
+      "propellant": 576,
+      "burn_limit": 0,
+      "orbit_limit": 0,
+      "goal_not_met": 800
+     },
+     "listed": 3,
+     "robust": 0,
+     "nominal": 3,
+     "rejected_new_encounter": 0,
+     "proposal": {
+      "burn_start_s": -28799.0,
+      "dv_m_s": 0.026800709448310943,
+      "direction": "+T",
+      "propellant_g": 6.2111245906493195,
+      "miss_km": 2.0011127202879857,
+      "pc": null,
+      "difference_m": 0.0013516279508962725
+     },
+     "last_burn_s": -8340.905138339922,
+     "decision_by_s": -8340.905138339922,
+     "runtime_s": 1.66,
+     "complete_model": {
+      "status": "NOT_FEASIBLE",
+      "fails": [
+       "Enough time"
+      ],
+      "fraction": null
+     }
+    },
+    {
+     "experiment": "E3",
+     "outcome": "NOMINALLY_FEASIBLE",
+     "tried": 1440,
+     "worked": 129,
+     "failed_by": {
+      "too_late": 0,
+      "no_engine": 0,
+      "propellant": 576,
+      "burn_limit": 0,
+      "orbit_limit": 0,
+      "goal_not_met": 735
+     },
+     "listed": 3,
+     "robust": 0,
+     "nominal": 3,
+     "rejected_new_encounter": 0,
+     "proposal": {
+      "burn_start_s": -28799.0,
+      "dv_m_s": 0.011603446362366779,
+      "direction": "+T",
+      "propellant_g": 2.6891342190249468,
+      "miss_km": 0.8675497805174985,
+      "pc": 2.7674966939732433e-06,
+      "difference_m": 0.001351326549992038
+     },
+     "last_burn_s": -1167.2874595759963,
+     "decision_by_s": -1167.2874595759963,
+     "runtime_s": 1.53,
+     "complete_model": {
+      "status": "NOT_FEASIBLE",
+      "fails": [
+       "Enough time",
+       "Risk low enough"
+      ],
+      "fraction": null
+     }
+    },
+    {
+     "experiment": "E4",
+     "outcome": "ROBUSTLY_FEASIBLE",
+     "tried": 1440,
+     "worked": 129,
+     "failed_by": {
+      "too_late": 0,
+      "no_engine": 0,
+      "propellant": 576,
+      "burn_limit": 0,
+      "orbit_limit": 0,
+      "goal_not_met": 735
+     },
+     "listed": 6,
+     "robust": 3,
+     "nominal": 3,
+     "rejected_new_encounter": 0,
+     "proposal": {
+      "burn_start_s": -28799.0,
+      "dv_m_s": 0.012763790998603457,
+      "direction": "+T",
+      "propellant_g": 2.9580468454692976,
+      "miss_km": 0.9540305820791839,
+      "pc": 6.594521745354273e-07,
+      "difference_m": 0.0013523432962347925
+     },
+     "last_burn_s": -1167.2874595759963,
+     "decision_by_s": -1167.2874595759963,
+     "runtime_s": 2.94,
+     "complete_model": {
+      "status": "NOT_FEASIBLE",
+      "fails": [
+       "Enough time",
+       "Risk low enough"
+      ],
+      "fraction": null
+     }
+    },
+    {
+     "experiment": "E5",
+     "outcome": "ROBUSTLY_FEASIBLE",
+     "tried": 1440,
+     "worked": 66,
+     "failed_by": {
+      "too_late": 480,
+      "no_engine": 0,
+      "propellant": 384,
+      "burn_limit": 0,
+      "orbit_limit": 0,
+      "goal_not_met": 510
+     },
+     "listed": 6,
+     "robust": 3,
+     "nominal": 3,
+     "rejected_new_encounter": 0,
+     "proposal": {
+      "burn_start_s": -18907.17391304348,
+      "dv_m_s": 0.018523503590410807,
+      "direction": "-T",
+      "propellant_g": 4.292871783051488,
+      "miss_km": 0.8588334912572617,
+      "pc": 7.509446986689793e-07,
+      "difference_m": 0.0009090503979569675
+     },
+     "last_burn_s": -1167.2874595759963,
+     "decision_by_s": -8067.287459575997,
+     "runtime_s": 2.42,
+     "complete_model": {
+      "status": "NOT_FEASIBLE",
+      "fails": [
+       "Risk low enough"
+      ],
+      "fraction": null
+     }
+    },
+    {
+     "experiment": "E6",
+     "outcome": "ROBUSTLY_FEASIBLE",
+     "tried": 1440,
+     "worked": 66,
+     "failed_by": {
+      "too_late": 480,
+      "no_engine": 0,
+      "propellant": 384,
+      "burn_limit": 0,
+      "orbit_limit": 0,
+      "goal_not_met": 510
+     },
+     "listed": 6,
+     "robust": 3,
+     "nominal": 3,
+     "rejected_new_encounter": 0,
+     "proposal": {
+      "burn_start_s": -18907.17391304348,
+      "dv_m_s": 0.018523503590410807,
+      "direction": "-T",
+      "propellant_g": 4.292871783051488,
+      "miss_km": 0.8588334912572617,
+      "pc": 7.509446986689793e-07,
+      "difference_m": 0.0009090503979569675
+     },
+     "last_burn_s": -1167.2874595759963,
+     "decision_by_s": -8067.287459575997,
+     "runtime_s": 4.02,
+     "complete_model": {
+      "status": "NOT_FEASIBLE",
+      "fails": [
+       "Risk low enough"
+      ],
+      "fraction": null
+     }
+    },
+    {
+     "experiment": "E7",
+     "outcome": "ROBUSTLY_FEASIBLE",
+     "tried": 1440,
+     "worked": 36,
+     "failed_by": {
+      "too_late": 480,
+      "no_engine": 0,
+      "propellant": 384,
+      "burn_limit": 0,
+      "orbit_limit": 0,
+      "goal_not_met": 540
+     },
+     "listed": 6,
+     "robust": 3,
+     "nominal": 3,
+     "rejected_new_encounter": 0,
+     "proposal": {
+      "burn_start_s": -18907.17391304348,
+      "dv_m_s": 0.03579012216686973,
+      "direction": "-T",
+      "propellant_g": 8.294423892218905,
+      "miss_km": 1.6549856294334846,
+      "pc": 1.1079812445808919e-15,
+      "difference_m": 0.0009106520899582193
+     },
+     "last_burn_s": -1903.0431189363983,
+     "decision_by_s": -8803.043118936399,
+     "runtime_s": 3.93,
+     "complete_model": {
+      "status": "ROBUSTLY_FEASIBLE",
+      "fails": [],
+      "fraction": 1.0
+     }
+    }
+   ]
+  },
+  {
+   "scenario": 11,
+   "hours": 8.0,
+   "spacecraft": "SYN-LOW",
+   "miss_km": 0.3,
+   "crossing_deg": 120.0,
+   "planted_object": false,
+   "pc_without_response": 1.752650167440069e-12,
+   "results": [
+    {
+     "experiment": "E0",
+     "outcome": "NOMINALLY_FEASIBLE",
+     "tried": 1440,
+     "worked": 196,
+     "failed_by": {
+      "too_late": 0,
+      "no_engine": 0,
+      "propellant": 0,
+      "burn_limit": 0,
+      "orbit_limit": 0,
+      "goal_not_met": 1244
+     },
+     "listed": 3,
+     "robust": 0,
+     "nominal": 3,
+     "rejected_new_encounter": 0,
+     "proposal": {
+      "burn_start_s": -28799.0,
+      "dv_m_s": 0.04608791921448194,
+      "direction": "+T",
+      "propellant_g": 10.68093101730394,
+      "miss_km": 2.009169889364558,
+      "pc": null,
+      "difference_m": 0.000777048753786147
+     },
+     "last_burn_s": -1371.6640316205526,
+     "decision_by_s": -1371.6640316205526,
+     "runtime_s": 0.95,
+     "complete_model": {
+      "status": "NOT_FEASIBLE",
+      "fails": [
+       "Enough time"
+      ],
+      "fraction": null
+     }
+    },
+    {
+     "experiment": "E1",
+     "outcome": "NOMINALLY_FEASIBLE",
+     "tried": 1440,
+     "worked": 31,
+     "failed_by": {
+      "too_late": 0,
+      "no_engine": 0,
+      "propellant": 576,
+      "burn_limit": 0,
+      "orbit_limit": 0,
+      "goal_not_met": 833
+     },
+     "listed": 3,
+     "robust": 0,
+     "nominal": 3,
+     "rejected_new_encounter": 0,
+     "proposal": {
+      "burn_start_s": -28799.0,
+      "dv_m_s": 0.04608791921448194,
+      "direction": "+T",
+      "propellant_g": 10.68093101730394,
+      "miss_km": 2.009169889364558,
+      "pc": null,
+      "difference_m": 0.000777048753786147
+     },
+     "last_burn_s": -13920.385555156305,
+     "decision_by_s": -13920.385555156305,
+     "runtime_s": 1.45,
+     "complete_model": {
+      "status": "NOT_FEASIBLE",
+      "fails": [
+       "Enough time"
+      ],
+      "fraction": null
+     }
+    },
+    {
+     "experiment": "E2",
+     "outcome": "NOMINALLY_FEASIBLE",
+     "tried": 1440,
+     "worked": 31,
+     "failed_by": {
+      "too_late": 0,
+      "no_engine": 0,
+      "propellant": 576,
+      "burn_limit": 0,
+      "orbit_limit": 0,
+      "goal_not_met": 833
+     },
+     "listed": 3,
+     "robust": 0,
+     "nominal": 3,
+     "rejected_new_encounter": 0,
+     "proposal": {
+      "burn_start_s": -28799.0,
+      "dv_m_s": 0.04608791921448194,
+      "direction": "+T",
+      "propellant_g": 10.68093101730394,
+      "miss_km": 2.0091828800679163,
+      "pc": null,
+      "difference_m": 0.0007759942737273207
+     },
+     "last_burn_s": -13920.385555156305,
+     "decision_by_s": -13920.385555156305,
+     "runtime_s": 1.69,
+     "complete_model": {
+      "status": "NOT_FEASIBLE",
+      "fails": [
+       "Enough time"
+      ],
+      "fraction": null
+     }
+    },
+    {
+     "experiment": "E3",
+     "outcome": "NO_RESPONSE_NEEDED",
+     "tried": 1440,
+     "worked": 861,
+     "failed_by": {
+      "too_late": 0,
+      "no_engine": 0,
+      "propellant": 576,
+      "burn_limit": 0,
+      "orbit_limit": 0,
+      "goal_not_met": 3
+     },
+     "listed": 0,
+     "robust": 0,
+     "nominal": 0,
+     "rejected_new_encounter": 0,
+     "proposal": null,
+     "last_burn_s": -300.495867768595,
+     "decision_by_s": -300.495867768595,
+     "runtime_s": 0.81,
+     "complete_model": null
+    },
+    {
+     "experiment": "E4",
+     "outcome": "NO_RESPONSE_NEEDED",
+     "tried": 1440,
+     "worked": 861,
+     "failed_by": {
+      "too_late": 0,
+      "no_engine": 0,
+      "propellant": 576,
+      "burn_limit": 0,
+      "orbit_limit": 0,
+      "goal_not_met": 3
+     },
+     "listed": 0,
+     "robust": 0,
+     "nominal": 0,
+     "rejected_new_encounter": 0,
+     "proposal": null,
+     "last_burn_s": -300.495867768595,
+     "decision_by_s": -300.495867768595,
+     "runtime_s": 0.85,
+     "complete_model": null
+    },
+    {
+     "experiment": "E5",
+     "outcome": "NO_RESPONSE_NEEDED",
+     "tried": 1440,
+     "worked": 573,
+     "failed_by": {
+      "too_late": 480,
+      "no_engine": 0,
+      "propellant": 384,
+      "burn_limit": 0,
+      "orbit_limit": 0,
+      "goal_not_met": 3
+     },
+     "listed": 0,
+     "robust": 0,
+     "nominal": 0,
+     "rejected_new_encounter": 0,
+     "proposal": null,
+     "last_burn_s": -300.495867768595,
+     "decision_by_s": -7200.495867768595,
+     "runtime_s": 0.79,
+     "complete_model": null
+    },
+    {
+     "experiment": "E6",
+     "outcome": "NO_RESPONSE_NEEDED",
+     "tried": 1440,
+     "worked": 573,
+     "failed_by": {
+      "too_late": 480,
+      "no_engine": 0,
+      "propellant": 384,
+      "burn_limit": 0,
+      "orbit_limit": 0,
+      "goal_not_met": 3
+     },
+     "listed": 0,
+     "robust": 0,
+     "nominal": 0,
+     "rejected_new_encounter": 0,
+     "proposal": null,
+     "last_burn_s": -300.495867768595,
+     "decision_by_s": -7200.495867768595,
+     "runtime_s": 0.84,
+     "complete_model": null
+    },
+    {
+     "experiment": "E7",
+     "outcome": "NO_RESPONSE_NEEDED",
+     "tried": 1440,
+     "worked": 115,
+     "failed_by": {
+      "too_late": 480,
+      "no_engine": 0,
+      "propellant": 384,
+      "burn_limit": 0,
+      "orbit_limit": 0,
+      "goal_not_met": 461
+     },
+     "listed": 0,
+     "robust": 0,
+     "nominal": 0,
+     "rejected_new_encounter": 0,
+     "proposal": null,
+     "last_burn_s": -302.4793388429752,
+     "decision_by_s": -7202.479338842975,
+     "runtime_s": 0.88,
+     "complete_model": null
+    }
+   ]
+  },
+  {
+   "scenario": 12,
+   "hours": 24.0,
+   "spacecraft": "SYN-CHEM",
+   "miss_km": 0.05,
+   "crossing_deg": 60.0,
+   "planted_object": true,
+   "pc_without_response": 0.00255797242176842,
+   "results": [
+    {
+     "experiment": "E0",
+     "outcome": "NOMINALLY_FEASIBLE",
+     "tried": 1440,
+     "worked": 347,
+     "failed_by": {
+      "too_late": 0,
+      "no_engine": 0,
+      "propellant": 0,
+      "burn_limit": 0,
+      "orbit_limit": 0,
+      "goal_not_met": 1093
+     },
+     "listed": 3,
+     "robust": 0,
+     "nominal": 3,
+     "rejected_new_encounter": 0,
+     "proposal": {
+      "burn_start_s": -86399.0,
+      "dv_m_s": 0.008945612385252183,
+      "direction": "-T",
+      "propellant_g": 2.073174334704664,
+      "miss_km": 2.0040259313783078,
+      "pc": null,
+      "difference_m": 0.00021798652838356247
+     },
+     "last_burn_s": -1472.973050664752,
+     "decision_by_s": -1472.973050664752,
+     "runtime_s": 2.58,
+     "complete_model": {
+      "status": "NOT_FEASIBLE",
+      "fails": [
+       "Enough time"
+      ],
+      "fraction": null
+     }
+    },
+    {
+     "experiment": "E1",
+     "outcome": "NOMINALLY_FEASIBLE",
+     "tried": 1440,
+     "worked": 347,
+     "failed_by": {
+      "too_late": 0,
+      "no_engine": 0,
+      "propellant": 0,
+      "burn_limit": 0,
+      "orbit_limit": 0,
+      "goal_not_met": 1093
+     },
+     "listed": 3,
+     "robust": 0,
+     "nominal": 3,
+     "rejected_new_encounter": 0,
+     "proposal": {
+      "burn_start_s": -86399.0,
+      "dv_m_s": 0.008945612385252183,
+      "direction": "-T",
+      "propellant_g": 2.073174334704664,
+      "miss_km": 2.0040259313783078,
+      "pc": null,
+      "difference_m": 0.00021798652838356247
+     },
+     "last_burn_s": -1472.973050664752,
+     "decision_by_s": -1472.973050664752,
+     "runtime_s": 2.85,
+     "complete_model": {
+      "status": "NOT_FEASIBLE",
+      "fails": [
+       "Enough time"
+      ],
+      "fraction": null
+     }
+    },
+    {
+     "experiment": "E2",
+     "outcome": "NOMINALLY_FEASIBLE",
+     "tried": 1440,
+     "worked": 346,
+     "failed_by": {
+      "too_late": 0,
+      "no_engine": 0,
+      "propellant": 0,
+      "burn_limit": 0,
+      "orbit_limit": 0,
+      "goal_not_met": 1094
+     },
+     "listed": 3,
+     "robust": 0,
+     "nominal": 3,
+     "rejected_new_encounter": 0,
+     "proposal": {
+      "burn_start_s": -86399.0,
+      "dv_m_s": 0.008945612385252183,
+      "direction": "-T",
+      "propellant_g": 2.073174334704664,
+      "miss_km": 2.0040265545441027,
+      "pc": null,
+      "difference_m": 0.0002161837149294854
+     },
+     "last_burn_s": -1472.973050664752,
+     "decision_by_s": -1472.973050664752,
+     "runtime_s": 2.92,
+     "complete_model": {
+      "status": "NOT_FEASIBLE",
+      "fails": [
+       "Enough time"
+      ],
+      "fraction": null
+     }
+    },
+    {
+     "experiment": "E3",
+     "outcome": "NOMINALLY_FEASIBLE",
+     "tried": 1440,
+     "worked": 527,
+     "failed_by": {
+      "too_late": 0,
+      "no_engine": 0,
+      "propellant": 0,
+      "burn_limit": 0,
+      "orbit_limit": 0,
+      "goal_not_met": 913
+     },
+     "listed": 3,
+     "robust": 0,
+     "nominal": 3,
+     "rejected_new_encounter": 0,
+     "proposal": {
+      "burn_start_s": -86399.0,
+      "dv_m_s": 0.0038671875,
+      "direction": "-T",
+      "propellant_g": 0.8962341495610815,
+      "miss_km": 0.8675218687956644,
+      "pc": 2.750719960094238e-06,
+      "difference_m": 0.00021228139301943116
+     },
+     "last_burn_s": -313.88429752066116,
+     "decision_by_s": -313.88429752066116,
+     "runtime_s": 3.03,
+     "complete_model": {
+      "status": "NOT_FEASIBLE",
+      "fails": [
+       "Enough time",
+       "Risk low enough",
+       "No new encounter"
+      ],
+      "fraction": null
+     }
+    },
+    {
+     "experiment": "E4",
+     "outcome": "ROBUSTLY_FEASIBLE",
+     "tried": 1440,
+     "worked": 527,
+     "failed_by": {
+      "too_late": 0,
+      "no_engine": 0,
+      "propellant": 0,
+      "burn_limit": 0,
+      "orbit_limit": 0,
+      "goal_not_met": 913
+     },
+     "listed": 6,
+     "robust": 3,
+     "nominal": 3,
+     "rejected_new_encounter": 0,
+     "proposal": {
+      "burn_start_s": -86399.0,
+      "dv_m_s": 0.00425390625,
+      "direction": "-T",
+      "propellant_g": 0.9858574761545391,
+      "miss_km": 0.9539975373596145,
+      "pc": 6.551137226743168e-07,
+      "difference_m": 0.00021887872492243332
+     },
+     "last_burn_s": -313.88429752066116,
+     "decision_by_s": -313.88429752066116,
+     "runtime_s": 6.24,
+     "complete_model": {
+      "status": "NOT_FEASIBLE",
+      "fails": [
+       "Enough time",
+       "Risk low enough",
+       "No new encounter"
+      ],
+      "fraction": null
+     }
+    },
+    {
+     "experiment": "E5",
+     "outcome": "ROBUSTLY_FEASIBLE",
+     "tried": 1440,
+     "worked": 452,
+     "failed_by": {
+      "too_late": 180,
+      "no_engine": 0,
+      "propellant": 0,
+      "burn_limit": 0,
+      "orbit_limit": 0,
+      "goal_not_met": 808
+     },
+     "listed": 6,
+     "robust": 3,
+     "nominal": 3,
+     "rejected_new_encounter": 0,
+     "proposal": {
+      "burn_start_s": -75176.52173913043,
+      "dv_m_s": 0.004898437500000001,
+      "direction": "-T",
+      "propellant_g": 1.135229651505476,
+      "miss_km": 0.9513580618613735,
+      "pc": 6.690687562950783e-07,
+      "difference_m": 0.0008755249323311176
+     },
+     "last_burn_s": -313.88429752066116,
+     "decision_by_s": -7213.884297520661,
+     "runtime_s": 5.56,
+     "complete_model": {
+      "status": "NOT_FEASIBLE",
+      "fails": [
+       "Risk low enough",
+       "No new encounter"
+      ],
+      "fraction": null
+     }
+    },
+    {
+     "experiment": "E6",
+     "outcome": "ROBUSTLY_FEASIBLE",
+     "tried": 1440,
+     "worked": 452,
+     "failed_by": {
+      "too_late": 180,
+      "no_engine": 0,
+      "propellant": 0,
+      "burn_limit": 0,
+      "orbit_limit": 0,
+      "goal_not_met": 808
+     },
+     "listed": 10,
+     "robust": 4,
+     "nominal": 0,
+     "rejected_new_encounter": 6,
+     "proposal": {
+      "burn_start_s": -75176.52173913043,
+      "dv_m_s": 0.005,
+      "direction": "+T",
+      "propellant_g": 1.1587670811219475,
+      "miss_km": 0.970903655209045,
+      "pc": 5.046404058684101e-07,
+      "difference_m": 0.0008842979940526519
+     },
+     "last_burn_s": -313.88429752066116,
+     "decision_by_s": -7213.884297520661,
+     "runtime_s": 14.65,
+     "complete_model": {
+      "status": "NOT_FEASIBLE",
+      "fails": [
+       "Risk low enough"
+      ],
+      "fraction": null
+     }
+    },
+    {
+     "experiment": "E7",
+     "outcome": "ROBUSTLY_FEASIBLE",
+     "tried": 1440,
+     "worked": 365,
+     "failed_by": {
+      "too_late": 180,
+      "no_engine": 0,
+      "propellant": 0,
+      "burn_limit": 0,
+      "orbit_limit": 0,
+      "goal_not_met": 895
+     },
+     "listed": 6,
+     "robust": 1,
+     "nominal": 1,
+     "rejected_new_encounter": 4,
+     "proposal": {
+      "burn_start_s": -325.2892561983471,
+      "dv_m_s": 0.9317522632561319,
+      "direction": "-R",
+      "propellant_g": 215.89039821540146,
+      "miss_km": 0.3473302677820287,
+      "pc": 3.1481743951022968e-15,
+      "difference_m": 2.271866417213886e-06
+     },
+     "last_burn_s": -325.2892561983471,
+     "decision_by_s": -7225.289256198347,
+     "runtime_s": 7.98,
+     "complete_model": {
+      "status": "ROBUSTLY_FEASIBLE",
+      "fails": [],
+      "fraction": 1.0
+     }
+    }
+   ]
+  },
+  {
+   "scenario": 13,
+   "hours": 24.0,
+   "spacecraft": "SYN-CHEM",
+   "miss_km": 0.3,
+   "crossing_deg": 120.0,
+   "planted_object": false,
+   "pc_without_response": 1.752650167440069e-12,
+   "results": [
+    {
+     "experiment": "E0",
+     "outcome": "NOMINALLY_FEASIBLE",
+     "tried": 1440,
+     "worked": 282,
+     "failed_by": {
+      "too_late": 0,
+      "no_engine": 0,
+      "propellant": 0,
+      "burn_limit": 0,
+      "orbit_limit": 0,
+      "goal_not_met": 1158
+     },
+     "listed": 3,
+     "robust": 0,
+     "nominal": 3,
+     "rejected_new_encounter": 0,
+     "proposal": {
+      "burn_start_s": -86399.0,
+      "dv_m_s": 0.015327001662372249,
+      "direction": "-T",
+      "propellant_g": 3.55207649438416,
+      "miss_km": 2.004955348108595,
+      "pc": null,
+      "difference_m": 0.00011094396468180889
+     },
+     "last_burn_s": -1380.2252964426893,
+     "decision_by_s": -1380.2252964426893,
+     "runtime_s": 2.55,
+     "complete_model": {
+      "status": "NOT_FEASIBLE",
+      "fails": [
+       "Enough time"
+      ],
+      "fraction": null
+     }
+    },
+    {
+     "experiment": "E1",
+     "outcome": "NOMINALLY_FEASIBLE",
+     "tried": 1440,
+     "worked": 282,
+     "failed_by": {
+      "too_late": 0,
+      "no_engine": 0,
+      "propellant": 0,
+      "burn_limit": 0,
+      "orbit_limit": 0,
+      "goal_not_met": 1158
+     },
+     "listed": 3,
+     "robust": 0,
+     "nominal": 3,
+     "rejected_new_encounter": 0,
+     "proposal": {
+      "burn_start_s": -86399.0,
+      "dv_m_s": 0.015327001662372249,
+      "direction": "-T",
+      "propellant_g": 3.55207649438416,
+      "miss_km": 2.004955348108595,
+      "pc": null,
+      "difference_m": 0.00011094396468180889
+     },
+     "last_burn_s": -1380.2252964426893,
+     "decision_by_s": -1380.2252964426893,
+     "runtime_s": 2.83,
+     "complete_model": {
+      "status": "NOT_FEASIBLE",
+      "fails": [
+       "Enough time"
+      ],
+      "fraction": null
+     }
+    },
+    {
+     "experiment": "E2",
+     "outcome": "NOMINALLY_FEASIBLE",
+     "tried": 1440,
+     "worked": 282,
+     "failed_by": {
+      "too_late": 0,
+      "no_engine": 0,
+      "propellant": 0,
+      "burn_limit": 0,
+      "orbit_limit": 0,
+      "goal_not_met": 1158
+     },
+     "listed": 3,
+     "robust": 0,
+     "nominal": 3,
+     "rejected_new_encounter": 0,
+     "proposal": {
+      "burn_start_s": -86399.0,
+      "dv_m_s": 0.015327001662372249,
+      "direction": "-T",
+      "propellant_g": 3.55207649438416,
+      "miss_km": 2.0049562053751333,
+      "pc": null,
+      "difference_m": 0.0001108745300015812
+     },
+     "last_burn_s": -1380.2252964426893,
+     "decision_by_s": -1380.2252964426893,
+     "runtime_s": 2.99,
+     "complete_model": {
+      "status": "NOT_FEASIBLE",
+      "fails": [
+       "Enough time"
+      ],
+      "fraction": null
+     }
+    },
+    {
+     "experiment": "E3",
+     "outcome": "NO_RESPONSE_NEEDED",
+     "tried": 1440,
+     "worked": 1405,
+     "failed_by": {
+      "too_late": 0,
+      "no_engine": 0,
+      "propellant": 0,
+      "burn_limit": 0,
+      "orbit_limit": 0,
+      "goal_not_met": 35
+     },
+     "listed": 0,
+     "robust": 0,
+     "nominal": 0,
+     "rejected_new_encounter": 0,
+     "proposal": null,
+     "last_burn_s": -300.495867768595,
+     "decision_by_s": -300.495867768595,
+     "runtime_s": 1.45,
+     "complete_model": null
+    },
+    {
+     "experiment": "E4",
+     "outcome": "NO_RESPONSE_NEEDED",
+     "tried": 1440,
+     "worked": 1405,
+     "failed_by": {
+      "too_late": 0,
+      "no_engine": 0,
+      "propellant": 0,
+      "burn_limit": 0,
+      "orbit_limit": 0,
+      "goal_not_met": 35
+     },
+     "listed": 0,
+     "robust": 0,
+     "nominal": 0,
+     "rejected_new_encounter": 0,
+     "proposal": null,
+     "last_burn_s": -300.495867768595,
+     "decision_by_s": -300.495867768595,
+     "runtime_s": 1.45,
+     "complete_model": null
+    },
+    {
+     "experiment": "E5",
+     "outcome": "NO_RESPONSE_NEEDED",
+     "tried": 1440,
+     "worked": 1228,
+     "failed_by": {
+      "too_late": 180,
+      "no_engine": 0,
+      "propellant": 0,
+      "burn_limit": 0,
+      "orbit_limit": 0,
+      "goal_not_met": 32
+     },
+     "listed": 0,
+     "robust": 0,
+     "nominal": 0,
+     "rejected_new_encounter": 0,
+     "proposal": null,
+     "last_burn_s": -300.495867768595,
+     "decision_by_s": -7200.495867768595,
+     "runtime_s": 1.43,
+     "complete_model": null
+    },
+    {
+     "experiment": "E6",
+     "outcome": "NO_RESPONSE_NEEDED",
+     "tried": 1440,
+     "worked": 1228,
+     "failed_by": {
+      "too_late": 180,
+      "no_engine": 0,
+      "propellant": 0,
+      "burn_limit": 0,
+      "orbit_limit": 0,
+      "goal_not_met": 32
+     },
+     "listed": 0,
+     "robust": 0,
+     "nominal": 0,
+     "rejected_new_encounter": 0,
+     "proposal": null,
+     "last_burn_s": -300.495867768595,
+     "decision_by_s": -7200.495867768595,
+     "runtime_s": 1.49,
+     "complete_model": null
+    },
+    {
+     "experiment": "E7",
+     "outcome": "NO_RESPONSE_NEEDED",
+     "tried": 1440,
+     "worked": 526,
+     "failed_by": {
+      "too_late": 180,
+      "no_engine": 0,
+      "propellant": 0,
+      "burn_limit": 0,
+      "orbit_limit": 0,
+      "goal_not_met": 734
+     },
+     "listed": 0,
+     "robust": 0,
+     "nominal": 0,
+     "rejected_new_encounter": 0,
+     "proposal": null,
+     "last_burn_s": -302.4793388429752,
+     "decision_by_s": -7202.479338842975,
+     "runtime_s": 1.56,
+     "complete_model": null
+    }
+   ]
+  },
+  {
+   "scenario": 14,
+   "hours": 24.0,
+   "spacecraft": "SYN-ELEC",
+   "miss_km": 0.05,
+   "crossing_deg": 60.0,
+   "planted_object": false,
+   "pc_without_response": 0.00255797242176842,
+   "results": [
+    {
+     "experiment": "E0",
+     "outcome": "NOMINALLY_FEASIBLE",
+     "tried": 1440,
+     "worked": 347,
+     "failed_by": {
+      "too_late": 0,
+      "no_engine": 0,
+      "propellant": 0,
+      "burn_limit": 0,
+      "orbit_limit": 0,
+      "goal_not_met": 1093
+     },
+     "listed": 3,
+     "robust": 0,
+     "nominal": 3,
+     "rejected_new_encounter": 0,
+     "proposal": {
+      "burn_start_s": -86399.0,
+      "dv_m_s": 0.008945612385252183,
+      "direction": "-T",
+      "propellant_g": 0.1216264428061109,
+      "miss_km": 2.0040259313783078,
+      "pc": null,
+      "difference_m": 0.00021798652838356247
+     },
+     "last_burn_s": -1472.973050664752,
+     "decision_by_s": -1472.973050664752,
+     "runtime_s": 2.55,
+     "complete_model": {
+      "status": "NOT_FEASIBLE",
+      "fails": [
+       "Enough time"
+      ],
+      "fraction": null
+     }
+    },
+    {
+     "experiment": "E1",
+     "outcome": "NOMINALLY_FEASIBLE",
+     "tried": 480,
+     "worked": 232,
+     "failed_by": {
+      "too_late": 0,
+      "no_engine": 0,
+      "propellant": 0,
+      "burn_limit": 96,
+      "orbit_limit": 0,
+      "goal_not_met": 152
+     },
+     "listed": 3,
+     "robust": 0,
+     "nominal": 3,
+     "rejected_new_encounter": 0,
+     "proposal": {
+      "burn_start_s": -86399.0,
+      "dv_m_s": 0.008945612385252183,
+      "direction": "-T",
+      "propellant_g": 0.1216264428061109,
+      "miss_km": 2.0040259313783078,
+      "pc": null,
+      "difference_m": 0.00021798652838356247
+     },
+     "last_burn_s": -2524.114265181462,
+     "decision_by_s": -2524.114265181462,
+     "runtime_s": 2.04,
+     "complete_model": {
+      "status": "NOT_FEASIBLE",
+      "fails": [
+       "Enough time"
+      ],
+      "fraction": null
+     }
+    },
+    {
+     "experiment": "E2",
+     "outcome": "NOMINALLY_FEASIBLE",
+     "tried": 480,
+     "worked": 228,
+     "failed_by": {
+      "too_late": 30,
+      "no_engine": 0,
+      "propellant": 0,
+      "burn_limit": 84,
+      "orbit_limit": 0,
+      "goal_not_met": 138
+     },
+     "listed": 3,
+     "robust": 0,
+     "nominal": 3,
+     "rejected_new_encounter": 0,
+     "proposal": {
+      "burn_start_s": -86399.0,
+      "dv_m_s": 0.008945612385252183,
+      "direction": "+T",
+      "propellant_g": 0.1216264428061109,
+      "miss_km": 2.0043786170560054,
+      "pc": null,
+      "difference_m": 0.0002205109557174012
+     },
+     "last_burn_s": -4533.6489399928205,
+     "decision_by_s": -4533.6489399928205,
+     "runtime_s": 2.51,
+     "complete_model": {
+      "status": "NOT_FEASIBLE",
+      "fails": [
+       "Enough time"
+      ],
+      "fraction": null
+     }
+    },
+    {
+     "experiment": "E3",
+     "outcome": "NOMINALLY_FEASIBLE",
+     "tried": 480,
+     "worked": 298,
+     "failed_by": {
+      "too_late": 30,
+      "no_engine": 0,
+      "propellant": 0,
+      "burn_limit": 84,
+      "orbit_limit": 0,
+      "goal_not_met": 68
+     },
+     "listed": 3,
+     "robust": 0,
+     "nominal": 3,
+     "rejected_new_encounter": 0,
+     "proposal": {
+      "burn_start_s": -86399.0,
+      "dv_m_s": 0.0038671875,
+      "direction": "-T",
+      "propellant_g": 0.05257911031009144,
+      "miss_km": 0.8675838927011188,
+      "pc": 2.750913127549013e-06,
+      "difference_m": 0.00021228783197990708
+     },
+     "last_burn_s": -1782.132231404961,
+     "decision_by_s": -1782.132231404961,
+     "runtime_s": 2.36,
+     "complete_model": {
+      "status": "NOT_FEASIBLE",
+      "fails": [
+       "Enough time",
+       "Risk low enough"
+      ],
+      "fraction": null
+     }
+    },
+    {
+     "experiment": "E4",
+     "outcome": "ROBUSTLY_FEASIBLE",
+     "tried": 480,
+     "worked": 298,
+     "failed_by": {
+      "too_late": 30,
+      "no_engine": 0,
+      "propellant": 0,
+      "burn_limit": 84,
+      "orbit_limit": 0,
+      "goal_not_met": 68
+     },
+     "listed": 5,
+     "robust": 2,
+     "nominal": 3,
+     "rejected_new_encounter": 0,
+     "proposal": {
+      "burn_start_s": -86399.0,
+      "dv_m_s": 0.00425390625,
+      "direction": "-T",
+      "propellant_g": 0.05783702059503071,
+      "miss_km": 0.9540730728719148,
+      "pc": 6.550795672589268e-07,
+      "difference_m": 0.00021801784788610945
+     },
+     "last_burn_s": -1782.132231404961,
+     "decision_by_s": -1782.132231404961,
+     "runtime_s": 5.63,
+     "complete_model": {
+      "status": "NOT_FEASIBLE",
+      "fails": [
+       "Enough time",
+       "Risk low enough"
+      ],
+      "fraction": null
+     }
+    },
+    {
+     "experiment": "E5",
+     "outcome": "ROBUSTLY_FEASIBLE",
+     "tried": 480,
+     "worked": 250,
+     "failed_by": {
+      "too_late": 90,
+      "no_engine": 0,
+      "propellant": 0,
+      "burn_limit": 72,
+      "orbit_limit": 0,
+      "goal_not_met": 68
+     },
+     "listed": 5,
+     "robust": 2,
+     "nominal": 3,
+     "rejected_new_encounter": 0,
+     "proposal": {
+      "burn_start_s": -75176.52173913043,
+      "dv_m_s": 0.004898437500000001,
+      "direction": "-T",
+      "propellant_g": 0.06660020406279443,
+      "miss_km": 0.9514024817104124,
+      "pc": 6.710994520552491e-07,
+      "difference_m": 0.0008649325438092603
+     },
+     "last_burn_s": -1782.132231404961,
+     "decision_by_s": -8682.132231404961,
+     "runtime_s": 5.05,
+     "complete_model": {
+      "status": "NOT_FEASIBLE",
+      "fails": [
+       "Risk low enough"
+      ],
+      "fraction": null
+     }
+    },
+    {
+     "experiment": "E6",
+     "outcome": "ROBUSTLY_FEASIBLE",
+     "tried": 480,
+     "worked": 250,
+     "failed_by": {
+      "too_late": 90,
+      "no_engine": 0,
+      "propellant": 0,
+      "burn_limit": 72,
+      "orbit_limit": 0,
+      "goal_not_met": 68
+     },
+     "listed": 5,
+     "robust": 2,
+     "nominal": 3,
+     "rejected_new_encounter": 0,
+     "proposal": {
+      "burn_start_s": -75176.52173913043,
+      "dv_m_s": 0.004898437500000001,
+      "direction": "-T",
+      "propellant_g": 0.06660020406279443,
+      "miss_km": 0.9514024817104124,
+      "pc": 6.710994520552491e-07,
+      "difference_m": 0.0008649325438092603
+     },
+     "last_burn_s": -1782.132231404961,
+     "decision_by_s": -8682.132231404961,
+     "runtime_s": 7.51,
+     "complete_model": {
+      "status": "NOT_FEASIBLE",
+      "fails": [
+       "Risk low enough"
+      ],
+      "fraction": null
+     }
+    },
+    {
+     "experiment": "E7",
+     "outcome": "ROBUSTLY_FEASIBLE",
+     "tried": 480,
+     "worked": 209,
+     "failed_by": {
+      "too_late": 90,
+      "no_engine": 0,
+      "propellant": 0,
+      "burn_limit": 72,
+      "orbit_limit": 0,
+      "goal_not_met": 109
+     },
+     "listed": 6,
+     "robust": 3,
+     "nominal": 3,
+     "rejected_new_encounter": 0,
+     "proposal": {
+      "burn_start_s": -75176.52173913043,
+      "dv_m_s": 0.009082365530736903,
+      "direction": "-T",
+      "propellant_g": 0.12348576698961722,
+      "miss_km": 1.7623430297189338,
+      "pc": 1.3076422220810702e-15,
+      "difference_m": 0.0008610667725506005
+     },
+     "last_burn_s": -2585.946101329504,
+     "decision_by_s": -9485.946101329504,
+     "runtime_s": 7.93,
+     "complete_model": {
+      "status": "ROBUSTLY_FEASIBLE",
+      "fails": [],
+      "fraction": 1.0
+     }
+    }
+   ]
+  },
+  {
+   "scenario": 15,
+   "hours": 24.0,
+   "spacecraft": "SYN-ELEC",
+   "miss_km": 0.3,
+   "crossing_deg": 120.0,
+   "planted_object": false,
+   "pc_without_response": 1.752650167440069e-12,
+   "results": [
+    {
+     "experiment": "E0",
+     "outcome": "NOMINALLY_FEASIBLE",
+     "tried": 1440,
+     "worked": 282,
+     "failed_by": {
+      "too_late": 0,
+      "no_engine": 0,
+      "propellant": 0,
+      "burn_limit": 0,
+      "orbit_limit": 0,
+      "goal_not_met": 1158
+     },
+     "listed": 3,
+     "robust": 0,
+     "nominal": 3,
+     "rejected_new_encounter": 0,
+     "proposal": {
+      "burn_start_s": -86399.0,
+      "dv_m_s": 0.015327001662372249,
+      "direction": "-T",
+      "propellant_g": 0.20838911931608806,
+      "miss_km": 2.004955348108595,
+      "pc": null,
+      "difference_m": 0.00011094396468180889
+     },
+     "last_burn_s": -1380.2252964426893,
+     "decision_by_s": -1380.2252964426893,
+     "runtime_s": 2.5,
+     "complete_model": {
+      "status": "NOT_FEASIBLE",
+      "fails": [
+       "Enough time"
+      ],
+      "fraction": null
+     }
+    },
+    {
+     "experiment": "E1",
+     "outcome": "NOMINALLY_FEASIBLE",
+     "tried": 480,
+     "worked": 190,
+     "failed_by": {
+      "too_late": 0,
+      "no_engine": 0,
+      "propellant": 0,
+      "burn_limit": 96,
+      "orbit_limit": 0,
+      "goal_not_met": 194
+     },
+     "listed": 3,
+     "robust": 0,
+     "nominal": 3,
+     "rejected_new_encounter": 0,
+     "proposal": {
+      "burn_start_s": -86399.0,
+      "dv_m_s": 0.015327001662372249,
+      "direction": "-T",
+      "propellant_g": 0.20838911931608806,
+      "miss_km": 2.004955348108595,
+      "pc": null,
+      "difference_m": 0.00011094396468180889
+     },
+     "last_burn_s": -2956.9371182177547,
+     "decision_by_s": -2956.9371182177547,
+     "runtime_s": 1.97,
+     "complete_model": {
+      "status": "NOT_FEASIBLE",
+      "fails": [
+       "Enough time"
+      ],
+      "fraction": null
+     }
+    },
+    {
+     "experiment": "E2",
+     "outcome": "NOMINALLY_FEASIBLE",
+     "tried": 480,
+     "worked": 188,
+     "failed_by": {
+      "too_late": 30,
+      "no_engine": 0,
+      "propellant": 0,
+      "burn_limit": 84,
+      "orbit_limit": 0,
+      "goal_not_met": 178
+     },
+     "listed": 3,
+     "robust": 0,
+     "nominal": 3,
+     "rejected_new_encounter": 0,
+     "proposal": {
+      "burn_start_s": -86399.0,
+      "dv_m_s": 0.015327001662372249,
+      "direction": "-T",
+      "propellant_g": 0.20838911931608806,
+      "miss_km": 2.0054887410041804,
+      "pc": null,
+      "difference_m": 0.00010534333405587404
+     },
+     "last_burn_s": -5522.958318361489,
+     "decision_by_s": -5522.958318361489,
+     "runtime_s": 2.4,
+     "complete_model": {
+      "status": "NOT_FEASIBLE",
+      "fails": [
+       "Enough time"
+      ],
+      "fraction": null
+     }
+    },
+    {
+     "experiment": "E3",
+     "outcome": "NO_RESPONSE_NEEDED",
+     "tried": 480,
+     "worked": 366,
+     "failed_by": {
+      "too_late": 30,
+      "no_engine": 0,
+      "propellant": 0,
+      "burn_limit": 84,
+      "orbit_limit": 0,
+      "goal_not_met": 0
+     },
+     "listed": 0,
+     "robust": 0,
+     "nominal": 0,
+     "rejected_new_encounter": 0,
+     "proposal": null,
+     "last_burn_s": -390.9159180740209,
+     "decision_by_s": -390.9159180740209,
+     "runtime_s": 0.77,
+     "complete_model": null
+    },
+    {
+     "experiment": "E4",
+     "outcome": "NO_RESPONSE_NEEDED",
+     "tried": 480,
+     "worked": 366,
+     "failed_by": {
+      "too_late": 30,
+      "no_engine": 0,
+      "propellant": 0,
+      "burn_limit": 84,
+      "orbit_limit": 0,
+      "goal_not_met": 0
+     },
+     "listed": 0,
+     "robust": 0,
+     "nominal": 0,
+     "rejected_new_encounter": 0,
+     "proposal": null,
+     "last_burn_s": -390.9159180740209,
+     "decision_by_s": -390.9159180740209,
+     "runtime_s": 0.75,
+     "complete_model": null
+    },
+    {
+     "experiment": "E5",
+     "outcome": "NO_RESPONSE_NEEDED",
+     "tried": 480,
+     "worked": 318,
+     "failed_by": {
+      "too_late": 90,
+      "no_engine": 0,
+      "propellant": 0,
+      "burn_limit": 72,
+      "orbit_limit": 0,
+      "goal_not_met": 0
+     },
+     "listed": 0,
+     "robust": 0,
+     "nominal": 0,
+     "rejected_new_encounter": 0,
+     "proposal": null,
+     "last_burn_s": -390.9159180740209,
+     "decision_by_s": -7290.915918074021,
+     "runtime_s": 0.77,
+     "complete_model": null
+    },
+    {
+     "experiment": "E6",
+     "outcome": "NO_RESPONSE_NEEDED",
+     "tried": 480,
+     "worked": 318,
+     "failed_by": {
+      "too_late": 90,
+      "no_engine": 0,
+      "propellant": 0,
+      "burn_limit": 72,
+      "orbit_limit": 0,
+      "goal_not_met": 0
+     },
+     "listed": 0,
+     "robust": 0,
+     "nominal": 0,
+     "rejected_new_encounter": 0,
+     "proposal": null,
+     "last_burn_s": -390.9159180740209,
+     "decision_by_s": -7290.915918074021,
+     "runtime_s": 0.78,
+     "complete_model": null
+    },
+    {
+     "experiment": "E7",
+     "outcome": "NO_RESPONSE_NEEDED",
+     "tried": 480,
+     "worked": 267,
+     "failed_by": {
+      "too_late": 90,
+      "no_engine": 0,
+      "propellant": 0,
+      "burn_limit": 72,
+      "orbit_limit": 0,
+      "goal_not_met": 51
+     },
+     "listed": 0,
+     "robust": 0,
+     "nominal": 0,
+     "rejected_new_encounter": 0,
+     "proposal": null,
+     "last_burn_s": -1009.2342795544386,
+     "decision_by_s": -7909.234279554439,
+     "runtime_s": 0.84,
+     "complete_model": null
+    }
+   ]
+  },
+  {
+   "scenario": 16,
+   "hours": 24.0,
+   "spacecraft": "SYN-LOW",
+   "miss_km": 0.05,
+   "crossing_deg": 60.0,
+   "planted_object": true,
+   "pc_without_response": 0.00255797242176842,
+   "results": [
+    {
+     "experiment": "E0",
+     "outcome": "NOMINALLY_FEASIBLE",
+     "tried": 1440,
+     "worked": 347,
+     "failed_by": {
+      "too_late": 0,
+      "no_engine": 0,
+      "propellant": 0,
+      "burn_limit": 0,
+      "orbit_limit": 0,
+      "goal_not_met": 1093
+     },
+     "listed": 3,
+     "robust": 0,
+     "nominal": 3,
+     "rejected_new_encounter": 0,
+     "proposal": {
+      "burn_start_s": -86399.0,
+      "dv_m_s": 0.008945612385252183,
+      "direction": "-T",
+      "propellant_g": 2.073174334704664,
+      "miss_km": 2.0040259313783078,
+      "pc": null,
+      "difference_m": 0.00021798652838356247
+     },
+     "last_burn_s": -1472.973050664752,
+     "decision_by_s": -1472.973050664752,
+     "runtime_s": 2.52,
+     "complete_model": {
+      "status": "NOT_FEASIBLE",
+      "fails": [
+       "Enough time"
+      ],
+      "fraction": null
+     }
+    },
+    {
+     "experiment": "E1",
+     "outcome": "NOMINALLY_FEASIBLE",
+     "tried": 1440,
+     "worked": 140,
+     "failed_by": {
+      "too_late": 0,
+      "no_engine": 0,
+      "propellant": 576,
+      "burn_limit": 0,
+      "orbit_limit": 0,
+      "goal_not_met": 724
+     },
+     "listed": 3,
+     "robust": 0,
+     "nominal": 3,
+     "rejected_new_encounter": 0,
+     "proposal": {
+      "burn_start_s": -86399.0,
+      "dv_m_s": 0.008945612385252183,
+      "direction": "-T",
+      "propellant_g": 2.073174334704664,
+      "miss_km": 2.0040259313783078,
+      "pc": null,
+      "difference_m": 0.00021798652838356247
+     },
+     "last_burn_s": -8336.306863097387,
+     "decision_by_s": -8336.306863097387,
+     "runtime_s": 2.86,
+     "complete_model": {
+      "status": "NOT_FEASIBLE",
+      "fails": [
+       "Enough time"
+      ],
+      "fraction": null
+     }
+    },
+    {
+     "experiment": "E2",
+     "outcome": "NOMINALLY_FEASIBLE",
+     "tried": 1440,
+     "worked": 140,
+     "failed_by": {
+      "too_late": 0,
+      "no_engine": 0,
+      "propellant": 576,
+      "burn_limit": 0,
+      "orbit_limit": 0,
+      "goal_not_met": 724
+     },
+     "listed": 3,
+     "robust": 0,
+     "nominal": 3,
+     "rejected_new_encounter": 0,
+     "proposal": {
+      "burn_start_s": -86399.0,
+      "dv_m_s": 0.008945612385252183,
+      "direction": "-T",
+      "propellant_g": 2.073174334704664,
+      "miss_km": 2.0040265545441027,
+      "pc": null,
+      "difference_m": 0.0002161837149294854
+     },
+     "last_burn_s": -8336.306863097387,
+     "decision_by_s": -8336.306863097387,
+     "runtime_s": 3.03,
+     "complete_model": {
+      "status": "NOT_FEASIBLE",
+      "fails": [
+       "Enough time"
+      ],
+      "fraction": null
+     }
+    },
+    {
+     "experiment": "E3",
+     "outcome": "NOMINALLY_FEASIBLE",
+     "tried": 1440,
+     "worked": 209,
+     "failed_by": {
+      "too_late": 0,
+      "no_engine": 0,
+      "propellant": 576,
+      "burn_limit": 0,
+      "orbit_limit": 0,
+      "goal_not_met": 655
+     },
+     "listed": 3,
+     "robust": 0,
+     "nominal": 3,
+     "rejected_new_encounter": 0,
+     "proposal": {
+      "burn_start_s": -86399.0,
+      "dv_m_s": 0.0038671875,
+      "direction": "-T",
+      "propellant_g": 0.8962341495610815,
+      "miss_km": 0.8675218687956644,
+      "pc": 2.750719960094238e-06,
+      "difference_m": 0.00021228139301943116
+     },
+     "last_burn_s": -1194.729787998564,
+     "decision_by_s": -1194.729787998564,
+     "runtime_s": 3.05,
+     "complete_model": {
+      "status": "NOT_FEASIBLE",
+      "fails": [
+       "Enough time",
+       "Risk low enough",
+       "No new encounter"
+      ],
+      "fraction": null
+     }
+    },
+    {
+     "experiment": "E4",
+     "outcome": "ROBUSTLY_FEASIBLE",
+     "tried": 1440,
+     "worked": 209,
+     "failed_by": {
+      "too_late": 0,
+      "no_engine": 0,
+      "propellant": 576,
+      "burn_limit": 0,
+      "orbit_limit": 0,
+      "goal_not_met": 655
+     },
+     "listed": 6,
+     "robust": 3,
+     "nominal": 3,
+     "rejected_new_encounter": 0,
+     "proposal": {
+      "burn_start_s": -86399.0,
+      "dv_m_s": 0.00425390625,
+      "direction": "-T",
+      "propellant_g": 0.9858574761545391,
+      "miss_km": 0.9539975373596145,
+      "pc": 6.551137226743168e-07,
+      "difference_m": 0.00021887872492243332
+     },
+     "last_burn_s": -1194.729787998564,
+     "decision_by_s": -1194.729787998564,
+     "runtime_s": 5.97,
+     "complete_model": {
+      "status": "NOT_FEASIBLE",
+      "fails": [
+       "Enough time",
+       "Risk low enough",
+       "No new encounter"
+      ],
+      "fraction": null
+     }
+    },
+    {
+     "experiment": "E5",
+     "outcome": "ROBUSTLY_FEASIBLE",
+     "tried": 1440,
+     "worked": 173,
+     "failed_by": {
+      "too_late": 180,
+      "no_engine": 0,
+      "propellant": 504,
+      "burn_limit": 0,
+      "orbit_limit": 0,
+      "goal_not_met": 583
+     },
+     "listed": 6,
+     "robust": 3,
+     "nominal": 3,
+     "rejected_new_encounter": 0,
+     "proposal": {
+      "burn_start_s": -75176.52173913043,
+      "dv_m_s": 0.004898437500000001,
+      "direction": "-T",
+      "propellant_g": 1.135229651505476,
+      "miss_km": 0.9513580618613735,
+      "pc": 6.690687562950783e-07,
+      "difference_m": 0.0008755249323311176
+     },
+     "last_burn_s": -1194.729787998564,
+     "decision_by_s": -8094.729787998564,
+     "runtime_s": 5.46,
+     "complete_model": {
+      "status": "NOT_FEASIBLE",
+      "fails": [
+       "Risk low enough",
+       "No new encounter"
+      ],
+      "fraction": null
+     }
+    },
+    {
+     "experiment": "E6",
+     "outcome": "ROBUSTLY_FEASIBLE",
+     "tried": 1440,
+     "worked": 173,
+     "failed_by": {
+      "too_late": 180,
+      "no_engine": 0,
+      "propellant": 504,
+      "burn_limit": 0,
+      "orbit_limit": 0,
+      "goal_not_met": 583
+     },
+     "listed": 10,
+     "robust": 4,
+     "nominal": 0,
+     "rejected_new_encounter": 6,
+     "proposal": {
+      "burn_start_s": -75176.52173913043,
+      "dv_m_s": 0.005,
+      "direction": "+T",
+      "propellant_g": 1.1587670811219475,
+      "miss_km": 0.970903655209045,
+      "pc": 5.046404058684101e-07,
+      "difference_m": 0.0008842979940526519
+     },
+     "last_burn_s": -1194.729787998564,
+     "decision_by_s": -8094.729787998564,
+     "runtime_s": 14.84,
+     "complete_model": {
+      "status": "NOT_FEASIBLE",
+      "fails": [
+       "Risk low enough"
+      ],
+      "fraction": null
+     }
+    },
+    {
+     "experiment": "E7",
+     "outcome": "ROBUSTLY_FEASIBLE",
+     "tried": 1440,
+     "worked": 130,
+     "failed_by": {
+      "too_late": 180,
+      "no_engine": 0,
+      "propellant": 504,
+      "burn_limit": 0,
+      "orbit_limit": 0,
+      "goal_not_met": 626
+     },
+     "listed": 10,
+     "robust": 4,
+     "nominal": 0,
+     "rejected_new_encounter": 6,
+     "proposal": {
+      "burn_start_s": -75176.52173913043,
+      "dv_m_s": 0.009008241153272058,
+      "direction": "+T",
+      "propellant_g": 2.08768872206333,
+      "miss_km": 1.7476760671490377,
+      "pc": 2.3020094462735838e-15,
+      "difference_m": 0.0008850406036930991
+     },
+     "last_burn_s": -1905.7959037010444,
+     "decision_by_s": -8805.795903701044,
+     "runtime_s": 14.9,
+     "complete_model": {
+      "status": "ROBUSTLY_FEASIBLE",
+      "fails": [],
+      "fraction": 1.0
+     }
+    }
+   ]
+  },
+  {
+   "scenario": 17,
+   "hours": 24.0,
+   "spacecraft": "SYN-LOW",
+   "miss_km": 0.3,
+   "crossing_deg": 120.0,
+   "planted_object": false,
+   "pc_without_response": 1.752650167440069e-12,
+   "results": [
+    {
+     "experiment": "E0",
+     "outcome": "NOMINALLY_FEASIBLE",
+     "tried": 1440,
+     "worked": 282,
+     "failed_by": {
+      "too_late": 0,
+      "no_engine": 0,
+      "propellant": 0,
+      "burn_limit": 0,
+      "orbit_limit": 0,
+      "goal_not_met": 1158
+     },
+     "listed": 3,
+     "robust": 0,
+     "nominal": 3,
+     "rejected_new_encounter": 0,
+     "proposal": {
+      "burn_start_s": -86399.0,
+      "dv_m_s": 0.015327001662372249,
+      "direction": "-T",
+      "propellant_g": 3.55207649438416,
+      "miss_km": 2.004955348108595,
+      "pc": null,
+      "difference_m": 0.00011094396468180889
+     },
+     "last_burn_s": -1380.2252964426893,
+     "decision_by_s": -1380.2252964426893,
+     "runtime_s": 2.45,
+     "complete_model": {
+      "status": "NOT_FEASIBLE",
+      "fails": [
+       "Enough time"
+      ],
+      "fraction": null
+     }
+    },
+    {
+     "experiment": "E1",
+     "outcome": "NOMINALLY_FEASIBLE",
+     "tried": 1440,
+     "worked": 102,
+     "failed_by": {
+      "too_late": 0,
+      "no_engine": 0,
+      "propellant": 576,
+      "burn_limit": 0,
+      "orbit_limit": 0,
+      "goal_not_met": 762
+     },
+     "listed": 3,
+     "robust": 0,
+     "nominal": 3,
+     "rejected_new_encounter": 0,
+     "proposal": {
+      "burn_start_s": -86399.0,
+      "dv_m_s": 0.015327001662372249,
+      "direction": "-T",
+      "propellant_g": 3.55207649438416,
+      "miss_km": 2.004955348108595,
+      "pc": null,
+      "difference_m": 0.00011094396468180889
+     },
+     "last_burn_s": -13932.088034495155,
+     "decision_by_s": -13932.088034495155,
+     "runtime_s": 2.94,
+     "complete_model": {
+      "status": "NOT_FEASIBLE",
+      "fails": [
+       "Enough time"
+      ],
+      "fraction": null
+     }
+    },
+    {
+     "experiment": "E2",
+     "outcome": "NOMINALLY_FEASIBLE",
+     "tried": 1440,
+     "worked": 102,
+     "failed_by": {
+      "too_late": 0,
+      "no_engine": 0,
+      "propellant": 576,
+      "burn_limit": 0,
+      "orbit_limit": 0,
+      "goal_not_met": 762
+     },
+     "listed": 3,
+     "robust": 0,
+     "nominal": 3,
+     "rejected_new_encounter": 0,
+     "proposal": {
+      "burn_start_s": -86399.0,
+      "dv_m_s": 0.015327001662372249,
+      "direction": "-T",
+      "propellant_g": 3.55207649438416,
+      "miss_km": 2.0049562053751333,
+      "pc": null,
+      "difference_m": 0.0001108745300015812
+     },
+     "last_burn_s": -13932.088034495155,
+     "decision_by_s": -13932.088034495155,
+     "runtime_s": 3.09,
+     "complete_model": {
+      "status": "NOT_FEASIBLE",
+      "fails": [
+       "Enough time"
+      ],
+      "fraction": null
+     }
+    },
+    {
+     "experiment": "E3",
+     "outcome": "NO_RESPONSE_NEEDED",
+     "tried": 1440,
+     "worked": 864,
+     "failed_by": {
+      "too_late": 0,
+      "no_engine": 0,
+      "propellant": 576,
+      "burn_limit": 0,
+      "orbit_limit": 0,
+      "goal_not_met": 0
+     },
+     "listed": 0,
+     "robust": 0,
+     "nominal": 0,
+     "rejected_new_encounter": 0,
+     "proposal": null,
+     "last_burn_s": -300.495867768595,
+     "decision_by_s": -300.495867768595,
+     "runtime_s": 1.49,
+     "complete_model": null
+    },
+    {
+     "experiment": "E4",
+     "outcome": "NO_RESPONSE_NEEDED",
+     "tried": 1440,
+     "worked": 864,
+     "failed_by": {
+      "too_late": 0,
+      "no_engine": 0,
+      "propellant": 576,
+      "burn_limit": 0,
+      "orbit_limit": 0,
+      "goal_not_met": 0
+     },
+     "listed": 0,
+     "robust": 0,
+     "nominal": 0,
+     "rejected_new_encounter": 0,
+     "proposal": null,
+     "last_burn_s": -300.495867768595,
+     "decision_by_s": -300.495867768595,
+     "runtime_s": 1.44,
+     "complete_model": null
+    },
+    {
+     "experiment": "E5",
+     "outcome": "NO_RESPONSE_NEEDED",
+     "tried": 1440,
+     "worked": 756,
+     "failed_by": {
+      "too_late": 180,
+      "no_engine": 0,
+      "propellant": 504,
+      "burn_limit": 0,
+      "orbit_limit": 0,
+      "goal_not_met": 0
+     },
+     "listed": 0,
+     "robust": 0,
+     "nominal": 0,
+     "rejected_new_encounter": 0,
+     "proposal": null,
+     "last_burn_s": -300.495867768595,
+     "decision_by_s": -7200.495867768595,
+     "runtime_s": 1.4,
+     "complete_model": null
+    },
+    {
+     "experiment": "E6",
+     "outcome": "NO_RESPONSE_NEEDED",
+     "tried": 1440,
+     "worked": 756,
+     "failed_by": {
+      "too_late": 180,
+      "no_engine": 0,
+      "propellant": 504,
+      "burn_limit": 0,
+      "orbit_limit": 0,
+      "goal_not_met": 0
+     },
+     "listed": 0,
+     "robust": 0,
+     "nominal": 0,
+     "rejected_new_encounter": 0,
+     "proposal": null,
+     "last_burn_s": -300.495867768595,
+     "decision_by_s": -7200.495867768595,
+     "runtime_s": 1.4,
+     "complete_model": null
+    },
+    {
+     "experiment": "E7",
+     "outcome": "NO_RESPONSE_NEEDED",
+     "tried": 1440,
+     "worked": 227,
+     "failed_by": {
+      "too_late": 180,
+      "no_engine": 0,
+      "propellant": 504,
+      "burn_limit": 0,
+      "orbit_limit": 0,
+      "goal_not_met": 529
+     },
+     "listed": 0,
+     "robust": 0,
+     "nominal": 0,
+     "rejected_new_encounter": 0,
+     "proposal": null,
+     "last_burn_s": -302.4793388429752,
+     "decision_by_s": -7202.479338842975,
+     "runtime_s": 1.54,
+     "complete_model": null
+    }
+   ]
+  }
+ ],
+ "note": "Synthetic encounters only. Measures what the model parts change, not performance on real spacecraft."
+}

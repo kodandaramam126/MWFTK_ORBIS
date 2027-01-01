@@ -7,6 +7,10 @@ Two browsers (space simulator + ground station) share **one** FastAPI server, **
 mission session and **one** simulation clock. All simulated scenarios are synthetic; no real spacecraft
 are commanded.
 
+**New: response feasibility (Protect and Explore).** For one close approach, VYOMA tries about 3,000 burns and shows which would work,
+until when, and why the others fail. Method and limits: [docs/ORFE_METHODOLOGY.md](docs/ORFE_METHODOLOGY.md) ·
+what it can and cannot claim: [docs/VALIDATION_AND_VERIFICATION.md](docs/VALIDATION_AND_VERIFICATION.md).
+
 ## Setting up VYOMA on your own laptop (for teammates)
 
 Follow these steps in order. They work on Windows (PowerShell); macOS and Linux commands are given where they differ.

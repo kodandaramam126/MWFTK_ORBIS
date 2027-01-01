@@ -8,7 +8,7 @@ import pytest
 
 from app.environment import ephemeris as eph
 from app.environment import illumination as ill
-from app.orbital_physics.earth import sun_unit_eci
+from app.orbital_physics.earth import moon_eci_km, sun_unit_eci
 
 H = json.loads((Path(__file__).parent / "data" / "horizons_de441.json").read_text())  # geometric, ICRF, km, TDB
 UTC = [t - eph.TT_MINUS_UTC_D for t in H["jd_tdb"]]
@@ -36,9 +36,11 @@ def test_heliocentric_planets_match_horizons(body):
         assert np.linalg.norm(p) == pytest.approx(np.linalg.norm(ref), rel=0.0013)
 
 
-def test_existing_sun_vector_is_of_date_not_j2000():
-    """Documents why this service does not reuse sun_unit_eci: it is ~0.37 deg from the J2000 Sun in 2026."""
-    assert 0.3 < angle(sun_unit_eci(UTC[1]), H["sun_geo"][1]) < 0.45
+@pytest.mark.parametrize("i", range(len(UTC)))
+def test_shared_sun_and_moon_vectors_are_j2000(i):
+    """sun_unit_eci and moon_eci_km used to be in axes of date (0.32-0.58 deg off); satellites are in J2000, so they must be too."""
+    assert angle(sun_unit_eci(UTC[i]), H["sun_geo"][i]) < 0.015
+    assert angle(moon_eci_km(UTC[i]), H["moon_geo"][i]) < 0.21
 
 
 @pytest.mark.parametrize("body", eph.PLANETS)

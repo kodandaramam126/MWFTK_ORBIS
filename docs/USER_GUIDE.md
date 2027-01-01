@@ -11,7 +11,8 @@ operator decide what to do. It is a research and demonstration system: it never 
 VYOMA has two screens, normally on two laptops:
 
 - **Simulator (Laptop 01)**: a 3D view of Earth with satellites and debris moving around it.
-- **Ground Station (Laptop 02)**: the control room. It has a left-hand menu with ten pages, plus the LLUVIA assistant.
+- **Ground Station (Laptop 02)**: the control room. Its menu has four pages (Overview, Watch, Protect, Explore), more
+  under "Engineering details", and the LLUVIA assistant.
 
 Both screens are connected to the same server, so they always show the same moment. Something you do on the Ground
 Station (for example, picking a satellite) also appears on the Simulator.
@@ -27,7 +28,7 @@ VYOMA works with three kinds of data, always kept apart and labelled:
 
 ## Getting started (step by step)
 
-1. Open the website. The **Home** page plays a short intro (press **Skip intro** to jump past it).
+1. Open the website. The **Home** page shows three planets, one for each place you can go.
 2. On the Ground Station laptop choose **Workspace**. On the Simulator laptop choose **Simulation** (**Enter Simulation**).
 3. Pair the two laptops (see "Pairing the laptops"): the Ground Station enters the operator token, then gives the
    Simulator a six-digit code.
@@ -39,12 +40,12 @@ VYOMA works with three kinds of data, always kept apart and labelled:
 
 ## Home page
 
-The first page. It shows the project name, a short intro animation and two ways in:
+One planet fills the screen; the other two stand at the sides. Click a side planet to bring it to the front, then press the button.
 
-- **Simulation**: opens the 3D Simulator (use this on Laptop 01).
-- **Workspace**: opens the Ground Station (use this on Laptop 02).
-- **About**: what the project is. **System readiness** shows whether the server, models and data are ready.
-- **Skip intro** skips the animation. The top menu (Simulation, Workspace, About) works at any time.
+- **Protect (Earth)**: opens the Ground Station (use this on Laptop 02).
+- **Simulate (Mars)**: opens the 3D Simulator (use this on Laptop 01).
+- **Explore (Venus)**: opens made-up examples to play with.
+- **About** and the arrow explain the project. **Status** shows whether the server, models and data are ready.
 
 ## Pairing the laptops (Mission Link)
 
@@ -98,13 +99,51 @@ A full-screen 3D view of Earth. What is on it:
 
 ## Ground Station layout
 
-- **Left menu**: the ten pages (Mission Overview, Live Monitoring, CDM Intelligence, Current Conjunctions, AI Risk
-  Prediction, Decision Center, Orbital Digital Twin, Risk Analytics, Event Logs, System Settings). The **«** button
-  collapses the menu to icons.
+- **Left menu**: four pages for four questions. **Overview**: what is happening? **Watch**: what is around the spacecraft?
+  **Protect**: what can be done? **Explore**: what if things were different? **Engineering details** unfolds the other nine pages.
+  The **«** button collapses the menu to icons.
 - **Top bar**: link badge; **Session**; **Server** (connected / stale / reconnecting); **Simulator** (online or offline);
   **Latency** (how fast messages travel); **Models** (ready or not); **Mode** (live monitoring or not); **Live UTC**.
 - **LLUVIA** button (bottom right): opens the assistant.
 - If one page ever fails, only that page shows a short error notice with **Reload page**; the rest keeps working.
+
+## Watch page
+
+What is happening around a satellite.
+
+1. Type a name or catalogue number under **Find a satellite** and choose it.
+2. Press **Check the next 24 hours**. The table lists other objects that will pass close to it.
+3. Press **See responses** next to one to study it in Protect.
+
+These distances come from public orbits, which can be a kilometre or more off. A short distance is a reason to look closer, not a
+warning. **Official warnings** lists Space-Track's own messages, if a Space-Track login is set up.
+
+## Protect page
+
+What can this satellite do about a close approach, and until when?
+
+1. Choose where the encounter comes from: an **official message (CDM)**, pasted or opened as a file, or **two satellites from the
+   live catalogue**.
+2. Choose a **spacecraft**. Without engine data no response can be confirmed.
+3. Press **Find responses**. VYOMA tries about 3,000 burns, which takes 5 to 30 seconds.
+
+What you then see, from top to bottom:
+
+- **The answer**, how close the objects come, the chance of a hit, and what information is missing.
+- **How long is there to decide?** Blue is time to think; purple is needed to prepare and send the burn.
+- **Which burns would work?** Each square is one tried burn. Left is early, right is late; up is a bigger push. Blue works. Circles
+  are the responses listed below. **Show as table** gives the same as numbers.
+- **Responses to compare.** "Works, with margin" still works when the engine is slightly off. "Works on paper only" does not.
+- **Your decision.** Records your choice in the event log, with the operator token. Nothing is sent to a spacecraft.
+
+Why does it say "not known" for the chance of a hit? Public orbits do not say how uncertain they are. Without that, and without the
+size of the objects, no honest probability exists. An official message contains the uncertainty; you must enter the size yourself.
+
+## Explore page
+
+The same study with made-up encounters. Press one of six examples, or move the sliders: time left, distance, uncertainty, delays,
+engine errors, spacecraft. You can also test **your own burn**, or ask **what if I wait for new data?** The line "Compared with the
+previous run" shows what your change did.
 
 ## Mission Overview page
 
@@ -320,6 +359,9 @@ read its Close approaches list). Everything starts from real public data; nothin
 - **NORAD number**: a satellite's catalogue number (the ISS is 25544).
 - **PR-AUC**: a 0-1 score of how well a model ranks dangerous events above safe ones; higher is better.
 - **Confidence label**: High, Medium or Low (see AI Risk Prediction).
+- **Burn**: running the engine to change the orbit.
+- **Response feasibility (ORFE)**: which burns would still solve a close approach, until when, and why the others fail.
+- **Covariance**: how uncertain an object's position is, in every direction.
 
 ## Troubleshooting
 

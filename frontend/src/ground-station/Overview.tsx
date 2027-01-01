@@ -1,4 +1,6 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { api } from "./api";
+import { km, OUTCOME, utc, type ListRow } from "./response";
 import { Link } from "react-router-dom";
 import { OrbitalScene, QUALITY, CAMERA_MODES, type CameraMode, type Overlays, type PerfSample } from "../rendering/OrbitalScene";
 import { ErrorBoundary, webglAvailable } from "../components/ErrorBoundary";
@@ -160,11 +162,30 @@ function DecisionStatus() {
   );
 }
 
+/** The situation in four plain answers; each leads to the page that explains it. */
+function Situation() {
+  const { session, connection, stale } = useMission();
+  const [last, setLast] = useState<ListRow | null>(null);
+  useEffect(() => { let on = true; api<{ assessments: ListRow[] }>("/api/response-feasibility").then((r) => on && setLast(r.assessments[0] ?? null)).catch(() => undefined); return () => { on = false; }; }, []);
+  const live = session?.live, sel = live?.selected_entry ?? null, scr = live?.screening && sel && live.screening.selected === sel.norad_id ? live.screening : null;
+  const ok = connection === "open" && !stale, next = scr?.events.length ? [...scr.events].sort((a, b) => a.miss_km - b.miss_km)[0] : null;
+  return (
+    <section className="gs-panel"><h1>What is happening?</h1>
+      <div className="sit">
+        <div className="sit-box"><small>System</small><b>{ok ? "Working" : connection === "open" ? "Data is not arriving" : "Not connected"}</b><span>{ok ? `${live?.objects ?? 0} objects in the live catalogue` : "Values below are the last known ones, or missing."}</span></div>
+        <Link to="/ground-station/watch"><small>Watching</small><b>{sel ? sel.name : "No satellite chosen"}</b><span>{sel ? `Published orbit is ${sel.epoch_age_days.toFixed(1)} days old (${sel.freshness})` : "Choose one in Watch."}</span></Link>
+        <Link to={next && sel ? `/ground-station/protect?a=${sel.norad_id}&b=${next.norad_id}` : "/ground-station/watch"}><small>Closest pass, next 24 h</small><b>{next ? km(next.miss_km) : scr ? "None found" : "Not checked yet"}</b><span>{next ? `${next.name}, ${utc(next.tca_utc)}. An estimate, not a warning.` : scr ? `Nothing within ${scr.report_threshold_km} km` : "Check it in Watch."}</span></Link>
+        <Link to="/ground-station/protect"><small>Latest response study</small><b>{last ? OUTCOME[last.outcome]?.title ?? last.outcome : "None yet"}</b><span>{last ? `${last.primary} and ${last.secondary}${last.provenance === "synthetic_scenario" ? " (made-up example)" : ""}${last.stale ? ", out of date" : last.reviewed ? ", reviewed" : ", waiting for a decision"}` : "Study one in Protect."}</span></Link>
+      </div>
+    </section>
+  );
+}
+
 export function MissionOverview() {
   const { session, objects, clock, live: liveState } = useMission();
   const ready = useReadiness();
   const isLive = session?.operating_mode === "live_monitoring";
-  const catalogue = liveState?.payload.r_km.length ?? 0;
+  const catalogue = (liveState?.payload.r_km.length ?? 0) / 3; // the server sends x, y, z of every object in one flat list
   const screening = session?.live?.screening as { selected: number; events: { miss_km: number }[] } | null | undefined;
   const conj = session?.conjunction;
   const active = conj && clock ? conj.tca_s >= clock.sim_time : false;
@@ -174,6 +195,7 @@ export function MissionOverview() {
     + (lastDecision?.outcome === "HUMAN_REVIEW" ? 1 : 0);
   return (
     <div className="overview">
+      <Situation />
       <div className="kpis">
         {isLive ? <>
           <Kpi label="Tracked objects" value={catalogue || "—"} note="live public catalogue" />

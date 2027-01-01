@@ -1,3 +1,5 @@
+> **Superseded.** This record describes an older, random data split (seed 2026). The models were retrained on 2027-01-01 with events split by date. Current numbers: [MODEL_EVALUATION.md](MODEL_EVALUATION.md). In particular, "every learned model beats the latest-CDM baseline" no longer holds: at 2, 3, 4 and 6 days the deployed alarm *is* that baseline.
+
 # Phase 09 — Advanced scientific and algorithmic intelligence (implementation record)
 
 **Protocol:**

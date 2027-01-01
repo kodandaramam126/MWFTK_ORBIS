@@ -62,7 +62,7 @@ def test_watch_roles_marks_upcoming_debris_and_targets():
     roles = D.watch_roles(r)
     assert set(roles) == {1, 2, 3}
     assert roles[1]["role"] == "threatened" and roles[1]["tier"] == "HIGH" and roles[1]["partner"] == "FENGYUN 1C DEB"  # worst wins
-    assert roles[2] == {"role": "debris", "tier": "HIGH", "partner": "NOAA 13", "tca": "2026-12-20T00:00:00", "pc": 3e-3, "sources": ["FENGYUN 1C"]}
+    assert roles[2] == {"role": "debris", "tier": "HIGH", "partner": "NOAA 13", "partner_id": 1, "tca": "2026-12-20T00:00:00", "pc": 3e-3, "sources": ["FENGYUN 1C"]}
 
 
 def test_live_monitor_adds_watch_objects(tmp_path):
@@ -78,7 +78,7 @@ def test_live_monitor_adds_watch_objects(tmp_path):
            "BSTAR": "0.0001", "MEAN_MOTION_DOT": "0", "MEAN_MOTION_DDOT": "0"}
 
     async def watch():
-        return json.loads(json.dumps([omm])), {2: {"role": "debris", "tier": "ELEVATED", "partner": "NOAA 13", "tca": "x", "pc": 2e-4, "sources": []}}
+        return json.loads(json.dumps([omm])), {2: {"role": "debris", "tier": "ELEVATED", "partner": "NOAA 13", "partner_id": 1, "tca": "x", "pc": 2e-4, "sources": []}}
     m = LiveMonitor(CelesTrak(tmp_path), [], False, watch=watch)
     asyncio.run(m.refresh())
     e = m.entry(2)

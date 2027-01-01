@@ -60,7 +60,7 @@ Tests: frontend vitest 12/12, backend pytest 5/5.
 
 Notes / limitations
 - Media streams from the user-supplied CloudFront URLs. For offline LAN demos, mirror the files and set
-  `VITE_ORBIS_MEDIA_BASE`. The footage is not committed; its licence is the team's responsibility.
+  `VITE_VYOMA_HOME_MEDIA` (new home page, 2027-01-01). The footage is not committed; its licence is the team's responsibility.
 - Fonts: SF Pro / Aalto via `local()` only; otherwise Arial / Arial Narrow.
 - `?intro=1` replays the opening; otherwise it plays once per browser session (skipped under reduced motion).
 

@@ -52,7 +52,7 @@ VYOMA  http://192.168.1.100:3000/   simulator: /simulator   ground station: /gro
 
 ## Offline LAN
 
-Once the textures, models and dataset are on Laptop 1, no internet is needed. The one exception is the homepage's decorative videos, which stream from a CDN; offline they fall back to canvas animations. For offline videos, put the three files in a local folder served on the LAN and set `VITE_ORBIS_MEDIA_BASE` before `npm run build`.
+Once the textures, models and dataset are on Laptop 1, no internet is needed. The one exception is the homepage's decorative films and pictures (about 55 MB in total), which stream from a media host; offline the page shows simple painted planets instead. For an offline copy, put the nine files in `frontend/public/media/home` and set `VITE_VYOMA_HOME_MEDIA=/media/home` before `npm run build`.
 
 ## Security defaults
 

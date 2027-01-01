@@ -20,7 +20,7 @@ from app.live.classify import CLASSES
 from app.schemas.mission import Command
 
 GEV_COMMIT = "c4c9ecc3c5ad6a9338bcd416d03473fb12fa6e11"
-WORKSPACE_PAGES = ("live", "overview", "cdm", "current-cdm", "prediction", "decision", "digital-twin", "analytics", "logs", "settings")
+WORKSPACE_PAGES = ("overview", "watch", "protect", "explore", "live", "cdm", "current-cdm", "prediction", "decision", "digital-twin", "analytics", "logs", "settings")
 
 PROVENANCE = {
     "published_orbital_elements": "Element sets exactly as published by CelesTrak (OMM JSON / TLE), with their epoch.",
@@ -317,5 +317,5 @@ def _current_conjunctions(a: dict) -> dict:
     return {"source": "Space-Track.org cdm_public (published values)", "fetched_utc_epoch": cached["fetched_utc_epoch"],
             "debris_summary": deb["summary"], "top_breakup_sources": deb["sources"][:5], "tier_rule": deb["rule"],
             "count": len(rows), "truncated": len(rows) > lim, "conjunctions": rows[:lim],
-            "units": {"latest_min_rng": "metres (inferred from the values)", "latest_pc": "probability (Space-Track)"},
+            "units": {"latest_min_rng": "unit not stated by the provider: give the number without a unit", "latest_pc": "probability (Space-Track)"},
             "provenance": "authorized_current_cdm"}

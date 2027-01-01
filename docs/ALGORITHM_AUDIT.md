@@ -2,6 +2,8 @@
 
 The status vocabulary and the before/after table are in [ALGORITHM_IMPLEMENTATION_MATRIX.md](ALGORITHM_IMPLEMENTATION_MATRIX.md). This file gives, for each algorithm that is actually used, its purpose, mathematics, integration path, evidence (tests) and measured performance.
 
+> The model scores in this file (PR-AUC, recall) are from December 2026. For current ones use [MODEL_EVALUATION.md](MODEL_EVALUATION.md).
+
 All measurements were taken on the development PC (Intel, 16 logical CPUs) on 2026-12-12.
 
 ## Prediction pipeline (historical CDMs → final reported risk)

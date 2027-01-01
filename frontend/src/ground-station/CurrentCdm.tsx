@@ -74,13 +74,13 @@ export function CurrentCdm() {
       <div className="cdm-grid">
         <section className="gs-panel cdm-list">
           <table className="log-table">
-            <thead><tr><th>Objects</th><th>TCA (UTC)</th><th>Updates</th><th>Latest Pc</th><th>Min range</th></tr></thead>
+            <thead><tr><th>Objects</th><th>TCA (UTC)</th><th>Updates</th><th>Latest Pc</th><th title="Unit not stated by Space-Track">Min range (unit not stated)</th></tr></thead>
             <tbody>
               {evs.map((x, i) => (
                 <tr key={`${x.object_a.norad_id}-${x.object_b.norad_id}-${x.tca}`} className={e === x ? "sel" : ""} onClick={() => setSel(i)} style={{ cursor: "pointer" }}>
                   <td>{x.object_a.name} × {x.object_b.name}{x.involves_debris && <> <span className="chip chip-warn">DEBRIS</span></>}</td>
                   <td className="mono">{x.tca.slice(0, 16).replace("T", " ")}</td><td className="mono">{x.n_updates}</td>
-                  <td className="mono">{pcFmt(x.latest_pc)}</td><td className="mono">{x.latest_min_rng ?? "—"} m</td>
+                  <td className="mono">{pcFmt(x.latest_pc)}</td><td className="mono">{x.latest_min_rng ?? "—"}</td>
                 </tr>
               ))}
             </tbody>
@@ -102,7 +102,7 @@ function EventDetail({ e }: { e: StEvent }) {
     <>
       <h2>{e.object_a.name} × {e.object_b.name}</h2>
       <p className="small">NORAD {e.object_a.norad_id} ({e.object_a.type}) and {e.object_b.norad_id} ({e.object_b.type}) · TCA <span className="mono">{e.tca.replace("T", " ").slice(0, 19)} UTC</span></p>
-      <p className="small">Latest Pc <b className="mono">{pcFmt(e.latest_pc)}</b> · highest Pc <b className="mono">{pcFmt(e.max_pc)}</b> · latest min range <b className="mono">{e.latest_min_rng ?? "—"} m</b> · {e.n_updates} published update{e.n_updates === 1 ? "" : "s"}</p>
+      <p className="small">Latest Pc <b className="mono">{pcFmt(e.latest_pc)}</b> · highest Pc <b className="mono">{pcFmt(e.max_pc)}</b> · latest min range <b className="mono">{e.latest_min_rng ?? "—"}</b> (unit not stated) · {e.n_updates} published update{e.n_updates === 1 ? "" : "s"}</p>
       {h.length > 0 && <figure className="rec-hist">
         <svg className="pc-chart" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Published collision probability of each update over time">
           {ticks.map((k) => <g key={k}><line x1={L} x2={W} y1={py(k)} y2={py(k)} stroke="#eef0f4" />

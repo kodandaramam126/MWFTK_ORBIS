@@ -1,160 +1,102 @@
-import { sessionLabel } from "../../utils/format";
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { Link } from "react-router-dom";
 import { useMission } from "../../providers/MissionProvider";
-import { INTRO_KEY, mountExperience, type ExperienceHandle } from "./experience";
+import { sessionLabel } from "../../utils/format";
+import { beside, ORDER, PLACES, type PlanetKey } from "./places";
 import "./home.css";
 
-type Panel = null | "about" | "menu";
+const reduced = () => typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-const reducedMotion = () => typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-/**
- * Homepage: two features — Mars = SIMULATION, Earth = WORKSPACE (ground station).
- * Clicking the portal travels between them; "Enter …" opens the workspace and joins the
- * existing mission session (the homepage never creates one).
- * Static DOM is rendered here; ./experience.ts drives media, canvas and animation.
- */
+/** Home: three planets, three places. The featured planet fills the background; the other two stand beside the button. */
 export function Home() {
-  const navigate = useNavigate();
-  const rootRef = useRef<HTMLElement>(null);
-  const ctl = useRef<ExperienceHandle | null>(null);
-  const [panel, setPanel] = useState<Panel>(null);
-  const nav = useRef(navigate);
-  nav.current = navigate;
+  const { connection, stale } = useMission();
+  const [now, setNow] = useState<PlanetKey>("earth");
+  const [wanted, setWanted] = useState<PlanetKey[]>(["earth"]); // films fetched so far: one until the visitor shows interest in another
+  const [broken, setBroken] = useState<string[]>([]);
+  const [menu, setMenu] = useState(false), [sheet, setSheet] = useState<null | "about" | "status">(null);
+  const [motion, setMotion] = useState(() => (reduced() ? "" : "anim"));
+  const films = useRef<Partial<Record<PlanetKey, HTMLVideoElement | null>>>({}), burger = useRef<HTMLButtonElement>(null), nav = useRef<HTMLDivElement>(null);
+  const still = reduced(), p = PLACES[now], sides = beside(now), ok = connection === "open" && !stale;
+  const warm = (k: PlanetKey) => setWanted((w) => (w.includes(k) ? w : [...w, k]));
+  const fail = (url: string) => setBroken((b) => (b.includes(url) ? b : [...b, url]));
 
-  useLayoutEffect(() => {
-    const reduced = reducedMotion();
-    // ?intro=1 replays the opening explicitly (e.g. right before a demo).
-    const force = new URLSearchParams(location.search).get("intro") === "1";
-    const playIntro = force || (!reduced && sessionStorage.getItem(INTRO_KEY) !== "1");
-    const h = mountExperience(rootRef.current!, { playIntro, reducedMotion: reduced, onEnter: (r) => nav.current(r) });
-    ctl.current = h;
-    return () => {
-      h.destroy();
-      ctl.current = null;
-    };
-  }, []);
+  useEffect(() => { // the entrance plays once, after the fonts are ready, and then leaves nothing running
+    if (!motion) return;
+    let done = false; const timers: ReturnType<typeof setTimeout>[] = [];
+    const start = () => { if (done) return; done = true; setMotion("anim play"); timers.push(setTimeout(() => setMotion(""), 2250)); };
+    timers.push(setTimeout(start, 500)); document.fonts?.ready?.then(start).catch(() => undefined);
+    return () => { done = true; timers.forEach(clearTimeout); };
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    ORDER.forEach((k) => { const v = films.current[k]; if (!v) return; if (k === now) { try { void v.play()?.catch?.(() => undefined); } catch { /* no video support */ } } else { try { v.pause(); } catch { /* same */ } } });
+  }, [now, wanted]);
+  useEffect(() => {
+    const key = (e: KeyboardEvent) => { if (e.key !== "Escape") return; setSheet(null); if (menu) { setMenu(false); burger.current?.focus(); } };
+    const out = (e: MouseEvent) => { if (menu && !nav.current?.contains(e.target as Node)) setMenu(false); };
+    document.addEventListener("keydown", key); document.addEventListener("click", out);
+    return () => { document.removeEventListener("keydown", key); document.removeEventListener("click", out); };
+  }, [menu]);
 
-  const enter = (route: string) => {
-    setPanel(null);
-    ctl.current?.enter(route);
-  };
-
+  const open = (s: "about" | "status") => { setMenu(false); setSheet(s); };
   return (
-    <main className="experience" data-planet="mars" ref={rootRef}>
-      <div className="backgrounds" aria-hidden="true">
-        <video id="mars-background" className="background is-visible" muted playsInline preload="auto" />
-        <video id="earth-background" className="background" muted playsInline preload="auto" />
-      </div>
-      <div className="preloader" id="preloader" aria-label="Loading VYOMA">
-        <video id="preloader-video" muted playsInline preload="auto" />
-        <div className="preloader-shade" />
-      </div>
-      <img className="floating-logo" id="floating-logo" src="/branding/vyoma-wordmark-light.svg" alt="VYOMA" />
-      <div className="preloader-count" id="preloader-count" aria-live="polite" aria-label="Intro sequence">
-        <span id="preloader-value">0</span>
-        <span className="percent">%</span>
-      </div>
-      <button className="skip-intro" id="skip-intro" type="button">Skip intro</button>
-      <canvas id="scene-canvas" className="scene-canvas" aria-hidden="true" />
-      <div className="shade" aria-hidden="true" />
-
-      <header className="header chrome">
-        <div className="header-actions">
-          <nav className="nav" aria-label="Primary navigation">
-            <button className={panel === "about" ? "active" : ""} onClick={() => setPanel(panel === "about" ? null : "about")}>About</button>
-            <button onClick={() => enter("/simulator")}>Simulation</button>
-            <button onClick={() => enter("/ground-station")}>Workspace</button>
-          </nav>
-          <button className="menu" type="button" aria-expanded={panel === "menu"} onClick={() => setPanel(panel === "menu" ? null : "menu")}>
-            Menu
-          </button>
+    <main className={`vy ${motion}`} data-planet={now} style={{ "--glow": p.colours.glow, "--land": p.colours.land } as CSSProperties}>
+      <div className="stage">
+        <div className="sky" aria-hidden="true">
+          {ORDER.filter((k) => wanted.includes(k)).map((k) => <img key={k} className={`still${k === now && !broken.includes(PLACES[k].still) ? " is-active" : ""}`} src={PLACES[k].still} alt="" onError={() => fail(PLACES[k].still)} />)}
+          {!still && ORDER.filter((k) => wanted.includes(k)).map((k) => <video key={k} ref={(v) => { films.current[k] = v; }} className={k === now && !broken.includes(PLACES[k].film) ? "is-active" : ""} src={PLACES[k].film} muted loop playsInline preload="auto" onError={() => fail(PLACES[k].film)} />)}
+          <div className="shadeb" />
         </div>
-      </header>
-
-      <aside className="planet-list chrome" aria-label="Features" />
-
-      <canvas id="portal-canvas" className="portal-canvas" aria-hidden="true" />
-      <section className="portal-wrap chrome" aria-label="Next destination">
-        <div className="portal-heading">
-          <span>Next:</span>
-          <span>
-            <span id="next-number">[02]</span> <strong id="next-name">Workspace</strong>
-          </span>
+        <div className="ui">
+          <header className="navbar"><div className="navrow" data-open={menu} ref={nav}>
+            <Link className="logo" to="/" aria-label="VYOMA home"><img className="mark" src="/branding/orbis-mark.png" alt="" /><img className="word" src="/branding/vyoma-wordmark-light.svg" alt="" /></Link>
+            <nav className="links" id="site-nav" aria-label="Primary navigation">
+              <Link to="/" aria-current="page" onClick={() => setMenu(false)}>Home</Link><Link to="/ground-station">Ground Station</Link><Link to="/simulator">Simulator</Link>
+              <button type="button" onClick={() => open("about")}>About</button>
+              <button type="button" className="enroll" onClick={() => open("status")}><i className={`dot ${ok ? "ok" : connection === "connecting" ? "" : "bad"}`} aria-hidden />Status</button>
+            </nav>
+            <button ref={burger} className="burger" type="button" aria-label={menu ? "Close navigation" : "Open navigation"} aria-expanded={menu} aria-controls="site-nav" onClick={() => setMenu((m) => !m)}><span /><span /><span /></button>
+          </div></header>
+          <div className="copy">
+            <div className="col eyebrow"><span className="ent-mask"><span className="ent-line">{p.eyebrow}</span></span></div>
+            <h1 className="col title"><span className="ent-mask"><span className="ent-line">{p.title}</span></span></h1>
+            <div className="col rule"><span /></div>
+            <p className="col lede" aria-live="polite">{p.lede}</p>
+            <div className="col cta">
+              {sides.map((k, i) => <button key={i} type="button" className={`planet planet-${i ? "r" : "l"}`} aria-label={`Show ${PLACES[k].title.toLowerCase()}`} style={{ "--a": PLACES[k].colours.a, "--b": PLACES[k].colours.b } as CSSProperties}
+                onPointerEnter={() => warm(k)} onFocus={() => warm(k)} onClick={() => { warm(k); setNow(k); }}>
+                <span className="ball" />{!broken.includes(PLACES[k].ball) && <img key={k} className="is-shown" alt="" src={PLACES[k].ball} onError={() => fail(PLACES[k].ball)} />}
+              </button>)}
+              <Link to={p.route}>{p.cta}</Link>
+              {sides.map((k, i) => <span key={k} className={`label label-${i ? "r" : "l"}`} aria-hidden>{PLACES[k].title}</span>)}
+            </div>
+          </div>
         </div>
-        <button className="portal" id="portal" type="button" aria-label="Travel to Workspace">
-          <video id="portal-video" muted playsInline preload="auto" />
+        <button className="scroll" type="button" aria-label="What is VYOMA?" title="What is VYOMA?" onClick={() => open("about")}>
+          <svg viewBox="0 0 26 33" fill="none" aria-hidden="true"><path d="M13 1.5 V31.5 M1.9 20.4 L13 31.5 L24.1 20.4" stroke="#fff" strokeWidth="3" strokeLinecap="square" /></svg>
         </button>
-      </section>
-
-      <section className="planet-content chrome" aria-live="polite">
-        <h1 id="planet-title">SIMULATION</h1>
-        <div className="side">
-          <button className="enter-cta" id="enter-cta" type="button">Enter Simulation</button>
-        </div>
-      </section>
-
-      <div className="transition-layer" aria-hidden="true">
-        <video id="transition-video" muted playsInline preload="auto" />
-      </div>
-      <div className="loading" aria-hidden="true">Preparing orbit…</div>
-      {panel && <InfoPanel kind={panel} onClose={() => setPanel(null)} onEnter={enter} />}
-      <div className="custom-cursor" aria-hidden="true">
-        <span className="cursor-orbit" />
-        <span className="cursor-dot" />
-        <span className="cursor-label">Enter</span>
+        {sheet && <Sheet kind={sheet} onClose={() => setSheet(null)} />}
       </div>
     </main>
   );
 }
 
-function InfoPanel({ kind, onClose, onEnter }: { kind: Exclude<Panel, null>; onClose: () => void; onEnter: (r: string) => void }) {
+function Sheet({ kind, onClose }: { kind: "about" | "status"; onClose: () => void }) {
   const { connection, session, presence, latencyMs } = useMission();
-  const [ready, setReady] = useState<Record<string, { status: string }> | null>(null);
-  const [err, setErr] = useState<string | null>(null);
-  useEffect(() => {
-    if (kind !== "menu") return;
-    fetch("/api/ready")
-      .then((r) => r.json())
-      .then((b) => setReady(b.components))
-      .catch((e) => setErr(String(e)));
-  }, [kind]);
+  const [ready, setReady] = useState<Record<string, { status: string }> | null>(null), [err, setErr] = useState(false);
+  const x = useRef<HTMLButtonElement>(null);
+  useEffect(() => { x.current?.focus(); }, []);
+  useEffect(() => { let on = true; if (kind === "status") fetch("/api/ready").then((r) => r.json()).then((b) => on && setReady(b.components)).catch(() => on && setErr(true)); return () => { on = false; }; }, [kind]);
   return (
-    <div className="home-panel" role="dialog" aria-label={kind}>
-      <button className="close" onClick={onClose} aria-label="Close">×</button>
-      {kind === "about" ? (
-        <>
-          <img src="/branding/orbis-mark.png" alt="" style={{ width: 96, height: "auto", display: "block", margin: "0 27px 8px" }} />
-          <img src="/branding/vyoma-wordmark-light.svg" alt="VYOMA" style={{ width: 150, height: "auto", display: "block", marginBottom: 12 }} />
-          <h2>VYOMA — Predict. Decide. Validate.</h2>
-          <p>Satellite collision-risk prediction for STAR FORGE (SW-5), by team MWFTK.</p>
-          <p>One server holds the authoritative mission. The Simulation shows its orbital environment; the Workspace
-            predicts risk, recommends a decision and validates simulated manoeuvres that only an operator can authorise.
-            No real spacecraft are commanded.</p>
-        </>
-      ) : (
-        <>
-          <h2>Mission</h2>
-          <ul>
-            <li><span>Session</span>{sessionLabel(session?.session_id)}</li>
-            <li><span>Server</span>{connection}</li>
-            <li><span>Simulator</span>{presence.simulator ? "online" : "offline"}</li>
-            <li><span>Workspace</span>{presence.ground_station ? "online" : "offline"}</li>
-            <li><span>Latency</span>{latencyMs == null ? "N/A" : `${latencyMs.toFixed(1)} ms`}</li>
-          </ul>
-          <h2 style={{ marginTop: 14 }}>System readiness</h2>
-          <ul>
-            {err && <li>Server unreachable: {err}</li>}
-            {!ready && !err && <li>Checking…</li>}
-            {ready && Object.entries(ready).map(([k, v]) => <li key={k}><span>{k}</span>{v.status}</li>)}
-          </ul>
-          <div className="links">
-            <button onClick={() => onEnter("/simulator")}>Simulation</button>
-            <button onClick={() => onEnter("/ground-station")}>Workspace</button>
-          </div>
-        </>
-      )}
+    <div className="sheet" role="dialog" aria-modal="true" aria-label={kind === "about" ? "About VYOMA" : "System status"} onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}>
+      <div className="sheet-in"><button ref={x} className="x" type="button" aria-label="Close" onClick={onClose}>×</button>
+        {kind === "about" ? <><h2>What is VYOMA?</h2><p>Thousands of satellites share the sky with debris. When two objects may meet, someone has to decide: move, or wait?</p>
+          <p>VYOMA helps with that decision. It is a research project by team MWFTK for STAR FORGE (SW-5).</p>
+          <ol><li><b>Watch</b> real satellites and debris, from public orbit data.</li><li><b>Protect</b> one: see every response that still works, until when, and why the others fail.</li><li><b>Explore</b> made-up examples to learn what changes the answer.</li></ol>
+          <p>An operator always decides. No real spacecraft is ever commanded.</p></> : <><h2>Status</h2>
+          <ul><li><span>Server</span>{connection === "open" ? "connected" : connection}</li><li><span>Session</span>{sessionLabel(session?.session_id)}</li><li><span>Simulator</span>{connection !== "open" ? "unknown" : presence.simulator ? "online" : "offline"}</li>
+            <li><span>Ground Station</span>{connection !== "open" ? "unknown" : presence.ground_station ? "online" : "offline"}</li><li><span>Delay</span>{latencyMs == null ? "not measured" : `${latencyMs.toFixed(1)} ms`}</li>
+            {err && <li><span>Services</span>the server does not answer</li>}{ready && Object.entries(ready).map(([k, v]) => <li key={k}><span>{k.replace(/_/g, " ")}</span>{v.status.replace(/_/g, " ")}</li>)}</ul></>}
+      </div>
     </div>
   );
 }

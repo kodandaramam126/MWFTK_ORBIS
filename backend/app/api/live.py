@@ -1,11 +1,11 @@
 """Live-monitoring REST endpoints and the LLUVIA tool API (read-only tools open on the private network;
 UI actions require the operator token in X-Operator-Token)."""
-import hmac
 
 from fastapi import APIRouter, Header, HTTPException, Query, Request
 
 from app.agent.tools import DECLARATIONS, ToolError, gemini_function_declarations, run_tool
 from app.core.config import get_settings
+from app.core.operator import OperatorDenied, guard
 
 router = APIRouter(prefix="/api")
 
@@ -92,8 +92,11 @@ async def agent_call(name: str, body: dict, request: Request, x_operator_token: 
     decl = next((d for d in DECLARATIONS if d["name"] == name), None)
     if decl is None:
         raise HTTPException(404, f"unknown tool '{name}'")
-    if decl["kind"] == "action" and not hmac.compare_digest(x_operator_token or "", request.app.state.link._operator_token):
-        raise HTTPException(403, "UI actions require the operator token (X-Operator-Token)")
+    if decl["kind"] == "action":
+        try:
+            guard.check(x_operator_token, request.app.state.link._operator_token, request.client.host if request.client else "?")
+        except OperatorDenied as exc:
+            raise HTTPException(429 if exc.paused else 403, f"UI actions require the operator token (X-Operator-Token): {exc}")
     session = request.app.state.sessions.default
     try:
         result, events = run_tool(name, body.get("arguments", {}), session, _mon(request), link=request.app.state.link)
@@ -124,7 +127,7 @@ async def live_fuel(norad_id: int, days: int = 365):
 
 @router.get("/spacetrack/cdm")
 async def spacetrack_cdm():
-    """Current public CDMs from Space-Track (cached, at most one fetch per hour). 503 when not configured."""
+    """Current public CDMs from Space-Track (cached, at most one fetch every 8 hours). 503 when not configured."""
     from app.live.debris import analyse
     from app.live.spacetrack import SpaceTrackError, fetch_cdm_public, group_events
     try:
@@ -134,5 +137,5 @@ async def spacetrack_cdm():
     return {"provenance": "authorized_current_cdm", "source": "Space-Track.org cdm_public", "query_days": d["query_days"],
             "fetched_utc_epoch": d["fetched_utc_epoch"], "age_s": d["age_s"], "stale": d["stale"], "count": len(d["rows"]),
             "events": (ev := group_events(d["rows"])), "debris": analyse(ev), "cdms": d["rows"],
-            "notes": {"min_rng": "MIN_RNG as published; unit taken as metres (inferred from the values, not from Space-Track documentation)",
+            "notes": {"min_rng": "MIN_RNG is shown exactly as published. Space-Track's public documentation does not state its unit, so VYOMA shows none and never calculates with it",
                       "pc": "PC as published by Space-Track (collision probability), not a VYOMA model output"}}

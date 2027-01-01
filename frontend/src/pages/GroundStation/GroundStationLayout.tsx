@@ -5,12 +5,19 @@ import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { useMission } from "../../providers/MissionProvider";
 import { useReadiness } from "../../hooks/useReadiness";
 import "../../ground-station/gs.css";
+import "../../ground-station/response.css";
 import { LinkBadge, PairingGate } from "../../components/MissionLink";
 import { WorldClock } from "../../components/WorldClock";
 import { LluviaPanel } from "../../components/Lluvia";
 
+/** The four questions an operator asks. Everything else is one level down, under "Engineering details". */
+export const GS_MAIN = [
+  { path: "", label: "Overview", icon: "◎", ask: "What is happening?" },
+  { path: "watch", label: "Watch", icon: "◉", ask: "What is around the spacecraft?" },
+  { path: "protect", label: "Protect", icon: "◇", ask: "What can be done?" },
+  { path: "explore", label: "Explore", icon: "∿", ask: "What if things were different?" },
+] as const;
 export const GS_MODULES = [
-  { path: "", label: "Mission Overview", icon: "◎" },
   { path: "live", label: "Live Monitoring", icon: "◉" },
   { path: "cdm", label: "CDM Intelligence", icon: "≡" },
   { path: "current-cdm", label: "Current Conjunctions", icon: "⚠" },
@@ -59,6 +66,10 @@ export function GroundStationLayout() {
   const path = useLocation().pathname;
   useAgentNavigation();
   const [collapsed, setCollapsed] = useState(() => localStorage.getItem("orbis.gsNav") === "collapsed");
+  const inside = GS_MODULES.some((m) => path === `/ground-station/${m.path}`);
+  const [more, setMore] = useState<boolean | null>(() => { const v = localStorage.getItem("orbis.gsMore"); return v === null ? null : v === "open"; });
+  const details = more ?? inside; // opens by itself on one of its pages, until the user chooses
+  useEffect(() => { if (more !== null) localStorage.setItem("orbis.gsMore", more ? "open" : "closed"); }, [more]);
   useEffect(() => { localStorage.setItem("orbis.gsNav", collapsed ? "collapsed" : "open"); }, [collapsed]);
   return (
     <div className={`gs${collapsed ? " is-collapsed" : ""}`}>
@@ -73,7 +84,13 @@ export function GroundStationLayout() {
           </button>
         </div>
         <nav aria-label="Ground station modules">
-          {GS_MODULES.map((m) => (
+          {GS_MAIN.map((m) => (
+            <NavLink key={m.path} end to={`/ground-station/${m.path}`.replace(/\/$/, "")} title={`${m.label}: ${m.ask}`}>
+              <i aria-hidden>{m.icon}</i><span>{m.label}</span>
+            </NavLink>
+          ))}
+          <button className="gs-more" aria-expanded={details} onClick={() => setMore(!details)} title="Engineering details">{collapsed ? "⋯" : `${details ? "▾" : "▸"} Engineering details`}</button>
+          {details && GS_MODULES.map((m) => (
             <NavLink key={m.path} end to={`/ground-station/${m.path}`.replace(/\/$/, "")} title={m.label}>
               <i aria-hidden>{m.icon}</i><span>{m.label}</span>
             </NavLink>
