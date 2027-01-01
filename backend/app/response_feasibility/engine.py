@@ -19,11 +19,13 @@ import numpy as np
 from app.conjunction import assessment as A, covariance as cov
 from app.orbital_physics import batch as B
 from app.response_feasibility.contracts import DIRECTION_NAMES, DIRECTIONS, Encounter, ExecutionError, Latency, Options, Policy, Spacecraft
-from app.response_feasibility.secondary import screen
+from app.response_feasibility.secondary import CLOSER_KM, screen
+from app.response_feasibility.uncertainty import Carrier, state_maps
 
-MODEL_VERSION = "orfe-1.0"
+MODEL_VERSION = "orfe-2.0"
 ROBUST, NOMINAL, NOT, UNKNOWN = "ROBUSTLY_FEASIBLE", "NOMINALLY_FEASIBLE", "NOT_FEASIBLE", "INDETERMINATE"
 BURN_STEPS = 6
+COARSE = 300.0  # s: step for the map and the random tries, within 0.5 m after 24 h and 8 m after 72 h; every listed burn uses 180 s (centimetres)
 SIGMAS = (0.5, 1.0, 2.0)
 SAMPLES, SEED = 400, 2027
 # why a point fails, in the order in which the map shows it
@@ -48,25 +50,39 @@ class Problem:
         self.delay = sum(s for _, s in latency.stages(self.slew)) if options.latency else 0.0
         self.mass = craft.wet_mass_kg if craft else 1.0
         self.a0 = B.orbit(self.ya[None])[0][0]
-        self.C = self.radius = None
+        self.C = self.radius = self.Ca = None  # C: both objects' position covariance at TCA; Ca: the spacecraft's own, 6x6 where known
+        self.Cb = None
+        self.slow = False  # the original encounter is too slow for the fast probability method
+        self._carrier = None
         if options.covariance and e.radius_km:
             ca, cb = (cov.check(o.get("covariance_rtn_km"), o.get("covariance_method")) for o in (e.primary, e.secondary))
             if ca["usable"] and cb["usable"]:
-                self.C = (cov.to_inertial(ca["matrix"], self.ya[:3], self.ya[3:])[:3, :3] + cov.to_inertial(cb["matrix"], self.yb[:3], self.yb[3:])[:3, :3])
+                self.Ca, self.Cb = cov.to_inertial(ca["matrix"], self.ya[:3], self.ya[3:]), cov.to_inertial(cb["matrix"], self.yb[:3], self.yb[3:])[:3, :3]
+                self.C = self.Ca[:3, :3] + self.Cb
                 self.radius = e.radius_km
 
     # ------------------------------------------------------------- flying
     def finite(self) -> bool:
         return bool(self.o.finite_burn and self.craft and self.craft.thrust_n > 0)
 
-    def fly(self, tb, dv_m_s: np.ndarray, duration=None) -> dict:
-        """Fly burns (start tb, RTN velocity change) to the encounter. Returns closest approach, orbit change and mass used."""
-        tb, dv_m_s = np.asarray(tb, float), np.atleast_2d(np.asarray(dv_m_s, float))
+    @property
+    def carrier(self) -> Carrier:
+        if self._carrier is None:
+            self._carrier = Carrier(self.ya, self.now - 62.0)
+        return self._carrier
+
+    @property
+    def full_state(self) -> bool:
+        """The spacecraft's velocity uncertainty is known, so its state error can be carried through a burn."""
+        return self.Ca is not None and len(self.Ca) == 6
+
+    def to_tca(self, tb, dv_m_s, start=None, step: float = 180.0):
+        """States at the ORIGINAL TCA after burns. Returns (state rows, burn lengths, state rows at burn end)."""
         size = np.linalg.norm(dv_m_s, axis=1)
-        y = np.hstack((np.atleast_2d(self.back(tb)), np.full((len(tb), 1), self.mass)))
+        y = np.hstack((np.atleast_2d(self.back(tb)) if start is None else start, np.full((len(tb), 1), self.mass)))
         if self.finite():
             u = dv_m_s / np.maximum(size, 1e-15)[:, None]
-            length = B.burn_time_s(size, self.mass, self.craft.thrust_n, self.craft.isp_s) if duration is None else duration
+            length = B.burn_time_s(size, self.mass, self.craft.thrust_n, self.craft.isp_s)
             length = np.minimum(length, -tb - 1.0)  # a burn that would outlast the encounter is cut there (and fails its time limit)
             y = B.advance(y, length, BURN_STEPS if length.max() < 900 else 24, self.craft.thrust_n, self.craft.isp_s, u)
         else:
@@ -74,28 +90,37 @@ class Problem:
             length = np.zeros(len(tb))
             if self.craft:
                 y[:, 6] = self.mass * np.exp(-size / (self.craft.isp_s * B.G0))
-        sma, perigee = B.orbit(y)
-        left = -(tb + length)
-        y = B.advance(y[:, :6], left, B.steps_for(left.max()))
+        end, left = y, -(tb + length)
+        return B.advance(y[:, :6], left, B.steps_for(left.max(), step)), length, end
+
+    def fly(self, tb, dv_m_s: np.ndarray, C_state=None, step: float = 180.0) -> dict:
+        """Fly burns (start tb, RTN velocity change) to the encounter. `C_state`: a better state covariance for these rows, if known."""
+        tb, dv_m_s = np.asarray(tb, float), np.atleast_2d(np.asarray(dv_m_s, float))
+        size = np.linalg.norm(dv_m_s, axis=1)
+        y, length, end = self.to_tca(tb, dv_m_s, step=step)
+        sma, perigee = B.orbit(end)
         t, a, b = B.closest(y, np.broadcast_to(self.yb, y.shape))
         d, w = b[:, :3] - a[:, :3], b[:, 3:] - a[:, 3:]
         a_ref = B.orbit(np.atleast_2d(self.back(tb + length)))[0]
         return {"tb": tb, "dv": dv_m_s, "size": size, "length": length, "miss": np.linalg.norm(d, axis=1), "d": d, "w": w, "tca_shift": t, "perigee": perigee,
-                "da": sma - a_ref, "used": self.propellant(size)}
+                "da": sma - a_ref, "used": self.propellant(size), "C_state": self.C if C_state is None else C_state,
+                "C_burn": self.carrier.burn_covariance(tb, length, dv_m_s, self.execution) if self.C is not None and self.o.execution else 0.0}
 
     def propellant(self, size):
         return self.mass * (1 - np.exp(-size / (self.craft.isp_s * B.G0))) if self.craft else np.zeros_like(size)
 
-    def pc(self, f: dict, scale: float = 1.0) -> np.ndarray | None:
-        return None if self.C is None else A.pc_short(f["d"], f["w"], self.C * scale * scale, self.radius)
+    def pc(self, f: dict, scale: float = 1.0, burn_known: bool = False) -> np.ndarray | None:
+        """Probability after the burn. `scale` stretches the stated position uncertainty. `burn_known`: the error of each row's burn has
+        already been drawn, so it must not be counted again."""
+        return None if self.C is None else A.pc_short(f["d"], f["w"], f["C_state"] * scale * scale + (0.0 if burn_known else f["C_burn"]), self.radius)
 
     # ------------------------------------------------------------- judging
-    def goal(self, f: dict) -> np.ndarray:
+    def goal(self, f: dict, burn_known: bool = False) -> np.ndarray:
         if self.C is None:
             return f["miss"] >= self.policy.separation_km
-        return np.all([self.pc(f, s) <= self.policy.pc_target for s in (SIGMAS if self.o.sigma_check else (1.0,))], axis=0)
+        return np.all([self.pc(f, s, burn_known) <= self.policy.pc_target for s in (SIGMAS if self.o.sigma_check else (1.0,))], axis=0)
 
-    def judge(self, f: dict) -> dict[str, np.ndarray]:
+    def judge(self, f: dict, burn_known: bool = False) -> dict[str, np.ndarray]:
         """Constraint name -> passed, for every row."""
         p, c, n = self.policy, self.craft, len(f["tb"])
         yes = np.ones(n, bool)
@@ -109,7 +134,7 @@ class Problem:
         out["velocity_change"] = f["size"] <= min(p.max_burn_dv_m_s, p.total_dv_m_s) + 1e-9
         out["perigee"] = f["perigee"] >= p.min_perigee_km
         out["orbit_change"] = np.abs(f["da"]) <= p.max_sma_change_km
-        out["goal"] = self.goal(f)
+        out["goal"] = self.goal(f, burn_known)
         return out
 
 
@@ -128,7 +153,7 @@ def _grid(pb: Problem, times, sizes) -> tuple[dict, np.ndarray, list[str]]:
     dirs = [d for d in DIRECTIONS if not (pb.o.resources and pb.craft and pb.craft.directions) or d in pb.craft.directions]
     T, S, D = np.meshgrid(times, sizes, np.arange(len(dirs)), indexing="ij")
     vec = np.array([DIRECTIONS[d] for d in dirs], float)
-    f = pb.fly(T.ravel(), vec[D.ravel()] * S.ravel()[:, None])
+    f = pb.fly(T.ravel(), vec[D.ravel()] * S.ravel()[:, None], step=COARSE)
     return f, _reason(pb.judge(f)).reshape(T.shape), dirs
 
 
@@ -173,8 +198,8 @@ def independent(pb: Problem, tb: float, dv_m_s) -> dict:
     return {"ok": True, "miss_km": float(r.fun), "tca_shift_s": float(r.x)}
 
 
-def sampled(pb: Problem, burns: list[tuple[float, np.ndarray]], samples: int = SAMPLES, seed: int = SEED) -> list[dict]:
-    """Repeat each burn with random execution errors, all in one flight. Every burn gets the same random numbers."""
+def _draw(pb: Problem, burns: list[tuple[float, np.ndarray]], samples: int, seed: int) -> tuple[np.ndarray, np.ndarray]:
+    """Start times and velocity changes of every sampled burn. Each burn gets the same random numbers."""
     x, T, V = pb.execution, [], []
     for tb, dv in burns:
         rng, dv = np.random.default_rng(seed), np.asarray(dv, float)
@@ -187,18 +212,95 @@ def sampled(pb: Problem, burns: list[tuple[float, np.ndarray]], samples: int = S
         dirs /= np.linalg.norm(dirs, axis=1, keepdims=True)
         T.append(np.clip(tb + rng.normal(0, x.timing_s, samples), pb.now - 50, -61.0))
         V.append(dirs * (size * np.maximum(1e-6, 1 + rng.normal(0, x.magnitude, samples)))[:, None])
+    return np.concatenate(T), np.vstack(V)
+
+
+def sampled(pb: Problem, burns: list[tuple[float, np.ndarray]], samples: int = SAMPLES, seed: int = SEED, C_state=None, others: dict | None = None) -> list[dict]:
+    """Repeat each burn with random execution errors and apply EVERY constraint to every try: time, engine, burn length, propellant,
+    size, orbit, goal and, with `others`, encounters with other objects. The goal uses the position uncertainty carried through the
+    burn (`C_state`, one matrix for each burn); the burn error itself is drawn, so it is not added a second time."""
     if not burns:
         return []
-    f = pb.fly(np.concatenate(T), np.vstack(V))
-    c, pc, out = pb.judge(f), pb.pc(f), []
-    ok = c["goal"] & c["perigee"] & c["orbit_change"] & c.get("propellant", True)
+    T, V = _draw(pb, burns, samples, seed)
+    f = pb.fly(T, V, None if C_state is None else np.repeat(np.asarray(C_state), samples, axis=0), COARSE)
+    c, pc, out = pb.judge(f, burn_known=True), pb.pc(f, burn_known=True), []
+    c = {k: v.copy() for k, v in c.items()}
+    if others:
+        c["other_objects"] = ~_sampled_encounters(pb, burns, T, V, samples, seed, others)
+    ok = np.all(list(c.values()), axis=0)
     for i in range(len(burns)):
         q = slice(i * samples, (i + 1) * samples)
         k = int(ok[q].sum())
         out.append({"samples": samples, "seed": seed, "passed": k, "fraction": k / samples, "fraction_low_95": wilson_low(k, samples), "fraction_first_half": float(ok[q][:samples // 2].mean()),
+                    "failed_by": {n: int((~v[q]).sum()) for n, v in c.items() if (~v[q]).any()}, "checked": sorted(c), "state_error_sampled": bool(others) and pb.full_state,
                     "miss_km_5_50_95": [float(v) for v in np.percentile(f["miss"][q], (5, 50, 95))],
-                    "pc_50_95_max": None if pc is None else [float(v) for v in (*np.percentile(pc[q], (50, 95)), pc[q].max())], "errors": asdict(x)})
+                    "pc_50_95_max": None if pc is None else [float(v) for v in (*np.percentile(pc[q], (50, 95)), pc[q].max())], "errors": asdict(pb.execution)})
     return out
+
+
+def _sampled_encounters(pb: Problem, burns, T, V, samples: int, seed: int, objects: dict) -> np.ndarray:
+    """True for every try that comes too close to another object. Burn errors and the spacecraft's own state error are both drawn.
+
+    First the spread of the tries around each planned path is measured at checkpoints; then the planned paths are screened with the
+    limit widened by that spread; then only the objects found are compared with every single try."""
+    limit, end, n = pb.policy.secondary_km, pb.policy.secondary_hours_after * 3600, len(burns)
+    size = np.linalg.norm(V, axis=1)
+    if pb.full_state:
+        x0 = pb.ya + np.tile(np.random.default_rng(seed + 1).multivariate_normal(np.zeros(6), pb.Ca, samples, method="eigh"), (n, 1))
+        start = B.advance(x0, T, B.steps_for(T.min(), COARSE))
+    else:
+        start = np.atleast_2d(pb.back(T))
+    y0 = np.hstack((start, np.full((len(T), 1), pb.mass)))
+    length = B.burn_time_s(size, pb.mass, pb.craft.thrust_n, pb.craft.isp_s) if pb.finite() else np.zeros(len(T))
+
+    def burned(rows, upto):  # state after thrusting for `upto` seconds (the whole push at once without a finite engine)
+        y = y0[rows]
+        if pb.finite():
+            return B.advance(y, upto, 24, pb.craft.thrust_n, pb.craft.isp_s, V[rows] / size[rows][:, None])[:, :6]
+        y = y[:, :6].copy()
+        y[:, 3:] += B.rtn(y[:, :3], y[:, 3:], V[rows] / 1000)
+        return y
+    every = np.arange(len(T))
+    marks, t_end = [], T + length
+    y, t = burned(every, length), t_end.copy()
+    plans = [_path(pb, tb, dv, end) for tb, dv in burns]
+    spread = np.zeros(n)
+    for frac in np.linspace(0, 1, 17):
+        goal = t_end + frac * (end - t_end)
+        y = B.advance(y, goal - t, B.steps_for(np.abs(goal - t).max(), COARSE)) if frac else y
+        t = goal
+        marks.append((t, y))
+        for i in range(n):
+            q = slice(i * samples, (i + 1) * samples)
+            spread[i] = max(spread[i], np.linalg.norm(y[q, :3] - np.asarray(plans[i](t[q]))[:, :3], axis=1).max())
+    wide = limit + 1.3 * spread  # between checkpoints the spread can be somewhat larger
+    found = screen([_path(pb, None, None, end), *plans], objects, min(tb for tb, _ in burns), end, float(wide.max()), states=True)["approaches"]
+    bad = np.zeros(len(T), bool)
+    for i in range(n):
+        rows = every[i * samples:(i + 1) * samples]
+        for a in found[i + 1]:
+            if a["miss_km"] > wide[i]:
+                continue
+            when = a["exact_s"]
+            s = np.empty((samples, 6))
+            during, after = when < t_end[rows], when >= t_end[rows]
+            if during.any():
+                r = rows[during]
+                went = np.clip(when - T[r], 0, None)
+                s[during] = burned(r, went) if pb.finite() else y0[r, :6]
+                s[during] = np.where((when < T[r])[:, None], B.advance(y0[r, :6], when - T[r], 4), s[during])
+            if after.any():
+                r = rows[after]
+                k = np.max([np.where(m[0][r] <= when, j, 0) for j, m in enumerate(marks)], axis=0)
+                t0 = np.array([marks[j][0][q] for j, q in zip(k, r)])
+                s[after] = B.advance(np.array([marks[j][1][q] for j, q in zip(k, r)]), when - t0, B.steps_for(max(1.0, float((when - t0).max()))))
+            if objects["kind"] != "states_at_tca":  # catalogue objects: compare on the SGP4 path, as the screening does
+                s = s - np.asarray(_path(pb, None, None, end)(np.array([when])))[0] + np.asarray(objects["primary_at"](np.array([when])))[0]
+            _, p, q_ = B.closest(s, np.tile(a["state"], (samples, 1)))
+            miss = np.linalg.norm(q_[:, :3] - p[:, :3], axis=1)
+            before = [b["miss_km"] for b in found[0] if b["index"] == a["index"] and abs(b["t_s"] - when) < 120 and b["miss_km"] <= limit]
+            bad[rows] |= (miss < limit) & ((miss < min(before) - CLOSER_KM) if before else True)
+    return bad
 
 
 def _stamp(pb: Problem, t: float) -> str:
@@ -206,17 +308,25 @@ def _stamp(pb: Problem, t: float) -> str:
     return (datetime.fromisoformat(pb.e.tca_utc) + timedelta(seconds=float(t))).isoformat()
 
 
-def _candidates(pb: Problem, picks: list, near: list, screened: dict | None) -> list[dict]:
+def _candidates(pb: Problem, picks: list, near: list, screened: dict | None, first: int = 1) -> list[dict]:
     """Judge the short list: all burns fly together, then each is checked on its own, then the survivors are sampled together."""
     if not picks:
         return []
-    f = pb.fly([tb for _, tb, _ in picks], [dv for *_, dv in picks])
+    burns = [q[1:] for q in picks]
+    C = None
+    if pb.full_state:
+        M = state_maps(pb, burns)
+        C = M @ pb.Ca @ M.transpose(0, 2, 1) + pb.Cb
+    f = pb.fly([tb for tb, _ in burns], [dv for _, dv in burns], C)
     judged, pcs = pb.judge(f), [pb.pc(f, s) for s in SIGMAS]
-    inds = [independent(pb, tb, dv) for _, tb, dv in picks]
+    f["C_state"] = C if C is not None else np.zeros((len(picks), 3, 3))
+    f["C_burn"] = np.broadcast_to(f["C_burn"], (len(picks), 3, 3)) if pb.C is not None and pb.o.execution else np.zeros((len(picks), 3, 3))
+    inds = [independent(pb, tb, dv) for tb, dv in burns]
     agree = [i["ok"] and abs(i["miss_km"] - m) * 1000 < max(5.0, 10 * m) for i, m in zip(inds, f["miss"])]
-    good = [k for k in range(len(picks)) if agree[k] and all(v[k] for v in judged.values())] if pb.o.execution else []
-    mcs = dict(zip(good, sampled(pb, [picks[k][1:] for k in good])))
-    return [_candidate(pb, f"R{k + 1}", lab, tb, dv, {n: v[k] for n, v in f.items()}, {n: bool(v[k]) for n, v in judged.items()},
+    good = [k for k in range(len(picks)) if agree[k] and all(v[k] for v in judged.values()) and not any(a["new"] for a in near[k] or [])] if pb.o.execution else []
+    others = pb.e.other_objects if pb.o.secondary and good and near[good[0]] is not None else None
+    mcs = dict(zip(good, sampled(pb, [burns[k] for k in good], C_state=None if C is None else C[good], others=others)))
+    return [_candidate(pb, f"R{k + first}", lab, tb, dv, {n: v[k] for n, v in f.items()}, {n: bool(v[k]) for n, v in judged.items()},
                        None if pb.C is None else [float(p[k]) for p in pcs], inds[k], bool(agree[k]), mcs.get(k), near[k], screened) for k, (lab, tb, dv) in enumerate(picks)]
 
 
@@ -234,10 +344,15 @@ def _candidate(pb: Problem, cid: str, label: str, tb: float, dv, f: dict, c: dic
         row("Enough propellant", c["propellant"], f"{get('used') * 1000:.1f} g of {craft.usable_propellant_kg * 1000:.0f} g usable")
     row("Burn size", c["velocity_change"], f"{size:.4f} m/s (limit {min(pol.max_burn_dv_m_s, pol.total_dv_m_s):g} m/s)")
     row("Orbit stays usable", c["perigee"] and c["orbit_change"], f"lowest point {get('perigee'):.0f} km (limit {pol.min_perigee_km:g}), orbit height changes {get('da'):+.3f} km (limit {pol.max_sma_change_km:g})")
+    sig = lambda C: float(np.sqrt(np.linalg.eigvalsh(C)[-1]))  # noqa: E731
     if pcs:
-        row("Risk low enough", c["goal"], f"collision probability {pcs[1]:.1e} (goal {pol.pc_target:.0e}); {pcs[0]:.1e} and {pcs[2]:.1e} if the uncertainty is half or double")
+        row("Risk low enough", c["goal"], f"collision probability {pcs[1]:.1e} including burn errors (goal {pol.pc_target:.0e}); {pcs[0]:.1e} and {pcs[2]:.1e} if the position uncertainty is half or double")
+        if pb.full_state:
+            row("Uncertainty carried through the burn", True, f"largest 1-sigma position error at the encounter: {sig(pb.C) * 1000:.0f} m before, {sig(f['C_state'] + f['C_burn']) * 1000:.0f} m after")
+        else:
+            row("Uncertainty carried through the burn", None, "the velocity uncertainty was not supplied, so the position uncertainty is used unchanged")
     else:
-        row("Distance large enough", c["goal"], f"{get('miss'):.3f} km (goal {pol.separation_km:g} km); no valid probability can be calculated")
+        row("Distance large enough", c["goal"], f"{get('miss'):.3f} km (goal {pol.separation_km:g} km)" + ("; a distance is not a risk" if pb.slow else "; no valid probability can be calculated"))
     err = abs(ind["miss_km"] - get("miss")) * 1000 if ind["ok"] else None
     row("Second calculation agrees", good, f"independent integration differs by {err:.3f} m" if ind["ok"] else ind["detail"])
     new = None if near is None else [e for e in near if e.get("new")]
@@ -249,24 +364,31 @@ def _candidate(pb: Problem, cid: str, label: str, tb: float, dv, f: dict, c: dic
     unknown = []
     if craft is None:
         unknown.append("the spacecraft's engine, mass and propellant are not known: only the mathematics of an instant push was tested")
+    if pb.slow:
+        unknown.append("RESPONSE_RISK_UNSUPPORTED: the objects meet slowly, and VYOMA cannot yet calculate the risk after a burn for a slow encounter")
     if pb.o.secondary and new is None:
         unknown.append("new encounters could not be checked")
     if any(r["passed"] is False for r in rows):
         status = NOT
     elif unknown:
         status = UNKNOWN
-    elif mc and pb.C is not None and mc["fraction_low_95"] >= pol.robust_fraction:
+    elif mc and pb.full_state and mc["fraction_low_95"] >= pol.robust_fraction:
         status = ROBUST
     else:
         status = NOMINAL
+    if mc is None:
+        doubt = ""
+    elif mc["fraction_low_95"] < pol.robust_fraction:
+        doubt = f", but only {mc['fraction'] * 100:.0f} % of tries with burn errors passed every check (need {pol.robust_fraction * 100:.0f} %)"
+    else:
+        doubt = ", but the objects' uncertainty is not known" if pb.C is None else ", but the spacecraft's velocity uncertainty is not known"
     why = {NOT: "Fails: " + ", ".join(r["check"].lower() for r in rows if r["passed"] is False), UNKNOWN: "Cannot be decided: " + "; ".join(unknown),
-           ROBUST: f"Passes every check, and {mc['passed']} of {mc['samples']} tries with burn errors still met the goal" if mc else "",
-           NOMINAL: "Passes the checks as calculated" + ("" if not mc else f", but only {mc['fraction'] * 100:.0f} % of tries with burn errors met the goal (need {pol.robust_fraction * 100:.0f} %)"
-                    if mc["fraction_low_95"] < pol.robust_fraction else ", but the objects' uncertainty is not known")}[status]
+           ROBUST: f"Passes every check, and {mc['passed']} of {mc['samples']} tries with burn and position errors passed every check too" if mc else "", NOMINAL: "Passes the checks as calculated" + doubt}[status]
     return {"candidate_id": cid, "label": label, "status": status, "why": why, "burn_start_s": tb, "burn_start_utc": _stamp(pb, tb), "hours_before": -tb / 3600,
             "direction": d, "direction_text": DIRECTION_NAMES[d], "dv_rtn_m_s": [float(v) for v in dv], "dv_m_s": size, "burn_model": "finite" if pb.finite() else "instant",
             "burn_length_s": length if pb.finite() else None, "propellant_g": get("used") * 1000 if craft else None, "miss_km": get("miss"), "tca_shift_s": get("tca_shift"),
-            "pc": pcs[1] if pcs else None, "pc_method": A.SHORT if pcs else None, "pc_if_sigma_half_double": [pcs[0], pcs[2]] if pcs else None, "orbit_change_km": get("da"),
+            "pc": pcs[1] if pcs else None, "pc_method": A.SHORT if pcs else None, "pc_if_sigma_half_double": [pcs[0], pcs[2]] if pcs else None,
+            "sigma_m": None if not pcs else {"before": sig(pb.C) * 1000, "after": sig((f["C_state"] if pb.full_state else pb.C) + f["C_burn"]) * 1000, "carried": pb.full_state}, "orbit_change_km": get("da"),
             "checks": rows, "independent": {**ind, "difference_m": err, "passed": good}, "execution": mc, "new_encounters": new, "other_encounters": near}
 
 
@@ -299,6 +421,46 @@ def _different(f: dict, ok: np.ndarray, count: int = 14, apart_km: float = 1.5) 
     return out
 
 
+def _deadline(pb: Problem, last: float) -> dict:
+    """Count the delays back from a burn start: turn, send, prepare, [decision], review, assess. The reserve comes off first."""
+    stages = pb.latency.stages(pb.slew) if pb.o.latency else []
+    t, marks = last - sum(sec for name, sec in stages if name == "Reserve"), []
+    for name, sec in reversed([s for s in stages if s[0] != "Reserve"]):
+        t -= sec
+        marks.append({"step": name, "latest_start_s": t, "latest_start_utc": _stamp(pb, t), "minutes": sec / 60})
+    marks.reverse()
+    dec = next((m["latest_start_s"] for m in marks if m["step"] == "Prepare the commands"), last)
+    return {"last_burn_s": last, "last_burn_utc": _stamp(pb, last), "steps": marks, "decision_by_s": dec, "decision_by_utc": _stamp(pb, dec), "time_left_to_decide_s": dec - pb.now}
+
+
+def _later_with_margin(pb: Problem, after: float, last: float, sizes) -> tuple[float, np.ndarray, float] | None:
+    """The latest start between `after` and `last` at which some burn survives 100 tries with errors, and the search spacing.
+    Searches backwards from `last`, then twice more finely just after the time it found."""
+    room = sizes * (1 - min(0.5, 5 * pb.execution.magnitude))  # so that an error does not push the largest burn over its limit
+
+    def works(tt):
+        f, why, _ = _grid(pb, tt, room)
+        ok, vec, burns = why == -1, f["dv"].reshape(*why.shape, 3), []
+        for i in range(len(tt)):
+            for d in range(why.shape[2]):
+                good = np.where(ok[i, :, d])[0]
+                burns += [(float(tt[i]), vec[i, k, d]) for k in {int(good[-1]), int(good[len(good) // 2])}] if len(good) else []
+        out = [b for b, q in zip(burns, sampled(pb, burns, samples=100)) if q["passed"] == q["samples"]]
+        return max(out, key=lambda b: (b[0], -float(np.linalg.norm(b[1])))) if out else None
+    tt, best = np.linspace(after, last, 13)[1:], None
+    for k in range(12, 0, -3):
+        best = works(tt[k - 3:k])
+        if best:
+            break
+    if not best:
+        return None
+    gap = float(tt[1] - tt[0])
+    for _ in range(2):
+        more = works(np.linspace(best[0], min(best[0] + gap, last), 6)[1:])
+        best, gap = more or best, gap / 5
+    return best[0], best[1], gap
+
+
 def assess(e: Encounter, craft: Spacecraft | None, latency: Latency = Latency(), execution: ExecutionError = ExecutionError(), policy: Policy = Policy(),
            options: Options = Options(), n_times: int = 40, n_sizes: int = 12, manual: dict | None = None, wait: dict | None = None) -> dict:
     """The full assessment. `manual`: {"hours_before", "dv_rtn_m_s"} adds one burn of the operator's own. `wait`: {"hours", "sigma_factor", "miss_km"}
@@ -307,13 +469,15 @@ def assess(e: Encounter, craft: Spacecraft | None, latency: Latency = Latency(),
     if craft and craft.problems():
         raise ValueError("; ".join(craft.problems()))
     risk = A.assess(e.primary, e.secondary, e.radius_km, e.radius_source) if options.covariance else {"status": "UNAVAILABLE", "value": None, "reason": "uncertainty is switched off"}
-    if risk.get("method") == A.MONTE or (risk["status"] == "UNRESOLVED"):  # a slow encounter: the map's fast method does not apply
-        options = replace(options, covariance=False)
-    pb = Problem(e, craft, latency, execution, policy, options)
+    slow = risk.get("method") == A.MONTE or risk["status"] == "UNRESOLVED"
+    pb = Problem(e, craft, latency, execution, policy, replace(options, covariance=False) if slow else options)
+    pb.slow = slow  # the risk after a burn is then UNSUPPORTED: every response stays undecided, a distance never stands in for it
     none = pb.fly([-60.0], [[0.0, 0.0, 0.0]]) if not pb.finite() else {"miss": [float(np.linalg.norm(pb.yb[:3] - pb.ya[:3]))]}
     base = {"miss_km": float(none["miss"][0]), "pc": risk["value"], "risk": risk}
     valid_pc = pb.C is not None
-    if not valid_pc:
+    if slow and risk["value"] is None:
+        level, need = "UNKNOWN", True
+    elif not valid_pc and not slow:
         level, need = "UNKNOWN", base["miss_km"] < policy.separation_km
     else:
         level = "ACT" if risk["value"] > policy.pc_act else "WATCH" if risk["value"] > policy.pc_watch else "LOW"
@@ -349,20 +513,8 @@ def assess(e: Encounter, craft: Spacecraft | None, latency: Latency = Latency(),
                 m = int(np.where((w == -1).any(axis=(1, 2)))[0].max(initial=0))
                 last, res = float(tt[m]), float(tt[1] - tt[0])
                 lo, hi = tt[m], tt[min(m + 1, 11)]
-        t, marks = last, []
-        stages = latency.stages(pb.slew) if options.latency else []
-        for name, sec in reversed(stages):  # back from the burn: turn, send, prepare, [decision], review, assess; the reserve comes off first
-            if name == "Reserve":
-                t -= sec
-        for name, sec in reversed([s for s in stages if s[0] != "Reserve"]):
-            t -= sec
-            marks.append({"step": name, "latest_start_s": t, "latest_start_utc": _stamp(pb, t), "minutes": sec / 60})
-        marks.reverse()
-        dec = next((m for m in marks if m["step"] == "Prepare the commands"), None)
-        window.update(last_burn_s=last, last_burn_utc=_stamp(pb, last), resolution_s=res, steps=marks, decision_by_s=dec["latest_start_s"] if dec else last,
-                      decision_by_utc=_stamp(pb, dec["latest_start_s"] if dec else last), earliest_burn_s=pb.now + pb.delay, time_left_to_decide_s=(dec["latest_start_s"] if dec else last) - pb.now,
-                      gaps=bool((~any_t[int(np.where(any_t)[0].min()):k]).any()),
-                      meaning="The last moment that works under this model, on this search grid. Not a promise about a real spacecraft.")
+        window.update(**_deadline(pb, last), resolution_s=res, earliest_burn_s=pb.now + pb.delay, gaps=bool((~any_t[int(np.where(any_t)[0].min()):k]).any()),
+                      meaning="The last moment that works as calculated, on this search grid. Burn errors are not included. Not a promise about a real spacecraft.")
 
     # a short list: smallest at several times, then larger versions so that burn errors are covered
     picks: list[tuple[str, float, np.ndarray]] = []
@@ -387,6 +539,12 @@ def assess(e: Encounter, craft: Spacecraft | None, latency: Latency = Latency(),
             picks.append((labels.get(t, "Middle option"), t, small[t]))
             if t in larger:
                 picks.append((f"{labels.get(t, 'Middle option')}, with margin", t, larger[t]))
+        window["robust_resolution_s"] = res
+        if options.execution and max(small) not in larger:
+            found = _later_with_margin(pb, max(larger, default=float(times[good_t[0]]) - 1.0), window["last_burn_s"], sizes)
+            if found:
+                picks.append(("Latest burn, with margin", found[0], found[1]))
+                window["robust_resolution_s"] = found[2]
     elif not need:
         pass
     else:  # show the best try, so that the reasons can be read
@@ -402,37 +560,41 @@ def assess(e: Encounter, craft: Spacecraft | None, latency: Latency = Latency(),
     if options.secondary and picks:
         ends = policy.secondary_hours_after * 3600
         paths = [_path(pb, None, None, ends)] + [_path(pb, tb, dv, ends) for _, tb, dv in picks]
-        screened = screen(paths, e.other_objects, min(tb for _, tb, _ in picks), ends, policy.secondary_km)
+        screened = screen(paths, e.other_objects, min(float(times[0]), *(tb for _, tb, _ in picks)), ends, policy.secondary_km)
         if screened["available"]:
             near = screened["approaches"][1:]
-            if len(good_t) and all(any(a["new"] for a in n) for n in near):
-                # every first choice runs into something else: look for escape routes that lead somewhere different before giving up
-                other = _different(f, why.ravel() == -1)
-                more = [("Another way out", float(f["tb"][k]), f["dv"][k]) for k in other]
-                if more:
-                    s2 = screen([paths[0]] + [_path(pb, tb, dv, ends) for _, tb, dv in more], e.other_objects, min(tb for _, tb, _ in more), ends, policy.secondary_km)
-                    clear = [(q, n) for q, n in zip(more, s2["approaches"][1:]) if not any(a["new"] for a in n)][:4]
-                    screened["second_search"] = {"tried": len(more), "clear": sum(not any(a["new"] for a in n) for n in s2["approaches"][1:])}
-                    picks, near = picks + [q for q, _ in clear], near + [n for _, n in clear]
     cands = _candidates(pb, picks, near, screened)
+    if len(good_t) and options.execution and pb.full_state and screened and screened["available"] and not any(c["status"] == ROBUST for c in cands):
+        # nothing on the list holds up, often because of another object: try clearly different burns before giving up
+        more = [("Another way out", float(f["tb"][k]), f["dv"][k]) for k in _different(f, why.ravel() == -1)]
+        s2 = screen([paths[0]] + [_path(pb, tb, dv, ends) for _, tb, dv in more], e.other_objects, min(tb for _, tb, _ in more), ends, policy.secondary_km)
+        clear = [(q, n) for q, n in zip(more, s2["approaches"][1:]) if not any(a["new"] for a in n)]
+        screened["second_search"] = {"tried": len(more), "clear": len(clear)}
+        firm = sampled(pb, [q[1:] for q, _ in clear], samples=100, others=e.other_objects)
+        best = sorted(range(len(clear)), key=lambda k: (-firm[k]["passed"], k))[:3]  # those that survive errors first, then the smallest
+        cands += _candidates(pb, [clear[k][0] for k in best], [clear[k][1] for k in best], screened, first=len(cands) + 1)
     robust_t = [c["burn_start_s"] for c in cands if c["status"] == ROBUST]
-    window["last_robust_s"] = max(robust_t) if robust_t else None  # among the listed responses
+    window["last_robust_s"] = max(robust_t) if robust_t else None
+    window["robust"] = {**_deadline(pb, max(robust_t)), "resolution_s": window.get("robust_resolution_s"),
+                        "meaning": "The latest listed response that also passes with burn and position errors. A later one may exist."} if robust_t else None
     ranked = [c for c in cands if c["status"] == ROBUST] or [c for c in cands if c["status"] == NOMINAL]
     suggested = min(ranked, key=lambda c: c["dv_m_s"])["candidate_id"] if ranked else None  # the smallest push that passes everything
-    if not need and valid_pc:
+    if not need and (valid_pc or slow):
         outcome, text = "NO_RESPONSE_NEEDED", f"The collision probability is {risk['value']:.1e}, below the level that calls for a response ({policy.pc_act:.0e})."
     elif not need:
         outcome, text = "INSUFFICIENT_INFORMATION", f"The objects pass {base['miss_km']:.1f} km apart, but no valid collision probability can be calculated: {risk.get('reason', '')}"
     elif any(c["status"] == ROBUST for c in cands):
-        outcome, text = ROBUST, "At least one response passes every check, including burn errors. It needs operator review."
+        outcome, text = ROBUST, "At least one response passed every check of this model, also with burn and position errors. It needs operator review."
     elif any(c["status"] == NOMINAL for c in cands):
         outcome, text = NOMINAL, "A response works as calculated, but it is not shown to hold up under every uncertainty. It needs operator review."
     elif any(c["status"] == UNKNOWN for c in cands):
         outcome, text = UNKNOWN, next(c["why"] for c in cands if c["status"] == UNKNOWN) + "."
     else:
-        outcome, text = "NO_FEASIBLE_RESPONSE", "No response that passes the checks was found under these assumptions." + (
+        outcome, text = "NO_FEASIBLE_RESPONSE", "This search found no response that passes the checks under these assumptions. That does not prove that none exists." + (
             f" {int(ok.sum())} of the tried burns avoid this object, but those examined closely lead to another encounter." if ok.any() and screened and screened["available"] and all(any(a["new"] for a in n or []) for n in near) else "")
     missing = [] if risk["status"] == "COMPUTED" else [risk.get("reason", "no valid collision probability")]
+    if slow:
+        missing.append("The risk AFTER a burn: not supported for slow encounters. The map shows distance for orientation only.")
     if craft is None:
         missing.append("Spacecraft mass, engine and propellant")
     if options.secondary and picks and not (screened and screened["available"]):
@@ -443,9 +605,10 @@ def assess(e: Encounter, craft: Spacecraft | None, latency: Latency = Latency(),
                 "primary": {k: v for k, v in e.primary.items()}, "secondary": {k: v for k, v in e.secondary.items()}, "provider_pc": e.provider_pc, "hard_body_radius_km": e.radius_km,
                 "hard_body_radius_source": e.radius_source, "data_age_h": e.data_age_h, "notes": e.notes},
             "level": level, "response_needed": need, "no_action": base, "wait": _wait(pb, wait, base) if wait else None, "goal": "collision probability" if valid_pc else "distance",
+            "response_risk": "SUPPORTED" if valid_pc else "RESPONSE_RISK_UNSUPPORTED" if slow else "NO_VALID_PROBABILITY",
             "envelope": {"times_s": [round(float(t), 1) for t in times], "sizes_m_s": [float(s) for s in sizes], "cells": cells, "directions": dirs,
-                         "note": "Each square shows the best direction at that time and size. The map tests the nominal burn"
-                                 + (" and half and double uncertainty" if valid_pc and options.sigma_check else "") + "; burn errors and new encounters are tested for the listed responses only."},
+                         "note": "Each square shows the best direction at that time and size. The map tests the planned burn"
+                                 + (", its errors included in the probability, and half and double uncertainty" if valid_pc and options.sigma_check else "") + ". Repeated tries with errors and encounters with other objects are tested for the listed responses only."},
             "counts": {"tried": int(why.size), "worked": int(ok.sum()), "failed_by": counts}, "window": window, "candidates": cands, "suggested": suggested,
             "secondary": None if screened is None else {k: v for k, v in screened.items() if k != "approaches"} | {"unchanged_orbit": screened["approaches"][0]},
             "missing": missing, "spacecraft": None if craft is None else {**asdict(craft), "usable_propellant_kg": craft.usable_propellant_kg},
@@ -463,16 +626,25 @@ def _path(pb: Problem, tb: float | None, dv, end: float):
     if tb is None:
         return base
     size = float(np.linalg.norm(dv))
-    y = np.hstack((pb.back(np.array([tb])), [[pb.mass]]))
-    t1 = tb
+    y, t1, burn = pb.back(np.array([tb]))[0], tb, None
     if pb.finite():
-        sec = float(B.burn_time_s(size, pb.mass, pb.craft.thrust_n, pb.craft.isp_s))
-        y, t1 = B.advance(y, sec, 48, pb.craft.thrust_n, pb.craft.isp_s, np.array([dv]) / size), tb + sec
+        t1 = tb + float(B.burn_time_s(size, pb.mass, pb.craft.thrust_n, pb.craft.isp_s))
+        burn = B.burn_path(y, pb.mass, tb, t1, pb.craft.thrust_n, pb.craft.isp_s, np.asarray(dv, float) / size)
+        y = burn(np.array([t1]))[0]
     else:
-        y[:, 3:6] += B.rtn(y[:, :3], y[:, 3:6], np.array([dv]) / 1000)
-    new = B.path(y[0, :3], y[0, 3:6], t1, end + 120)
-    # during a long burn the unchanged path is used: the difference there is still metres to a few hundred metres
-    return lambda t: np.where((np.asarray(t) >= t1)[:, None], new(np.maximum(t, t1)), base(np.asarray(t)))
+        y = np.concatenate((y[:3], y[3:] + B.rtn(y[None, :3], y[None, 3:], np.array([dv]) / 1000)[0]))
+    new = B.path(y[:3], y[3:], t1, max(end, t1) + 120)
+
+    def at(t):
+        t = np.asarray(t, float)
+        out = np.array(base(t))
+        if (t >= t1).any():
+            out[t >= t1] = new(t[t >= t1])
+        k = (t > tb) & (t < t1)
+        if burn is not None and k.any():
+            out[k] = burn(t[k])
+        return out
+    return at
 
 
 def _wait(pb: Problem, w: dict, base: dict) -> dict:

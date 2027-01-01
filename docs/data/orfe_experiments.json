@@ -1,5 +1,5 @@
 {
- "model_version": "orfe-1.0",
+ "model_version": "orfe-2.0",
  "grid": {
   "n_times": 24,
   "n_sizes": 10
@@ -24,7 +24,7 @@
    "median_dv_m_s": 0.036444314331396443,
    "median_propellant_g": 3.55207649438416,
    "median_decision_h_before": 0.3933003952569172,
-   "median_runtime_s": 0.96,
+   "median_runtime_s": 4.8,
    "largest_numerical_difference_m": 0.0013523891855271586
   },
   {
@@ -46,7 +46,7 @@
    "median_dv_m_s": 0.026800709448310943,
    "median_propellant_g": 3.55207649438416,
    "median_decision_h_before": 0.7017754621311929,
-   "median_runtime_s": 1.275,
+   "median_runtime_s": 6.125,
    "largest_numerical_difference_m": 0.0013523891855271586
   },
   {
@@ -68,7 +68,7 @@
    "median_dv_m_s": 0.026800709448310943,
    "median_propellant_g": 3.55207649438416,
    "median_decision_h_before": 1.2593469277757834,
-   "median_runtime_s": 1.41,
+   "median_runtime_s": 7.35,
    "largest_numerical_difference_m": 0.0013516279508962725
   },
   {
@@ -92,7 +92,7 @@
    "median_dv_m_s": 0.011603446362366779,
    "median_propellant_g": 0.8962341495610815,
    "median_decision_h_before": 0.09463698247295085,
-   "median_runtime_s": 1.0550000000000002,
+   "median_runtime_s": 5.795,
    "largest_numerical_difference_m": 0.001351326549992038
   },
   {
@@ -104,7 +104,7 @@
    "nominal_in_complete_model": 0,
    "rejected_by_complete_model": 9,
    "rejected_because": {
-    "Enough time": 9,
+    "Enough time": 3,
     "Risk low enough": 9,
     "No new encounter": 4
    },
@@ -112,12 +112,12 @@
    "proposals_where_probability_asks_for_none": 0,
    "encounters_with_no_working_burn": 0,
    "proposals_hitting_the_planted_object": 4,
-   "share_of_grid_that_worked": 0.5272376543209876,
-   "median_dv_m_s": 0.012763790998603457,
-   "median_propellant_g": 0.9858574761545391,
+   "share_of_grid_that_worked": 0.5261188271604939,
+   "median_dv_m_s": 0.019194357272210676,
+   "median_propellant_g": 2.0410039422991133,
    "median_decision_h_before": 0.09463698247295085,
-   "median_runtime_s": 1.68,
-   "largest_numerical_difference_m": 0.0013523432962347925
+   "median_runtime_s": 9.975,
+   "largest_numerical_difference_m": 4.412764076366926e-05
   },
   {
    "experiment": "E5",
@@ -135,11 +135,11 @@
    "proposals_where_probability_asks_for_none": 0,
    "encounters_with_no_working_burn": 1,
    "proposals_hitting_the_planted_object": 5,
-   "share_of_grid_that_worked": 0.29170524691358024,
+   "share_of_grid_that_worked": 0.2910108024691358,
    "median_dv_m_s": 0.018523503590410807,
    "median_propellant_g": 2.7140507172784822,
    "median_decision_h_before": 2.0038567493112946,
-   "median_runtime_s": 1.225,
+   "median_runtime_s": 7.0600000000000005,
    "largest_numerical_difference_m": 0.0009514151371181612
   },
   {
@@ -157,12 +157,12 @@
    "proposals_where_probability_asks_for_none": 0,
    "encounters_with_no_working_burn": 2,
    "proposals_hitting_the_planted_object": 0,
-   "share_of_grid_that_worked": 0.29170524691358024,
+   "share_of_grid_that_worked": 0.2910108024691358,
    "median_dv_m_s": 0.018523503590410807,
    "median_propellant_g": 1.1587670811219475,
    "median_decision_h_before": 2.0038567493112946,
-   "median_runtime_s": 1.4449999999999998,
-   "largest_numerical_difference_m": 0.0009090503979569675
+   "median_runtime_s": 6.27,
+   "largest_numerical_difference_m": 0.0009731398580292705
   },
   {
    "experiment": "E7",
@@ -177,12 +177,12 @@
    "proposals_where_probability_asks_for_none": 0,
    "encounters_with_no_working_burn": 2,
    "proposals_hitting_the_planted_object": 0,
-   "share_of_grid_that_worked": 0.15968364197530865,
+   "share_of_grid_that_worked": 0.15968364197530863,
    "median_dv_m_s": 0.03579012216686973,
    "median_propellant_g": 8.294423892218905,
    "median_decision_h_before": 2.00702479338843,
-   "median_runtime_s": 1.3050000000000002,
-   "largest_numerical_difference_m": 0.0009106520899582193
+   "median_runtime_s": 5.984999999999999,
+   "largest_numerical_difference_m": 0.0009177507247493111
   }
  ],
  "scenarios": [
@@ -223,7 +223,7 @@
      },
      "last_burn_s": -1451.5375494071143,
      "decision_by_s": -1451.5375494071143,
-     "runtime_s": 0.55,
+     "runtime_s": 1.96,
      "complete_model": {
       "status": "NOT_FEASIBLE",
       "fails": [
@@ -260,7 +260,7 @@
      },
      "last_burn_s": -1451.5375494071143,
      "decision_by_s": -1451.5375494071143,
-     "runtime_s": 0.91,
+     "runtime_s": 4.57,
      "complete_model": {
       "status": "NOT_FEASIBLE",
       "fails": [
@@ -297,7 +297,7 @@
      },
      "last_burn_s": -1462.7905138339918,
      "decision_by_s": -1462.7905138339918,
-     "runtime_s": 1.04,
+     "runtime_s": 5.38,
      "complete_model": {
       "status": "NOT_FEASIBLE",
       "fails": [
@@ -329,12 +329,12 @@
       "direction": "-T",
       "propellant_g": 6.44668647664659,
       "miss_km": 0.8439373987630504,
-      "pc": 2.7416295855455394e-06,
+      "pc": 2.7408124704830267e-06,
       "difference_m": 0.0006968645487326341
      },
      "last_burn_s": -313.88429752066116,
      "decision_by_s": -313.88429752066116,
-     "runtime_s": 1.06,
+     "runtime_s": 6.13,
      "complete_model": {
       "status": "NOT_FEASIBLE",
       "fails": [
@@ -358,22 +358,22 @@
       "orbit_limit": 0,
       "goal_not_met": 1039
      },
-     "listed": 6,
-     "robust": 3,
+     "listed": 5,
+     "robust": 2,
      "nominal": 3,
      "rejected_new_encounter": 0,
      "proposal": {
-      "burn_start_s": -10799.0,
-      "dv_m_s": 0.03059886986280849,
+      "burn_start_s": -5352.565217391304,
+      "dv_m_s": 0.06157781247779739,
       "direction": "-T",
-      "propellant_g": 7.091350552712594,
-      "miss_km": 0.9279650208481786,
-      "pc": 6.77199586058763e-07,
-      "difference_m": 0.00069720682827068
+      "propellant_g": 14.270681285455389,
+      "miss_km": 0.9401807368624505,
+      "pc": 6.465757985354049e-07,
+      "difference_m": 7.877253516141991e-06
      },
      "last_burn_s": -313.88429752066116,
      "decision_by_s": -313.88429752066116,
-     "runtime_s": 1.97,
+     "runtime_s": 17.3,
      "complete_model": {
       "status": "NOT_FEASIBLE",
       "fails": [
@@ -407,12 +407,12 @@
       "direction": "-T",
       "propellant_g": 20.999175346703147,
       "miss_km": 0.18599708800536133,
-      "pc": 9.84209611887852e-07,
+      "pc": 9.998139057270995e-07,
       "difference_m": 9.593098038163106e-06
      },
      "last_burn_s": -313.88429752066116,
      "decision_by_s": -7213.884297520661,
-     "runtime_s": 1.35,
+     "runtime_s": 13.09,
      "complete_model": {
       "status": "NOT_FEASIBLE",
       "fails": [
@@ -435,9 +435,9 @@
       "orbit_limit": 0,
       "goal_not_met": 150
      },
-     "listed": 6,
+     "listed": 7,
      "robust": 0,
-     "nominal": 1,
+     "nominal": 2,
      "rejected_new_encounter": 5,
      "proposal": {
       "burn_start_s": -813.8695652173919,
@@ -445,12 +445,12 @@
       "direction": "-R",
       "propellant_g": 40.124099752125716,
       "miss_km": 0.20017771401536183,
-      "pc": 2.728705781087917e-06,
+      "pc": 2.7815661047556174e-06,
       "difference_m": 4.790100871510106e-06
      },
      "last_burn_s": -313.88429752066116,
      "decision_by_s": -7213.884297520661,
-     "runtime_s": 2.43,
+     "runtime_s": 18.44,
      "complete_model": {
       "status": "NOT_FEASIBLE",
       "fails": [
@@ -472,22 +472,22 @@
       "orbit_limit": 0,
       "goal_not_met": 160
      },
-     "listed": 6,
+     "listed": 8,
      "robust": 1,
-     "nominal": 1,
-     "rejected_new_encounter": 4,
+     "nominal": 4,
+     "rejected_new_encounter": 3,
      "proposal": {
       "burn_start_s": -1267.739130434782,
-      "dv_m_s": 0.31061253192971255,
-      "direction": "-R",
-      "propellant_g": 71.98041713196713,
-      "miss_km": 0.5175807458895592,
-      "pc": 2.8141968529972455e-15,
-      "difference_m": 8.157825748256187e-06
+      "dv_m_s": 0.30807751387916715,
+      "direction": "+T",
+      "propellant_g": 71.39300158964801,
+      "miss_km": 0.41182948011634746,
+      "pc": 1.4554501683523378e-20,
+      "difference_m": 5.793988289148899e-06
      },
      "last_burn_s": -325.2892561983471,
      "decision_by_s": -7225.289256198347,
-     "runtime_s": 2.55,
+     "runtime_s": 22.24,
      "complete_model": {
       "status": "ROBUSTLY_FEASIBLE",
       "fails": [],
@@ -533,7 +533,7 @@
      },
      "last_burn_s": -1365.264822134387,
      "decision_by_s": -1365.264822134387,
-     "runtime_s": 0.59,
+     "runtime_s": 2.61,
      "complete_model": {
       "status": "NOT_FEASIBLE",
       "fails": [
@@ -570,7 +570,7 @@
      },
      "last_burn_s": -1365.264822134387,
      "decision_by_s": -1365.264822134387,
-     "runtime_s": 0.82,
+     "runtime_s": 5.28,
      "complete_model": {
       "status": "NOT_FEASIBLE",
       "fails": [
@@ -607,7 +607,7 @@
      },
      "last_burn_s": -1380.268774703557,
      "decision_by_s": -1380.268774703557,
-     "runtime_s": 1.06,
+     "runtime_s": 4.94,
      "complete_model": {
       "status": "NOT_FEASIBLE",
       "fails": [
@@ -636,7 +636,7 @@
      "proposal": null,
      "last_burn_s": -300.495867768595,
      "decision_by_s": -300.495867768595,
-     "runtime_s": 0.68,
+     "runtime_s": 3.57,
      "complete_model": null
     },
     {
@@ -659,7 +659,7 @@
      "proposal": null,
      "last_burn_s": -300.495867768595,
      "decision_by_s": -300.495867768595,
-     "runtime_s": 0.63,
+     "runtime_s": 4.21,
      "complete_model": null
     },
     {
@@ -682,7 +682,7 @@
      "proposal": null,
      "last_burn_s": -300.495867768595,
      "decision_by_s": -7200.495867768595,
-     "runtime_s": 0.64,
+     "runtime_s": 4.26,
      "complete_model": null
     },
     {
@@ -705,7 +705,7 @@
      "proposal": null,
      "last_burn_s": -300.495867768595,
      "decision_by_s": -7200.495867768595,
-     "runtime_s": 0.7,
+     "runtime_s": 4.35,
      "complete_model": null
     },
     {
@@ -728,7 +728,7 @@
      "proposal": null,
      "last_burn_s": -302.4793388429752,
      "decision_by_s": -7202.479338842975,
-     "runtime_s": 0.68,
+     "runtime_s": 4.44,
      "complete_model": null
     }
    ]
@@ -770,7 +770,7 @@
      },
      "last_burn_s": -1451.5375494071143,
      "decision_by_s": -1451.5375494071143,
-     "runtime_s": 0.56,
+     "runtime_s": 2.68,
      "complete_model": {
       "status": "NOT_FEASIBLE",
       "fails": [
@@ -807,7 +807,7 @@
      },
      "last_burn_s": -2520.569169960474,
      "decision_by_s": -2520.569169960474,
-     "runtime_s": 0.44,
+     "runtime_s": 2.94,
      "complete_model": {
       "status": "NOT_FEASIBLE",
       "fails": [
@@ -844,7 +844,7 @@
      },
      "last_burn_s": -4527.347826086957,
      "decision_by_s": -4527.347826086957,
-     "runtime_s": 1.12,
+     "runtime_s": 4.91,
      "complete_model": {
       "status": "NOT_FEASIBLE",
       "fails": [
@@ -876,12 +876,12 @@
       "direction": "-T",
       "propellant_g": 0.3699158193759544,
       "miss_km": 0.824053568826606,
-      "pc": 2.9323113177215786e-06,
+      "pc": 2.9313375150946865e-06,
       "difference_m": 0.0006994148419314783
      },
      "last_burn_s": -1774.122529644269,
      "decision_by_s": -1774.122529644269,
-     "runtime_s": 0.93,
+     "runtime_s": 6.02,
      "complete_model": {
       "status": "NOT_FEASIBLE",
       "fails": [
@@ -909,17 +909,17 @@
      "nominal": 3,
      "rejected_new_encounter": 0,
      "proposal": {
-      "burn_start_s": -10799.0,
-      "dv_m_s": 0.029928016181008616,
+      "burn_start_s": -6260.304347826087,
+      "dv_m_s": 0.0637553608270839,
       "direction": "-T",
-      "propellant_g": 0.40690736369253244,
-      "miss_km": 0.905662386866411,
-      "pc": 7.298933969065593e-07,
-      "difference_m": 0.0006798411611441679
+      "propellant_g": 0.8668297895031429,
+      "miss_km": 0.9498951905526727,
+      "pc": 6.375611458208045e-07,
+      "difference_m": 7.0410677288634815e-06
      },
      "last_burn_s": -1774.122529644269,
      "decision_by_s": -1774.122529644269,
-     "runtime_s": 2.19,
+     "runtime_s": 17.85,
      "complete_model": {
       "status": "NOT_FEASIBLE",
       "fails": [
@@ -949,7 +949,7 @@
      "proposal": null,
      "last_burn_s": null,
      "decision_by_s": null,
-     "runtime_s": 0.42,
+     "runtime_s": 3.81,
      "complete_model": null
     },
     {
@@ -972,7 +972,7 @@
      "proposal": null,
      "last_burn_s": null,
      "decision_by_s": null,
-     "runtime_s": 0.93,
+     "runtime_s": 5.94,
      "complete_model": null
     },
     {
@@ -995,7 +995,7 @@
      "proposal": null,
      "last_burn_s": null,
      "decision_by_s": null,
-     "runtime_s": 1.03,
+     "runtime_s": 5.59,
      "complete_model": null
     }
    ]
@@ -1037,7 +1037,7 @@
      },
      "last_burn_s": -1365.264822134387,
      "decision_by_s": -1365.264822134387,
-     "runtime_s": 0.5,
+     "runtime_s": 4.67,
      "complete_model": {
       "status": "NOT_FEASIBLE",
       "fails": [
@@ -1074,7 +1074,7 @@
      },
      "last_burn_s": -2944.4308300395255,
      "decision_by_s": -2944.4308300395255,
-     "runtime_s": 0.43,
+     "runtime_s": 2.25,
      "complete_model": {
       "status": "NOT_FEASIBLE",
       "fails": [
@@ -1111,7 +1111,7 @@
      },
      "last_burn_s": -5521.359683794466,
      "decision_by_s": -5521.359683794466,
-     "runtime_s": 1.18,
+     "runtime_s": 5.94,
      "complete_model": {
       "status": "NOT_FEASIBLE",
       "fails": [
@@ -1140,7 +1140,7 @@
      "proposal": null,
      "last_burn_s": -367.501976284585,
      "decision_by_s": -367.501976284585,
-     "runtime_s": 0.34,
+     "runtime_s": 1.59,
      "complete_model": null
     },
     {
@@ -1163,7 +1163,7 @@
      "proposal": null,
      "last_burn_s": -367.501976284585,
      "decision_by_s": -367.501976284585,
-     "runtime_s": 0.28,
+     "runtime_s": 2.56,
      "complete_model": null
     },
     {
@@ -1186,7 +1186,7 @@
      "proposal": null,
      "last_burn_s": -367.501976284585,
      "decision_by_s": -7267.501976284585,
-     "runtime_s": 0.33,
+     "runtime_s": 2.58,
      "complete_model": null
     },
     {
@@ -1209,7 +1209,7 @@
      "proposal": null,
      "last_burn_s": -367.501976284585,
      "decision_by_s": -7267.501976284585,
-     "runtime_s": 0.31,
+     "runtime_s": 2.74,
      "complete_model": null
     },
     {
@@ -1232,7 +1232,7 @@
      "proposal": null,
      "last_burn_s": -1005.1699604743084,
      "decision_by_s": -7905.169960474308,
-     "runtime_s": 0.41,
+     "runtime_s": 3.22,
      "complete_model": null
     }
    ]
@@ -1274,7 +1274,7 @@
      },
      "last_burn_s": -1451.5375494071143,
      "decision_by_s": -1451.5375494071143,
-     "runtime_s": 0.47,
+     "runtime_s": 2.89,
      "complete_model": {
       "status": "NOT_FEASIBLE",
       "fails": [
@@ -1311,7 +1311,7 @@
      },
      "last_burn_s": -8334.600790513834,
      "decision_by_s": -8334.600790513834,
-     "runtime_s": 0.96,
+     "runtime_s": 5.18,
      "complete_model": {
       "status": "NOT_FEASIBLE",
       "fails": [
@@ -1348,7 +1348,7 @@
      },
      "last_burn_s": -8334.600790513834,
      "decision_by_s": -8334.600790513834,
-     "runtime_s": 1.12,
+     "runtime_s": 6.09,
      "complete_model": {
       "status": "NOT_FEASIBLE",
       "fails": [
@@ -1380,12 +1380,12 @@
       "direction": "-T",
       "propellant_g": 6.44668647664659,
       "miss_km": 0.8439373987630504,
-      "pc": 2.7416295855455394e-06,
+      "pc": 2.7408124704830267e-06,
       "difference_m": 0.0006968645487326341
      },
      "last_burn_s": -1166.462450592885,
      "decision_by_s": -1166.462450592885,
-     "runtime_s": 1.05,
+     "runtime_s": 6.28,
      "complete_model": {
       "status": "NOT_FEASIBLE",
       "fails": [
@@ -1409,28 +1409,27 @@
       "orbit_limit": 0,
       "goal_not_met": 787
      },
-     "listed": 6,
-     "robust": 3,
+     "listed": 5,
+     "robust": 2,
      "nominal": 3,
      "rejected_new_encounter": 0,
      "proposal": {
-      "burn_start_s": -10799.0,
-      "dv_m_s": 0.03059886986280849,
-      "direction": "-T",
-      "propellant_g": 7.091350552712594,
-      "miss_km": 0.9279650208481786,
-      "pc": 6.77199586058763e-07,
-      "difference_m": 0.00069720682827068
+      "burn_start_s": -5806.434782608696,
+      "dv_m_s": 0.0637553608270839,
+      "direction": "+T",
+      "propellant_g": 14.775321480919867,
+      "miss_km": 0.9505601400943198,
+      "pc": 7.122007429959861e-07,
+      "difference_m": 6.674704566833611e-06
      },
      "last_burn_s": -1166.462450592885,
      "decision_by_s": -1166.462450592885,
-     "runtime_s": 1.91,
+     "runtime_s": 11.02,
      "complete_model": {
       "status": "NOT_FEASIBLE",
       "fails": [
        "Enough time",
-       "Risk low enough",
-       "No new encounter"
+       "Risk low enough"
       ],
       "fraction": null
      }
@@ -1458,12 +1457,12 @@
       "direction": "-T",
       "propellant_g": 20.999175346703147,
       "miss_km": 0.18599708800536133,
-      "pc": 9.84209611887852e-07,
+      "pc": 9.998139057270995e-07,
       "difference_m": 9.593098038163106e-06
      },
      "last_burn_s": -1166.462450592885,
      "decision_by_s": -8066.462450592885,
-     "runtime_s": 1.1,
+     "runtime_s": 8.14,
      "complete_model": {
       "status": "NOT_FEASIBLE",
       "fails": [
@@ -1493,7 +1492,7 @@
      "proposal": null,
      "last_burn_s": -1166.462450592885,
      "decision_by_s": -8066.462450592885,
-     "runtime_s": 2.36,
+     "runtime_s": 9.15,
      "complete_model": null
     },
     {
@@ -1516,7 +1515,7 @@
      "proposal": null,
      "last_burn_s": null,
      "decision_by_s": null,
-     "runtime_s": 1.07,
+     "runtime_s": 4.86,
      "complete_model": null
     }
    ]
@@ -1558,7 +1557,7 @@
      },
      "last_burn_s": -1365.264822134387,
      "decision_by_s": -1365.264822134387,
-     "runtime_s": 0.54,
+     "runtime_s": 2.62,
      "complete_model": {
       "status": "NOT_FEASIBLE",
       "fails": [
@@ -1587,7 +1586,7 @@
      "proposal": null,
      "last_burn_s": null,
      "decision_by_s": null,
-     "runtime_s": 0.46,
+     "runtime_s": 2.6,
      "complete_model": null
     },
     {
@@ -1610,7 +1609,7 @@
      "proposal": null,
      "last_burn_s": null,
      "decision_by_s": null,
-     "runtime_s": 0.44,
+     "runtime_s": 2.65,
      "complete_model": null
     },
     {
@@ -1633,7 +1632,7 @@
      "proposal": null,
      "last_burn_s": -300.495867768595,
      "decision_by_s": -300.495867768595,
-     "runtime_s": 0.69,
+     "runtime_s": 2.77,
      "complete_model": null
     },
     {
@@ -1656,7 +1655,7 @@
      "proposal": null,
      "last_burn_s": -300.495867768595,
      "decision_by_s": -300.495867768595,
-     "runtime_s": 0.76,
+     "runtime_s": 4.23,
      "complete_model": null
     },
     {
@@ -1679,7 +1678,7 @@
      "proposal": null,
      "last_burn_s": -300.495867768595,
      "decision_by_s": -7200.495867768595,
-     "runtime_s": 0.74,
+     "runtime_s": 4.38,
      "complete_model": null
     },
     {
@@ -1702,7 +1701,7 @@
      "proposal": null,
      "last_burn_s": -300.495867768595,
      "decision_by_s": -7200.495867768595,
-     "runtime_s": 0.72,
+     "runtime_s": 4.25,
      "complete_model": null
     },
     {
@@ -1725,7 +1724,7 @@
      "proposal": null,
      "last_burn_s": -302.4793388429752,
      "decision_by_s": -7202.479338842975,
-     "runtime_s": 0.74,
+     "runtime_s": 4.34,
      "complete_model": null
     }
    ]
@@ -1767,7 +1766,7 @@
      },
      "last_burn_s": -1453.414660438375,
      "decision_by_s": -1453.414660438375,
-     "runtime_s": 1.0,
+     "runtime_s": 5.23,
      "complete_model": {
       "status": "NOT_FEASIBLE",
       "fails": [
@@ -1804,7 +1803,7 @@
      },
      "last_burn_s": -1453.414660438375,
      "decision_by_s": -1453.414660438375,
-     "runtime_s": 1.45,
+     "runtime_s": 7.16,
      "complete_model": {
       "status": "NOT_FEASIBLE",
       "fails": [
@@ -1841,7 +1840,7 @@
      },
      "last_burn_s": -1463.6334890406029,
      "decision_by_s": -1463.6334890406029,
-     "runtime_s": 1.41,
+     "runtime_s": 8.15,
      "complete_model": {
       "status": "NOT_FEASIBLE",
       "fails": [
@@ -1873,12 +1872,12 @@
       "direction": "+T",
       "propellant_g": 2.6891342190249468,
       "miss_km": 0.8675497805174985,
-      "pc": 2.7674966939732433e-06,
+      "pc": 2.7671168740496456e-06,
       "difference_m": 0.001351326549992038
      },
      "last_burn_s": -313.88429752066116,
      "decision_by_s": -313.88429752066116,
-     "runtime_s": 1.43,
+     "runtime_s": 9.26,
      "complete_model": {
       "status": "NOT_FEASIBLE",
       "fails": [
@@ -1892,35 +1891,34 @@
      "experiment": "E4",
      "outcome": "ROBUSTLY_FEASIBLE",
      "tried": 1440,
-     "worked": 447,
+     "worked": 442,
      "failed_by": {
       "too_late": 0,
       "no_engine": 0,
       "propellant": 0,
       "burn_limit": 0,
       "orbit_limit": 0,
-      "goal_not_met": 993
+      "goal_not_met": 998
      },
-     "listed": 6,
-     "robust": 3,
+     "listed": 5,
+     "robust": 2,
      "nominal": 3,
      "rejected_new_encounter": 0,
      "proposal": {
-      "burn_start_s": -28799.0,
-      "dv_m_s": 0.012763790998603457,
-      "direction": "+T",
-      "propellant_g": 2.9580468454692976,
-      "miss_km": 0.9540305820791839,
-      "pc": 6.594521745354273e-07,
-      "difference_m": 0.0013523432962347925
+      "burn_start_s": -13961.260869565216,
+      "dv_m_s": 0.020983300423677,
+      "direction": "-T",
+      "propellant_g": 4.862933543514636,
+      "miss_km": 0.7430197398433768,
+      "pc": 8.581726374447873e-07,
+      "difference_m": 1.6825660642538764e-05
      },
      "last_burn_s": -313.88429752066116,
      "decision_by_s": -313.88429752066116,
-     "runtime_s": 2.81,
+     "runtime_s": 21.12,
      "complete_model": {
       "status": "NOT_FEASIBLE",
       "fails": [
-       "Enough time",
        "Risk low enough"
       ],
       "fraction": null
@@ -1930,14 +1928,14 @@
      "experiment": "E5",
      "outcome": "ROBUSTLY_FEASIBLE",
      "tried": 1440,
-     "worked": 277,
+     "worked": 278,
      "failed_by": {
       "too_late": 480,
       "no_engine": 0,
       "propellant": 0,
       "burn_limit": 0,
       "orbit_limit": 0,
-      "goal_not_met": 683
+      "goal_not_met": 682
      },
      "listed": 6,
      "robust": 3,
@@ -1949,12 +1947,12 @@
       "direction": "-T",
       "propellant_g": 4.292871783051488,
       "miss_km": 0.8588334912572617,
-      "pc": 7.509446986689793e-07,
+      "pc": 7.596852281111282e-07,
       "difference_m": 0.0009090503979569675
      },
      "last_burn_s": -313.88429752066116,
      "decision_by_s": -7213.884297520661,
-     "runtime_s": 2.43,
+     "runtime_s": 19.56,
      "complete_model": {
       "status": "NOT_FEASIBLE",
       "fails": [
@@ -1967,14 +1965,14 @@
      "experiment": "E6",
      "outcome": "ROBUSTLY_FEASIBLE",
      "tried": 1440,
-     "worked": 277,
+     "worked": 278,
      "failed_by": {
       "too_late": 480,
       "no_engine": 0,
       "propellant": 0,
       "burn_limit": 0,
       "orbit_limit": 0,
-      "goal_not_met": 683
+      "goal_not_met": 682
      },
      "listed": 6,
      "robust": 3,
@@ -1986,12 +1984,12 @@
       "direction": "-T",
       "propellant_g": 4.292871783051488,
       "miss_km": 0.8588334912572617,
-      "pc": 7.509446986689793e-07,
+      "pc": 7.596852281111282e-07,
       "difference_m": 0.0009090503979569675
      },
      "last_burn_s": -313.88429752066116,
      "decision_by_s": -7213.884297520661,
-     "runtime_s": 4.04,
+     "runtime_s": 27.29,
      "complete_model": {
       "status": "NOT_FEASIBLE",
       "fails": [
@@ -2004,14 +2002,14 @@
      "experiment": "E7",
      "outcome": "ROBUSTLY_FEASIBLE",
      "tried": 1440,
-     "worked": 216,
+     "worked": 214,
      "failed_by": {
       "too_late": 480,
       "no_engine": 0,
       "propellant": 0,
       "burn_limit": 0,
       "orbit_limit": 0,
-      "goal_not_met": 744
+      "goal_not_met": 746
      },
      "listed": 6,
      "robust": 3,
@@ -2023,12 +2021,12 @@
       "direction": "-T",
       "propellant_g": 8.294423892218905,
       "miss_km": 1.6549856294334846,
-      "pc": 1.1079812445808919e-15,
+      "pc": 1.2909403069445888e-15,
       "difference_m": 0.0009106520899582193
      },
      "last_burn_s": -325.2892561983471,
      "decision_by_s": -7225.289256198347,
-     "runtime_s": 3.92,
+     "runtime_s": 12.2,
      "complete_model": {
       "status": "ROBUSTLY_FEASIBLE",
       "fails": [],
@@ -2074,7 +2072,7 @@
      },
      "last_burn_s": -1371.6640316205526,
      "decision_by_s": -1371.6640316205526,
-     "runtime_s": 1.03,
+     "runtime_s": 5.45,
      "complete_model": {
       "status": "NOT_FEASIBLE",
       "fails": [
@@ -2111,7 +2109,7 @@
      },
      "last_burn_s": -1371.6640316205526,
      "decision_by_s": -1371.6640316205526,
-     "runtime_s": 1.23,
+     "runtime_s": 7.23,
      "complete_model": {
       "status": "NOT_FEASIBLE",
       "fails": [
@@ -2148,7 +2146,7 @@
      },
      "last_burn_s": -1381.8828602227804,
      "decision_by_s": -1381.8828602227804,
-     "runtime_s": 1.41,
+     "runtime_s": 7.96,
      "complete_model": {
       "status": "NOT_FEASIBLE",
       "fails": [
@@ -2177,21 +2175,21 @@
      "proposal": null,
      "last_burn_s": -300.495867768595,
      "decision_by_s": -300.495867768595,
-     "runtime_s": 0.77,
+     "runtime_s": 3.72,
      "complete_model": null
     },
     {
      "experiment": "E4",
      "outcome": "NO_RESPONSE_NEEDED",
      "tried": 1440,
-     "worked": 1401,
+     "worked": 1398,
      "failed_by": {
       "too_late": 0,
       "no_engine": 0,
       "propellant": 0,
       "burn_limit": 0,
       "orbit_limit": 0,
-      "goal_not_met": 39
+      "goal_not_met": 42
      },
      "listed": 0,
      "robust": 0,
@@ -2200,7 +2198,7 @@
      "proposal": null,
      "last_burn_s": -300.495867768595,
      "decision_by_s": -300.495867768595,
-     "runtime_s": 0.77,
+     "runtime_s": 5.07,
      "complete_model": null
     },
     {
@@ -2223,7 +2221,7 @@
      "proposal": null,
      "last_burn_s": -300.495867768595,
      "decision_by_s": -7200.495867768595,
-     "runtime_s": 0.92,
+     "runtime_s": 4.97,
      "complete_model": null
     },
     {
@@ -2246,21 +2244,21 @@
      "proposal": null,
      "last_burn_s": -300.495867768595,
      "decision_by_s": -7200.495867768595,
-     "runtime_s": 0.8,
+     "runtime_s": 4.96,
      "complete_model": null
     },
     {
      "experiment": "E7",
      "outcome": "NO_RESPONSE_NEEDED",
      "tried": 1440,
-     "worked": 339,
+     "worked": 331,
      "failed_by": {
       "too_late": 480,
       "no_engine": 0,
       "propellant": 0,
       "burn_limit": 0,
       "orbit_limit": 0,
-      "goal_not_met": 621
+      "goal_not_met": 629
      },
      "listed": 0,
      "robust": 0,
@@ -2269,7 +2267,7 @@
      "proposal": null,
      "last_burn_s": -302.4793388429752,
      "decision_by_s": -7202.479338842975,
-     "runtime_s": 0.83,
+     "runtime_s": 5.33,
      "complete_model": null
     }
    ]
@@ -2311,7 +2309,7 @@
      },
      "last_burn_s": -1453.414660438375,
      "decision_by_s": -1453.414660438375,
-     "runtime_s": 0.96,
+     "runtime_s": 5.04,
      "complete_model": {
       "status": "NOT_FEASIBLE",
       "fails": [
@@ -2348,7 +2346,7 @@
      },
      "last_burn_s": -2526.3916636722943,
      "decision_by_s": -2526.3916636722943,
-     "runtime_s": 0.76,
+     "runtime_s": 4.07,
      "complete_model": {
       "status": "NOT_FEASIBLE",
       "fails": [
@@ -2385,7 +2383,7 @@
      },
      "last_burn_s": -4529.282069708946,
      "decision_by_s": -4529.282069708946,
-     "runtime_s": 1.28,
+     "runtime_s": 6.81,
      "complete_model": {
       "status": "NOT_FEASIBLE",
       "fails": [
@@ -2417,12 +2415,12 @@
       "direction": "+T",
       "propellant_g": 0.1577629028748362,
       "miss_km": 0.8682894414495201,
-      "pc": 2.732618033192505e-06,
+      "pc": 2.732303510249002e-06,
       "difference_m": 0.0012947212388869644
      },
      "last_burn_s": -1780.4171757096647,
      "decision_by_s": -1780.4171757096647,
-     "runtime_s": 1.18,
+     "runtime_s": 7.87,
      "complete_model": {
       "status": "NOT_FEASIBLE",
       "fails": [
@@ -2450,22 +2448,22 @@
      "nominal": 3,
      "rejected_new_encounter": 0,
      "proposal": {
-      "burn_start_s": -28799.0,
-      "dv_m_s": 0.012763790998603457,
-      "direction": "+T",
-      "propellant_g": 0.1735391863100233,
-      "miss_km": 0.9549249446652289,
-      "pc": 6.486895824266787e-07,
-      "difference_m": 0.0012892115859308717
+      "burn_start_s": -15197.739130434782,
+      "dv_m_s": 0.019194357272210676,
+      "direction": "-T",
+      "propellant_g": 0.2609704605083252,
+      "miss_km": 0.8015731479696172,
+      "pc": 7.711130476227745e-07,
+      "difference_m": 1.833036300524782e-05
      },
      "last_burn_s": -1780.4171757096647,
      "decision_by_s": -1780.4171757096647,
-     "runtime_s": 2.99,
+     "runtime_s": 20.81,
      "complete_model": {
       "status": "NOT_FEASIBLE",
       "fails": [
-       "Enough time",
-       "Risk low enough"
+       "Risk low enough",
+       "No new encounter"
       ],
       "fraction": null
      }
@@ -2483,8 +2481,8 @@
       "orbit_limit": 0,
       "goal_not_met": 114
      },
-     "listed": 5,
-     "robust": 2,
+     "listed": 6,
+     "robust": 3,
      "nominal": 3,
      "rejected_new_encounter": 0,
      "proposal": {
@@ -2493,12 +2491,12 @@
       "direction": "-T",
       "propellant_g": 0.2579301072280771,
       "miss_km": 0.8715228364021325,
-      "pc": 7.206961899371309e-07,
+      "pc": 7.2890253833046e-07,
       "difference_m": 0.0009514151371181612
      },
      "last_burn_s": -1780.4171757096647,
      "decision_by_s": -8680.417175709665,
-     "runtime_s": 2.54,
+     "runtime_s": 20.03,
      "complete_model": {
       "status": "NOT_FEASIBLE",
       "fails": [
@@ -2522,21 +2520,21 @@
       "goal_not_met": 114
      },
      "listed": 9,
-     "robust": 4,
+     "robust": 3,
      "nominal": 0,
-     "rejected_new_encounter": 5,
+     "rejected_new_encounter": 6,
      "proposal": {
       "burn_start_s": -18907.17391304348,
       "dv_m_s": 0.029240177382128654,
       "direction": "+T",
       "propellant_g": 0.39755537750707504,
-      "miss_km": 1.331065455110992,
-      "pc": 4.618290842843278e-10,
-      "difference_m": 0.0009007925099169256
+      "miss_km": 1.33106552745834,
+      "pc": 4.849794829293881e-10,
+      "difference_m": 0.0009731398580292705
      },
      "last_burn_s": -1780.4171757096647,
      "decision_by_s": -8680.417175709665,
-     "runtime_s": 7.39,
+     "runtime_s": 36.55,
      "complete_model": {
       "status": "NOT_FEASIBLE",
       "fails": [
@@ -2558,8 +2556,8 @@
       "orbit_limit": 0,
       "goal_not_met": 144
      },
-     "listed": 10,
-     "robust": 4,
+     "listed": 9,
+     "robust": 3,
      "nominal": 0,
      "rejected_new_encounter": 6,
      "proposal": {
@@ -2567,13 +2565,13 @@
       "dv_m_s": 0.05268051384453322,
       "direction": "+T",
       "propellant_g": 0.7162543717909031,
-      "miss_km": 2.3811725901749337,
-      "pc": 1.3283052857946736e-25,
-      "difference_m": 0.000848986680956898
+      "miss_km": 2.3811726589389774,
+      "pc": 2.222025803046882e-25,
+      "difference_m": 0.0009177507247493111
      },
-     "last_burn_s": -2567.2669780812053,
-     "decision_by_s": -9467.266978081205,
-     "runtime_s": 7.61,
+     "last_burn_s": -2577.485806683433,
+     "decision_by_s": -9477.485806683433,
+     "runtime_s": 56.07,
      "complete_model": {
       "status": "ROBUSTLY_FEASIBLE",
       "fails": [],
@@ -2619,7 +2617,7 @@
      },
      "last_burn_s": -1371.6640316205526,
      "decision_by_s": -1371.6640316205526,
-     "runtime_s": 0.89,
+     "runtime_s": 5.04,
      "complete_model": {
       "status": "NOT_FEASIBLE",
       "fails": [
@@ -2656,7 +2654,7 @@
      },
      "last_burn_s": -2945.363636363634,
      "decision_by_s": -2945.363636363634,
-     "runtime_s": 0.79,
+     "runtime_s": 4.33,
      "complete_model": {
       "status": "NOT_FEASIBLE",
       "fails": [
@@ -2693,7 +2691,7 @@
      },
      "last_burn_s": -5520.508444125045,
      "decision_by_s": -5520.508444125045,
-     "runtime_s": 1.31,
+     "runtime_s": 6.92,
      "complete_model": {
       "status": "NOT_FEASIBLE",
       "fails": [
@@ -2722,7 +2720,7 @@
      "proposal": null,
      "last_burn_s": -370.2188286022278,
      "decision_by_s": -370.2188286022278,
-     "runtime_s": 0.41,
+     "runtime_s": 2.14,
      "complete_model": null
     },
     {
@@ -2745,7 +2743,7 @@
      "proposal": null,
      "last_burn_s": -370.2188286022278,
      "decision_by_s": -370.2188286022278,
-     "runtime_s": 0.45,
+     "runtime_s": 3.75,
      "complete_model": null
     },
     {
@@ -2768,7 +2766,7 @@
      "proposal": null,
      "last_burn_s": -370.2188286022278,
      "decision_by_s": -7270.218828602228,
-     "runtime_s": 0.4,
+     "runtime_s": 3.94,
      "complete_model": null
     },
     {
@@ -2791,7 +2789,7 @@
      "proposal": null,
      "last_burn_s": -370.2188286022278,
      "decision_by_s": -7270.218828602228,
-     "runtime_s": 0.46,
+     "runtime_s": 3.8,
      "complete_model": null
     },
     {
@@ -2814,7 +2812,7 @@
      "proposal": null,
      "last_burn_s": -1003.7862019403516,
      "decision_by_s": -7903.786201940351,
-     "runtime_s": 0.5,
+     "runtime_s": 4.04,
      "complete_model": null
     }
    ]
@@ -2856,7 +2854,7 @@
      },
      "last_burn_s": -1453.414660438375,
      "decision_by_s": -1453.414660438375,
-     "runtime_s": 0.96,
+     "runtime_s": 4.93,
      "complete_model": {
       "status": "NOT_FEASIBLE",
       "fails": [
@@ -2893,7 +2891,7 @@
      },
      "last_burn_s": -8340.905138339922,
      "decision_by_s": -8340.905138339922,
-     "runtime_s": 1.32,
+     "runtime_s": 6.97,
      "complete_model": {
       "status": "NOT_FEASIBLE",
       "fails": [
@@ -2930,7 +2928,7 @@
      },
      "last_burn_s": -8340.905138339922,
      "decision_by_s": -8340.905138339922,
-     "runtime_s": 1.66,
+     "runtime_s": 7.78,
      "complete_model": {
       "status": "NOT_FEASIBLE",
       "fails": [
@@ -2962,12 +2960,12 @@
       "direction": "+T",
       "propellant_g": 2.6891342190249468,
       "miss_km": 0.8675497805174985,
-      "pc": 2.7674966939732433e-06,
+      "pc": 2.7671168740496456e-06,
       "difference_m": 0.001351326549992038
      },
      "last_burn_s": -1167.2874595759963,
      "decision_by_s": -1167.2874595759963,
-     "runtime_s": 1.53,
+     "runtime_s": 8.45,
      "complete_model": {
       "status": "NOT_FEASIBLE",
       "fails": [
@@ -2990,26 +2988,25 @@
       "orbit_limit": 0,
       "goal_not_met": 735
      },
-     "listed": 6,
-     "robust": 3,
+     "listed": 5,
+     "robust": 2,
      "nominal": 3,
      "rejected_new_encounter": 0,
      "proposal": {
-      "burn_start_s": -28799.0,
-      "dv_m_s": 0.012763790998603457,
-      "direction": "+T",
-      "propellant_g": 2.9580468454692976,
-      "miss_km": 0.9540305820791839,
-      "pc": 6.594521745354273e-07,
-      "difference_m": 0.0013523432962347925
+      "burn_start_s": -15197.739130434782,
+      "dv_m_s": 0.019194357272210676,
+      "direction": "-T",
+      "propellant_g": 4.448343236707064,
+      "miss_km": 0.8132238136846237,
+      "pc": 7.808304783381178e-07,
+      "difference_m": 1.7939765561969523e-05
      },
      "last_burn_s": -1167.2874595759963,
      "decision_by_s": -1167.2874595759963,
-     "runtime_s": 2.94,
+     "runtime_s": 15.34,
      "complete_model": {
       "status": "NOT_FEASIBLE",
       "fails": [
-       "Enough time",
        "Risk low enough"
       ],
       "fraction": null
@@ -3038,12 +3035,12 @@
       "direction": "-T",
       "propellant_g": 4.292871783051488,
       "miss_km": 0.8588334912572617,
-      "pc": 7.509446986689793e-07,
+      "pc": 7.596852281111282e-07,
       "difference_m": 0.0009090503979569675
      },
      "last_burn_s": -1167.2874595759963,
      "decision_by_s": -8067.287459575997,
-     "runtime_s": 2.42,
+     "runtime_s": 13.89,
      "complete_model": {
       "status": "NOT_FEASIBLE",
       "fails": [
@@ -3075,12 +3072,12 @@
       "direction": "-T",
       "propellant_g": 4.292871783051488,
       "miss_km": 0.8588334912572617,
-      "pc": 7.509446986689793e-07,
+      "pc": 7.596852281111282e-07,
       "difference_m": 0.0009090503979569675
      },
      "last_burn_s": -1167.2874595759963,
      "decision_by_s": -8067.287459575997,
-     "runtime_s": 4.02,
+     "runtime_s": 5.97,
      "complete_model": {
       "status": "NOT_FEASIBLE",
       "fails": [
@@ -3112,12 +3109,12 @@
       "direction": "-T",
       "propellant_g": 8.294423892218905,
       "miss_km": 1.6549856294334846,
-      "pc": 1.1079812445808919e-15,
+      "pc": 1.2909403069445888e-15,
       "difference_m": 0.0009106520899582193
      },
      "last_burn_s": -1903.0431189363983,
      "decision_by_s": -8803.043118936399,
-     "runtime_s": 3.93,
+     "runtime_s": 25.57,
      "complete_model": {
       "status": "ROBUSTLY_FEASIBLE",
       "fails": [],
@@ -3163,7 +3160,7 @@
      },
      "last_burn_s": -1371.6640316205526,
      "decision_by_s": -1371.6640316205526,
-     "runtime_s": 0.95,
+     "runtime_s": 4.36,
      "complete_model": {
       "status": "NOT_FEASIBLE",
       "fails": [
@@ -3200,7 +3197,7 @@
      },
      "last_burn_s": -13920.385555156305,
      "decision_by_s": -13920.385555156305,
-     "runtime_s": 1.45,
+     "runtime_s": 7.08,
      "complete_model": {
       "status": "NOT_FEASIBLE",
       "fails": [
@@ -3237,7 +3234,7 @@
      },
      "last_burn_s": -13920.385555156305,
      "decision_by_s": -13920.385555156305,
-     "runtime_s": 1.69,
+     "runtime_s": 7.91,
      "complete_model": {
       "status": "NOT_FEASIBLE",
       "fails": [
@@ -3266,7 +3263,7 @@
      "proposal": null,
      "last_burn_s": -300.495867768595,
      "decision_by_s": -300.495867768595,
-     "runtime_s": 0.81,
+     "runtime_s": 3.82,
      "complete_model": null
     },
     {
@@ -3289,7 +3286,7 @@
      "proposal": null,
      "last_burn_s": -300.495867768595,
      "decision_by_s": -300.495867768595,
-     "runtime_s": 0.85,
+     "runtime_s": 5.42,
      "complete_model": null
     },
     {
@@ -3312,7 +3309,7 @@
      "proposal": null,
      "last_burn_s": -300.495867768595,
      "decision_by_s": -7200.495867768595,
-     "runtime_s": 0.79,
+     "runtime_s": 2.02,
      "complete_model": null
     },
     {
@@ -3335,7 +3332,7 @@
      "proposal": null,
      "last_burn_s": -300.495867768595,
      "decision_by_s": -7200.495867768595,
-     "runtime_s": 0.84,
+     "runtime_s": 1.24,
      "complete_model": null
     },
     {
@@ -3358,7 +3355,7 @@
      "proposal": null,
      "last_burn_s": -302.4793388429752,
      "decision_by_s": -7202.479338842975,
-     "runtime_s": 0.88,
+     "runtime_s": 1.26,
      "complete_model": null
     }
    ]
@@ -3400,7 +3397,7 @@
      },
      "last_burn_s": -1472.973050664752,
      "decision_by_s": -1472.973050664752,
-     "runtime_s": 2.58,
+     "runtime_s": 2.97,
      "complete_model": {
       "status": "NOT_FEASIBLE",
       "fails": [
@@ -3437,7 +3434,7 @@
      },
      "last_burn_s": -1472.973050664752,
      "decision_by_s": -1472.973050664752,
-     "runtime_s": 2.85,
+     "runtime_s": 14.83,
      "complete_model": {
       "status": "NOT_FEASIBLE",
       "fails": [
@@ -3474,7 +3471,7 @@
      },
      "last_burn_s": -1472.973050664752,
      "decision_by_s": -1472.973050664752,
-     "runtime_s": 2.92,
+     "runtime_s": 13.76,
      "complete_model": {
       "status": "NOT_FEASIBLE",
       "fails": [
@@ -3506,12 +3503,12 @@
       "direction": "-T",
       "propellant_g": 0.8962341495610815,
       "miss_km": 0.8675218687956644,
-      "pc": 2.750719960094238e-06,
+      "pc": 2.7505859594187714e-06,
       "difference_m": 0.00021228139301943116
      },
      "last_burn_s": -313.88429752066116,
      "decision_by_s": -313.88429752066116,
-     "runtime_s": 3.03,
+     "runtime_s": 18.55,
      "complete_model": {
       "status": "NOT_FEASIBLE",
       "fails": [
@@ -3526,35 +3523,34 @@
      "experiment": "E4",
      "outcome": "ROBUSTLY_FEASIBLE",
      "tried": 1440,
-     "worked": 527,
+     "worked": 516,
      "failed_by": {
       "too_late": 0,
       "no_engine": 0,
       "propellant": 0,
       "burn_limit": 0,
       "orbit_limit": 0,
-      "goal_not_met": 913
+      "goal_not_met": 924
      },
-     "listed": 6,
-     "robust": 3,
+     "listed": 5,
+     "robust": 2,
      "nominal": 3,
      "rejected_new_encounter": 0,
      "proposal": {
-      "burn_start_s": -86399.0,
-      "dv_m_s": 0.00425390625,
+      "burn_start_s": -41509.08695652174,
+      "dv_m_s": 0.00880679895144945,
       "direction": "-T",
-      "propellant_g": 0.9858574761545391,
-      "miss_km": 0.9539975373596145,
-      "pc": 6.551137226743168e-07,
-      "difference_m": 0.00021887872492243332
+      "propellant_g": 2.0410039422991133,
+      "miss_km": 0.9254434058335612,
+      "pc": 7.530535771819745e-07,
+      "difference_m": 4.412764076366926e-05
      },
      "last_burn_s": -313.88429752066116,
      "decision_by_s": -313.88429752066116,
-     "runtime_s": 6.24,
+     "runtime_s": 32.69,
      "complete_model": {
       "status": "NOT_FEASIBLE",
       "fails": [
-       "Enough time",
        "Risk low enough",
        "No new encounter"
       ],
@@ -3565,14 +3561,14 @@
      "experiment": "E5",
      "outcome": "ROBUSTLY_FEASIBLE",
      "tried": 1440,
-     "worked": 452,
+     "worked": 441,
      "failed_by": {
       "too_late": 180,
       "no_engine": 0,
       "propellant": 0,
       "burn_limit": 0,
       "orbit_limit": 0,
-      "goal_not_met": 808
+      "goal_not_met": 819
      },
      "listed": 6,
      "robust": 3,
@@ -3584,12 +3580,12 @@
       "direction": "-T",
       "propellant_g": 1.135229651505476,
       "miss_km": 0.9513580618613735,
-      "pc": 6.690687562950783e-07,
+      "pc": 6.776658508297265e-07,
       "difference_m": 0.0008755249323311176
      },
      "last_burn_s": -313.88429752066116,
      "decision_by_s": -7213.884297520661,
-     "runtime_s": 5.56,
+     "runtime_s": 28.58,
      "complete_model": {
       "status": "NOT_FEASIBLE",
       "fails": [
@@ -3603,17 +3599,17 @@
      "experiment": "E6",
      "outcome": "ROBUSTLY_FEASIBLE",
      "tried": 1440,
-     "worked": 452,
+     "worked": 441,
      "failed_by": {
       "too_late": 180,
       "no_engine": 0,
       "propellant": 0,
       "burn_limit": 0,
       "orbit_limit": 0,
-      "goal_not_met": 808
+      "goal_not_met": 819
      },
-     "listed": 10,
-     "robust": 4,
+     "listed": 9,
+     "robust": 3,
      "nominal": 0,
      "rejected_new_encounter": 6,
      "proposal": {
@@ -3622,12 +3618,12 @@
       "direction": "+T",
       "propellant_g": 1.1587670811219475,
       "miss_km": 0.970903655209045,
-      "pc": 5.046404058684101e-07,
+      "pc": 5.114561432270715e-07,
       "difference_m": 0.0008842979940526519
      },
      "last_burn_s": -313.88429752066116,
      "decision_by_s": -7213.884297520661,
-     "runtime_s": 14.65,
+     "runtime_s": 63.93,
      "complete_model": {
       "status": "NOT_FEASIBLE",
       "fails": [
@@ -3640,31 +3636,31 @@
      "experiment": "E7",
      "outcome": "ROBUSTLY_FEASIBLE",
      "tried": 1440,
-     "worked": 365,
+     "worked": 359,
      "failed_by": {
       "too_late": 180,
       "no_engine": 0,
       "propellant": 0,
       "burn_limit": 0,
       "orbit_limit": 0,
-      "goal_not_met": 895
+      "goal_not_met": 901
      },
      "listed": 6,
      "robust": 1,
      "nominal": 1,
      "rejected_new_encounter": 4,
      "proposal": {
-      "burn_start_s": -325.2892561983471,
-      "dv_m_s": 0.9317522632561319,
-      "direction": "-R",
-      "propellant_g": 215.89039821540146,
-      "miss_km": 0.3473302677820287,
-      "pc": 3.1481743951022968e-15,
-      "difference_m": 2.271866417213886e-06
+      "burn_start_s": -450.09916157623667,
+      "dv_m_s": 0.95,
+      "direction": "+R",
+      "propellant_g": 220.11753457551464,
+      "miss_km": 0.3893953603103058,
+      "pc": 3.690569647391674e-16,
+      "difference_m": 1.9026615838413363e-06
      },
      "last_burn_s": -325.2892561983471,
      "decision_by_s": -7225.289256198347,
-     "runtime_s": 7.98,
+     "runtime_s": 22.79,
      "complete_model": {
       "status": "ROBUSTLY_FEASIBLE",
       "fails": [],
@@ -3710,7 +3706,7 @@
      },
      "last_burn_s": -1380.2252964426893,
      "decision_by_s": -1380.2252964426893,
-     "runtime_s": 2.55,
+     "runtime_s": 12.08,
      "complete_model": {
       "status": "NOT_FEASIBLE",
       "fails": [
@@ -3747,7 +3743,7 @@
      },
      "last_burn_s": -1380.2252964426893,
      "decision_by_s": -1380.2252964426893,
-     "runtime_s": 2.83,
+     "runtime_s": 4.93,
      "complete_model": {
       "status": "NOT_FEASIBLE",
       "fails": [
@@ -3784,7 +3780,7 @@
      },
      "last_burn_s": -1380.2252964426893,
      "decision_by_s": -1380.2252964426893,
-     "runtime_s": 2.99,
+     "runtime_s": 6.78,
      "complete_model": {
       "status": "NOT_FEASIBLE",
       "fails": [
@@ -3813,21 +3809,21 @@
      "proposal": null,
      "last_burn_s": -300.495867768595,
      "decision_by_s": -300.495867768595,
-     "runtime_s": 1.45,
+     "runtime_s": 5.57,
      "complete_model": null
     },
     {
      "experiment": "E4",
      "outcome": "NO_RESPONSE_NEEDED",
      "tried": 1440,
-     "worked": 1405,
+     "worked": 1395,
      "failed_by": {
       "too_late": 0,
       "no_engine": 0,
       "propellant": 0,
       "burn_limit": 0,
       "orbit_limit": 0,
-      "goal_not_met": 35
+      "goal_not_met": 45
      },
      "listed": 0,
      "robust": 0,
@@ -3836,21 +3832,21 @@
      "proposal": null,
      "last_burn_s": -300.495867768595,
      "decision_by_s": -300.495867768595,
-     "runtime_s": 1.45,
+     "runtime_s": 8.93,
      "complete_model": null
     },
     {
      "experiment": "E5",
      "outcome": "NO_RESPONSE_NEEDED",
      "tried": 1440,
-     "worked": 1228,
+     "worked": 1220,
      "failed_by": {
       "too_late": 180,
       "no_engine": 0,
       "propellant": 0,
       "burn_limit": 0,
       "orbit_limit": 0,
-      "goal_not_met": 32
+      "goal_not_met": 40
      },
      "listed": 0,
      "robust": 0,
@@ -3859,21 +3855,21 @@
      "proposal": null,
      "last_burn_s": -300.495867768595,
      "decision_by_s": -7200.495867768595,
-     "runtime_s": 1.43,
+     "runtime_s": 9.31,
      "complete_model": null
     },
     {
      "experiment": "E6",
      "outcome": "NO_RESPONSE_NEEDED",
      "tried": 1440,
-     "worked": 1228,
+     "worked": 1220,
      "failed_by": {
       "too_late": 180,
       "no_engine": 0,
       "propellant": 0,
       "burn_limit": 0,
       "orbit_limit": 0,
-      "goal_not_met": 32
+      "goal_not_met": 40
      },
      "listed": 0,
      "robust": 0,
@@ -3882,21 +3878,21 @@
      "proposal": null,
      "last_burn_s": -300.495867768595,
      "decision_by_s": -7200.495867768595,
-     "runtime_s": 1.49,
+     "runtime_s": 10.99,
      "complete_model": null
     },
     {
      "experiment": "E7",
      "outcome": "NO_RESPONSE_NEEDED",
      "tried": 1440,
-     "worked": 526,
+     "worked": 541,
      "failed_by": {
       "too_late": 180,
       "no_engine": 0,
       "propellant": 0,
       "burn_limit": 0,
       "orbit_limit": 0,
-      "goal_not_met": 734
+      "goal_not_met": 719
      },
      "listed": 0,
      "robust": 0,
@@ -3905,7 +3901,7 @@
      "proposal": null,
      "last_burn_s": -302.4793388429752,
      "decision_by_s": -7202.479338842975,
-     "runtime_s": 1.56,
+     "runtime_s": 11.1,
      "complete_model": null
     }
    ]
@@ -3947,7 +3943,7 @@
      },
      "last_burn_s": -1472.973050664752,
      "decision_by_s": -1472.973050664752,
-     "runtime_s": 2.55,
+     "runtime_s": 2.7,
      "complete_model": {
       "status": "NOT_FEASIBLE",
       "fails": [
@@ -3984,7 +3980,7 @@
      },
      "last_burn_s": -2524.114265181462,
      "decision_by_s": -2524.114265181462,
-     "runtime_s": 2.04,
+     "runtime_s": 9.49,
      "complete_model": {
       "status": "NOT_FEASIBLE",
       "fails": [
@@ -4013,15 +4009,15 @@
      "proposal": {
       "burn_start_s": -86399.0,
       "dv_m_s": 0.008945612385252183,
-      "direction": "+T",
+      "direction": "-T",
       "propellant_g": 0.1216264428061109,
-      "miss_km": 2.0043786170560054,
+      "miss_km": 2.004376158793523,
       "pc": null,
-      "difference_m": 0.0002205109557174012
+      "difference_m": 0.00021442797892845533
      },
      "last_burn_s": -4533.6489399928205,
      "decision_by_s": -4533.6489399928205,
-     "runtime_s": 2.51,
+     "runtime_s": 14.38,
      "complete_model": {
       "status": "NOT_FEASIBLE",
       "fails": [
@@ -4053,12 +4049,12 @@
       "direction": "-T",
       "propellant_g": 0.05257911031009144,
       "miss_km": 0.8675838927011188,
-      "pc": 2.750913127549013e-06,
+      "pc": 2.750757803599806e-06,
       "difference_m": 0.00021228783197990708
      },
      "last_burn_s": -1782.132231404961,
      "decision_by_s": -1782.132231404961,
-     "runtime_s": 2.36,
+     "runtime_s": 14.87,
      "complete_model": {
       "status": "NOT_FEASIBLE",
       "fails": [
@@ -4086,21 +4082,20 @@
      "nominal": 3,
      "rejected_new_encounter": 0,
      "proposal": {
-      "burn_start_s": -86399.0,
-      "dv_m_s": 0.00425390625,
+      "burn_start_s": -45249.913043478264,
+      "dv_m_s": 0.00784231592394336,
       "direction": "-T",
-      "propellant_g": 0.05783702059503071,
-      "miss_km": 0.9540730728719148,
-      "pc": 6.550795672589268e-07,
-      "difference_m": 0.00021801784788610945
+      "propellant_g": 0.10662579417175522,
+      "miss_km": 0.9415978072220057,
+      "pc": 7.3403551430586e-07,
+      "difference_m": 4.127121611130491e-05
      },
      "last_burn_s": -1782.132231404961,
      "decision_by_s": -1782.132231404961,
-     "runtime_s": 5.63,
+     "runtime_s": 31.17,
      "complete_model": {
       "status": "NOT_FEASIBLE",
       "fails": [
-       "Enough time",
        "Risk low enough"
       ],
       "fraction": null
@@ -4119,8 +4114,8 @@
       "orbit_limit": 0,
       "goal_not_met": 68
      },
-     "listed": 5,
-     "robust": 2,
+     "listed": 6,
+     "robust": 3,
      "nominal": 3,
      "rejected_new_encounter": 0,
      "proposal": {
@@ -4129,12 +4124,12 @@
       "direction": "-T",
       "propellant_g": 0.06660020406279443,
       "miss_km": 0.9514024817104124,
-      "pc": 6.710994520552491e-07,
+      "pc": 6.797082613699531e-07,
       "difference_m": 0.0008649325438092603
      },
      "last_burn_s": -1782.132231404961,
      "decision_by_s": -8682.132231404961,
-     "runtime_s": 5.05,
+     "runtime_s": 27.95,
      "complete_model": {
       "status": "NOT_FEASIBLE",
       "fails": [
@@ -4156,8 +4151,8 @@
       "orbit_limit": 0,
       "goal_not_met": 68
      },
-     "listed": 5,
-     "robust": 2,
+     "listed": 6,
+     "robust": 3,
      "nominal": 3,
      "rejected_new_encounter": 0,
      "proposal": {
@@ -4166,12 +4161,12 @@
       "direction": "-T",
       "propellant_g": 0.06660020406279443,
       "miss_km": 0.9514024817104124,
-      "pc": 6.710994520552491e-07,
+      "pc": 6.797082613699531e-07,
       "difference_m": 0.0008649325438092603
      },
      "last_burn_s": -1782.132231404961,
      "decision_by_s": -8682.132231404961,
-     "runtime_s": 7.51,
+     "runtime_s": 35.84,
      "complete_model": {
       "status": "NOT_FEASIBLE",
       "fails": [
@@ -4203,12 +4198,12 @@
       "direction": "-T",
       "propellant_g": 0.12348576698961722,
       "miss_km": 1.7623430297189338,
-      "pc": 1.3076422220810702e-15,
+      "pc": 1.5295710508143227e-15,
       "difference_m": 0.0008610667725506005
      },
      "last_burn_s": -2585.946101329504,
      "decision_by_s": -9485.946101329504,
-     "runtime_s": 7.93,
+     "runtime_s": 31.13,
      "complete_model": {
       "status": "ROBUSTLY_FEASIBLE",
       "fails": [],
@@ -4254,7 +4249,7 @@
      },
      "last_burn_s": -1380.2252964426893,
      "decision_by_s": -1380.2252964426893,
-     "runtime_s": 2.5,
+     "runtime_s": 11.16,
      "complete_model": {
       "status": "NOT_FEASIBLE",
       "fails": [
@@ -4291,7 +4286,7 @@
      },
      "last_burn_s": -2956.9371182177547,
      "decision_by_s": -2956.9371182177547,
-     "runtime_s": 1.97,
+     "runtime_s": 11.39,
      "complete_model": {
       "status": "NOT_FEASIBLE",
       "fails": [
@@ -4328,7 +4323,7 @@
      },
      "last_burn_s": -5522.958318361489,
      "decision_by_s": -5522.958318361489,
-     "runtime_s": 2.4,
+     "runtime_s": 11.72,
      "complete_model": {
       "status": "NOT_FEASIBLE",
       "fails": [
@@ -4357,7 +4352,7 @@
      "proposal": null,
      "last_burn_s": -390.9159180740209,
      "decision_by_s": -390.9159180740209,
-     "runtime_s": 0.77,
+     "runtime_s": 2.75,
      "complete_model": null
     },
     {
@@ -4380,7 +4375,7 @@
      "proposal": null,
      "last_burn_s": -390.9159180740209,
      "decision_by_s": -390.9159180740209,
-     "runtime_s": 0.75,
+     "runtime_s": 5.74,
      "complete_model": null
     },
     {
@@ -4403,7 +4398,7 @@
      "proposal": null,
      "last_burn_s": -390.9159180740209,
      "decision_by_s": -7290.915918074021,
-     "runtime_s": 0.77,
+     "runtime_s": 5.53,
      "complete_model": null
     },
     {
@@ -4426,7 +4421,7 @@
      "proposal": null,
      "last_burn_s": -390.9159180740209,
      "decision_by_s": -7290.915918074021,
-     "runtime_s": 0.78,
+     "runtime_s": 5.88,
      "complete_model": null
     },
     {
@@ -4449,7 +4444,7 @@
      "proposal": null,
      "last_burn_s": -1009.2342795544386,
      "decision_by_s": -7909.234279554439,
-     "runtime_s": 0.84,
+     "runtime_s": 5.97,
      "complete_model": null
     }
    ]
@@ -4491,7 +4486,7 @@
      },
      "last_burn_s": -1472.973050664752,
      "decision_by_s": -1472.973050664752,
-     "runtime_s": 2.52,
+     "runtime_s": 10.75,
      "complete_model": {
       "status": "NOT_FEASIBLE",
       "fails": [
@@ -4528,7 +4523,7 @@
      },
      "last_burn_s": -8336.306863097387,
      "decision_by_s": -8336.306863097387,
-     "runtime_s": 2.86,
+     "runtime_s": 10.96,
      "complete_model": {
       "status": "NOT_FEASIBLE",
       "fails": [
@@ -4565,7 +4560,7 @@
      },
      "last_burn_s": -8336.306863097387,
      "decision_by_s": -8336.306863097387,
-     "runtime_s": 3.03,
+     "runtime_s": 10.1,
      "complete_model": {
       "status": "NOT_FEASIBLE",
       "fails": [
@@ -4597,12 +4592,12 @@
       "direction": "-T",
       "propellant_g": 0.8962341495610815,
       "miss_km": 0.8675218687956644,
-      "pc": 2.750719960094238e-06,
+      "pc": 2.7505859594187714e-06,
       "difference_m": 0.00021228139301943116
      },
      "last_burn_s": -1194.729787998564,
      "decision_by_s": -1194.729787998564,
-     "runtime_s": 3.05,
+     "runtime_s": 13.24,
      "complete_model": {
       "status": "NOT_FEASIBLE",
       "fails": [
@@ -4626,26 +4621,25 @@
       "orbit_limit": 0,
       "goal_not_met": 655
      },
-     "listed": 6,
-     "robust": 3,
+     "listed": 5,
+     "robust": 2,
      "nominal": 3,
      "rejected_new_encounter": 0,
      "proposal": {
-      "burn_start_s": -86399.0,
-      "dv_m_s": 0.00425390625,
+      "burn_start_s": -45249.913043478264,
+      "dv_m_s": 0.007911207568765224,
       "direction": "-T",
-      "propellant_g": 0.9858574761545391,
-      "miss_km": 0.9539975373596145,
-      "pc": 6.551137226743168e-07,
-      "difference_m": 0.00021887872492243332
+      "propellant_g": 1.8334481434734151,
+      "miss_km": 0.9499041955190641,
+      "pc": 6.457380631600065e-07,
+      "difference_m": 3.893910749397378e-05
      },
      "last_burn_s": -1194.729787998564,
      "decision_by_s": -1194.729787998564,
-     "runtime_s": 5.97,
+     "runtime_s": 19.96,
      "complete_model": {
       "status": "NOT_FEASIBLE",
       "fails": [
-       "Enough time",
        "Risk low enough",
        "No new encounter"
       ],
@@ -4675,12 +4669,12 @@
       "direction": "-T",
       "propellant_g": 1.135229651505476,
       "miss_km": 0.9513580618613735,
-      "pc": 6.690687562950783e-07,
+      "pc": 6.776658508297265e-07,
       "difference_m": 0.0008755249323311176
      },
      "last_burn_s": -1194.729787998564,
      "decision_by_s": -8094.729787998564,
-     "runtime_s": 5.46,
+     "runtime_s": 18.38,
      "complete_model": {
       "status": "NOT_FEASIBLE",
       "fails": [
@@ -4703,8 +4697,8 @@
       "orbit_limit": 0,
       "goal_not_met": 583
      },
-     "listed": 10,
-     "robust": 4,
+     "listed": 9,
+     "robust": 3,
      "nominal": 0,
      "rejected_new_encounter": 6,
      "proposal": {
@@ -4713,12 +4707,12 @@
       "direction": "+T",
       "propellant_g": 1.1587670811219475,
       "miss_km": 0.970903655209045,
-      "pc": 5.046404058684101e-07,
+      "pc": 5.114561432270715e-07,
       "difference_m": 0.0008842979940526519
      },
      "last_burn_s": -1194.729787998564,
      "decision_by_s": -8094.729787998564,
-     "runtime_s": 14.84,
+     "runtime_s": 56.49,
      "complete_model": {
       "status": "NOT_FEASIBLE",
       "fails": [
@@ -4740,8 +4734,8 @@
       "orbit_limit": 0,
       "goal_not_met": 626
      },
-     "listed": 10,
-     "robust": 4,
+     "listed": 9,
+     "robust": 3,
      "nominal": 0,
      "rejected_new_encounter": 6,
      "proposal": {
@@ -4750,12 +4744,12 @@
       "direction": "+T",
       "propellant_g": 2.08768872206333,
       "miss_km": 1.7476760671490377,
-      "pc": 2.3020094462735838e-15,
+      "pc": 2.6719951794187725e-15,
       "difference_m": 0.0008850406036930991
      },
      "last_burn_s": -1905.7959037010444,
      "decision_by_s": -8805.795903701044,
-     "runtime_s": 14.9,
+     "runtime_s": 38.78,
      "complete_model": {
       "status": "ROBUSTLY_FEASIBLE",
       "fails": [],
@@ -4801,7 +4795,7 @@
      },
      "last_burn_s": -1380.2252964426893,
      "decision_by_s": -1380.2252964426893,
-     "runtime_s": 2.45,
+     "runtime_s": 10.96,
      "complete_model": {
       "status": "NOT_FEASIBLE",
       "fails": [
@@ -4838,7 +4832,7 @@
      },
      "last_burn_s": -13932.088034495155,
      "decision_by_s": -13932.088034495155,
-     "runtime_s": 2.94,
+     "runtime_s": 11.89,
      "complete_model": {
       "status": "NOT_FEASIBLE",
       "fails": [
@@ -4875,7 +4869,7 @@
      },
      "last_burn_s": -13932.088034495155,
      "decision_by_s": -13932.088034495155,
-     "runtime_s": 3.09,
+     "runtime_s": 11.95,
      "complete_model": {
       "status": "NOT_FEASIBLE",
       "fails": [
@@ -4904,7 +4898,7 @@
      "proposal": null,
      "last_burn_s": -300.495867768595,
      "decision_by_s": -300.495867768595,
-     "runtime_s": 1.49,
+     "runtime_s": 4.86,
      "complete_model": null
     },
     {
@@ -4927,7 +4921,7 @@
      "proposal": null,
      "last_burn_s": -300.495867768595,
      "decision_by_s": -300.495867768595,
-     "runtime_s": 1.44,
+     "runtime_s": 7.62,
      "complete_model": null
     },
     {
@@ -4950,7 +4944,7 @@
      "proposal": null,
      "last_burn_s": -300.495867768595,
      "decision_by_s": -7200.495867768595,
-     "runtime_s": 1.4,
+     "runtime_s": 5.98,
      "complete_model": null
     },
     {
@@ -4973,21 +4967,21 @@
      "proposal": null,
      "last_burn_s": -300.495867768595,
      "decision_by_s": -7200.495867768595,
-     "runtime_s": 1.4,
+     "runtime_s": 6.57,
      "complete_model": null
     },
     {
      "experiment": "E7",
      "outcome": "NO_RESPONSE_NEEDED",
      "tried": 1440,
-     "worked": 227,
+     "worked": 228,
      "failed_by": {
       "too_late": 180,
       "no_engine": 0,
       "propellant": 504,
       "burn_limit": 0,
       "orbit_limit": 0,
-      "goal_not_met": 529
+      "goal_not_met": 528
      },
      "listed": 0,
      "robust": 0,
@@ -4996,7 +4990,7 @@
      "proposal": null,
      "last_burn_s": -302.4793388429752,
      "decision_by_s": -7202.479338842975,
-     "runtime_s": 1.54,
+     "runtime_s": 6.0,
      "complete_model": null
     }
    ]

@@ -122,22 +122,26 @@ warning. **Official warnings** lists Space-Track's own messages, if a Space-Trac
 
 What can this satellite do about a close approach, and until when?
 
-1. Choose where the encounter comes from: an **official message (CDM)**, pasted or opened as a file, or **two satellites from the
+1. Choose where the encounter comes from: a **conjunction message (CDM)**, pasted or opened as a file, or **two satellites from the
    live catalogue**.
 2. Choose a **spacecraft**. Without engine data no response can be confirmed.
-3. Press **Find responses**. VYOMA tries about 3,000 burns, which takes 5 to 30 seconds.
+3. Press **Find responses**. VYOMA tries about 3,000 burns, which takes 10 to 60 seconds.
 
 What you then see, from top to bottom:
 
 - **The answer**, how close the objects come, the chance of a hit, and what information is missing.
-- **How long is there to decide?** Blue is time to think; purple is needed to prepare and send the burn.
-- **Which burns would work?** Each square is one tried burn. Left is early, right is late; up is a bigger push. Blue works. Circles
+- **How long is there to decide?** Blue is time to think; purple is needed to prepare and send the burn. Two times are shown: one for
+  the latest burn that also passes with errors (use this one), and one for the last burn as calculated (do not rely on it).
+- **Which burns pass?** Each square is one tried burn. Left is early, right is late; up is a bigger push. Blue passes as calculated. Circles
   are the responses listed below. **Show as table** gives the same as numbers.
-- **Responses to compare.** "Works, with margin" still works when the engine is slightly off. "Works on paper only" does not.
+- **Responses to compare.** "Robust in the tested model" still passes when the engine and the position are slightly
+  off. "Passes as calculated only" does not. Neither is a flight clearance.
 - **Your decision.** Records your choice in the event log, with the operator token. Nothing is sent to a spacecraft.
 
 Why does it say "not known" for the chance of a hit? Public orbits do not say how uncertain they are. Without that, and without the
-size of the objects, no honest probability exists. An official message contains the uncertainty; you must enter the size yourself.
+size of the objects, no honest probability exists. A conjunction message contains the uncertainty; you must enter the size yourself.
+
+"CDM provided, source not verified" means: VYOMA checked the form of the message, but cannot know who wrote it.
 
 ## Explore page
 

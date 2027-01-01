@@ -49,8 +49,8 @@ export function Explore() {
           {f.wait && <div className="rv-form sliders">{slide("wait_h", "Wait", 0.5, 48, 0.5, (v) => `${v} h`)}{slide("wait_sigma", "Uncertainty then", 0.1, 2, 0.1, (v) => `${v.toFixed(1)} × now`)}{slide("wait_miss", "Distance then", 0, 3, 0.05, (v) => `${v.toFixed(2)} km`)}</div>}
           <div className="panel-tools"><button className="btn primary" disabled={busy} onClick={() => run(f)}>Calculate</button><button className="btn" disabled={busy} onClick={() => setF(START)}>Reset values</button></div>
         </details>
-        {busy && <p role="status">Trying about 3,000 burns. This takes 5 to 30 seconds…</p>}{err && <p className="warn-text" role="alert">{err}</p>}
-        {res && prev && <p className="ex-diff">Compared with the previous run: burns that work <b>{Math.round((prev.counts.worked / prev.counts.tried) * 100)} % → {Math.round((res.counts.worked / res.counts.tried) * 100)} %</b>; suggested push <b>{small(prev)} → {small(res)}</b>.</p>}
+        {busy && <p role="status">Trying about 3,000 burns. This takes 10 to 60 seconds…</p>}{err && <p className="warn-text" role="alert">{err}</p>}
+        {res && prev && <p className="ex-diff">Compared with the previous run: burns that pass <b>{Math.round((prev.counts.worked / prev.counts.tried) * 100)} % → {Math.round((res.counts.worked / res.counts.tried) * 100)} %</b>; suggested push <b>{small(prev)} → {small(res)}</b>.</p>}
         <p className="small">To fly around an encounter in 3D, open the <Link to="/simulator">Simulator</Link>.</p>
       </section>
       {res && <ResponseView a={res} onChange={setRes} review={false} />}

@@ -4,6 +4,8 @@
 
 `backend/app/conjunction/cdm.py` reads CCSDS 508.0-B-1 messages, KVN and XML. The original text is kept with its SHA-256. Each value names its source field, unknown fields are kept, and nothing missing is filled in. A message is refused for a wrong unit, a repeated or missing required field, mixed frames or unreadable times. The standard has no field for object size, so the operator must enter one and say where it comes from.
 
+GCRF states are turned into J2000 axes before use. VYOMA cannot tell who wrote a message, so the interface says "source not verified".
+
 Not supported: the rotating ITRF frame, and the optional drag, solar-pressure and thrust rows (kept, not used).
 
 ## Covariance
@@ -32,5 +34,7 @@ A provider's probability is shown separately and never mixed with VYOMA's.
 | The standard's sample message | The states give its 715 m miss distance to 1 m |
 
 Two oddities in the standard's own sample: object 1's covariance is not valid (a correlation of -1.4), and the printed relative position is turned by 1.9 deg against the standard's own axis definition. VYOMA follows the definition.
+
+These two methods are not equal to the full set that NASA CARA uses; a three-dimensional method is a next step.
 
 NASA's Alfano cases were not run: their input files were not fetched.

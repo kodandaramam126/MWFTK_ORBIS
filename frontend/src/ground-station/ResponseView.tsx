@@ -5,21 +5,25 @@ import { before, chance, km, LEVEL, OUTCOME, push, SOURCE, span, STATUS, utc, ty
 
 const TONE = { ok: "pass", warn: "warn", bad: "fail", info: "info" } as const;
 
-/** Now, the last moment for each step, and the encounter, on one line. */
+/** Now, the last moment for each step, and the encounter, on one line. The headline is the deadline that also holds with errors. */
 function Timeline({ a }: { a: Assessment }) {
-  const w = a.window, now = -a.encounter.seconds_to_tca;
-  if (!w.found || w.last_burn_s == null || w.decision_by_s == null) return <p className="rv-none">There is no moment at which a burn would work, so there is no deadline to show.</p>;
-  const late = (w.time_left_to_decide_s ?? 0) <= 0;
+  const w = a.window, r = w.robust ?? null, now = -a.encounter.seconds_to_tca;
+  if (!w.found || w.last_burn_s == null || w.decision_by_s == null) return <p className="rv-none">No burn in this search passes, so there is no deadline to show.</p>;
+  const d = r ?? { last_burn_s: w.last_burn_s, last_burn_utc: w.last_burn_utc!, decision_by_s: w.decision_by_s, decision_by_utc: w.decision_by_utc!, time_left_to_decide_s: w.time_left_to_decide_s ?? 0, resolution_s: w.resolution_s ?? null, meaning: w.meaning ?? "", steps: w.steps ?? [] };
   const pos = (t: number) => `${Math.max(0, Math.min(100, ((t - now) / -now) * 100))}%`;
   return (
     <div className="rv-time">
-      <p className="rv-deadline">{late ? <>The time to decide has <b>already passed</b> for the last possible burn.</> : <>You have <b>{span(w.time_left_to_decide_s!)}</b> to decide.</>}
-        <span>Decide by {utc(w.decision_by_utc!)}. The last burn that works starts {before(w.last_burn_s)} the encounter.</span></p>
-      <div className="rv-bar" aria-hidden><i className="rv-free" style={{ left: 0, width: pos(w.decision_by_s) }} /><i className="rv-prep" style={{ left: pos(w.decision_by_s), width: `calc(${pos(w.last_burn_s)} - ${pos(w.decision_by_s)})` }} />
-        <b style={{ left: pos(w.decision_by_s) }} /><b style={{ left: pos(w.last_burn_s) }} /></div>
+      <p className="rv-deadline">{d.time_left_to_decide_s <= 0 ? <>The time to decide has <b>already passed</b> for the last burn found.</> : <>You have <b>{span(d.time_left_to_decide_s)}</b> to decide.</>}
+        <span>{r ? "For the latest burn found that also passes with burn and position errors." : "As calculated only: no burn was shown to hold up with errors, so treat this time with caution."}</span></p>
+      <div className="rv-bar" aria-hidden><i className="rv-free" style={{ left: 0, width: pos(d.decision_by_s) }} /><i className="rv-prep" style={{ left: pos(d.decision_by_s), width: `calc(${pos(d.last_burn_s)} - ${pos(d.decision_by_s)})` }} />
+        <b style={{ left: pos(d.decision_by_s) }} /><b style={{ left: pos(d.last_burn_s) }} /></div>
       <ul className="rv-key"><li><i className="rv-free" />Time to think</li><li><i className="rv-prep" />Needed to prepare and send the burn</li><li><i className="rv-gone" />Too late</li></ul>
-      <details className="note"><summary>ⓘ Latest time for each step</summary><table className="log-table"><tbody>{w.steps?.map((s) => <tr key={s.step}><td>{s.step}</td><td className="mono">{utc(s.latest_start_utc)}</td><td className="mono">{s.minutes.toFixed(0)} min</td></tr>)}
-        <tr><td>Last burn that works</td><td className="mono">{utc(w.last_burn_utc!)}</td><td className="mono">found to within {Math.max(1, Math.round(w.resolution_s ?? 0))} s</td></tr></tbody></table><p className="muted small">{w.meaning}</p></details>
+      <div className="rv-two">
+        <div><small>Also passes with errors</small>{r ? <><b>Decide by {utc(r.decision_by_utc)}</b>Burn starts {before(r.last_burn_s)} the encounter. A later one may exist.</> : <><b>None found</b>No listed burn holds up with burn and position errors.</>}</div>
+        <div><small>As calculated, without errors</small><b>Decide by {utc(w.decision_by_utc!)}</b>Burn starts {before(w.last_burn_s)} the encounter. Not a deadline to rely on.</div>
+      </div>
+      <details className="note"><summary>ⓘ Latest time for each step</summary><table className="log-table"><tbody>{d.steps.map((s) => <tr key={s.step}><td>{s.step}</td><td className="mono">{utc(s.latest_start_utc)}</td><td className="mono">{s.minutes.toFixed(0)} min</td></tr>)}
+        <tr><td>Burn starts</td><td className="mono">{utc(d.last_burn_utc)}</td><td className="mono">found to within {span(Math.max(1, d.resolution_s ?? 0))}</td></tr></tbody></table><p className="muted small">{d.meaning}</p></details>
     </div>
   );
 }
@@ -104,11 +108,11 @@ export function ResponseView({ a, onChange, review = true }: { a: Assessment; on
         </dl>
       </section>
       {a.response_needed && <section className="gs-panel"><h2>How long is there to decide?</h2><Timeline a={a} /></section>}
-      {!a.response_needed && a.candidates.length === 0 ? <section className="gs-panel"><h2>Which burns would work?</h2><p>The objects already pass {a.goal === "distance" ? `more than ${a.policy.separation_km?.value} km apart` : "safely enough"}, so there is no burn to compare.</p></section>
-        : <section className="gs-panel"><h2>Which burns would work?</h2><p className="muted small">{a.counts.worked.toLocaleString("en-US")} of {a.counts.tried.toLocaleString("en-US")} tried burns work. An earlier burn usually needs a smaller push.</p><EnvelopeChart a={a} picked={id} onPick={setId} /></section>}
+      {!a.response_needed && a.candidates.length === 0 ? <section className="gs-panel"><h2>Which burns pass?</h2><p>The objects already pass {a.goal === "distance" ? `more than ${a.policy.separation_km?.value} km apart` : "with a risk below the level that calls for a response"}, so there is no burn to compare.</p></section>
+        : <section className="gs-panel"><h2>Which burns pass?</h2>{a.response_risk === "RESPONSE_RISK_UNSUPPORTED" && <p className="warn-text">The objects meet slowly. VYOMA can calculate the risk now, but not after a burn. The map shows distance for orientation only; no response can be confirmed.</p>}<p className="muted small">{a.counts.worked.toLocaleString("en-US")} of {a.counts.tried.toLocaleString("en-US")} tried burns pass as calculated. An earlier burn usually needs a smaller push.</p><EnvelopeChart a={a} picked={id} onPick={setId} /></section>}
       {a.wait && <section className="gs-panel"><h2>What if you wait {a.wait.hours} h for new data?</h2><p>Chance of a hit now: <b>{chance(a.wait.pc_now)}</b>. With the values you assumed: <b>{chance(a.wait.pc_then)}</b>. {a.wait.text}</p><p className="muted small">{a.wait.assumption}</p></section>}
       {a.candidates.length > 0 && <section className="gs-panel"><h2>Responses to compare</h2><div className="rv-list">{[...works, ...fails].map((c) => <Response key={c.candidate_id} c={c} on={id === c.candidate_id} suggested={a.suggested === c.candidate_id} onPick={() => setId(id === c.candidate_id ? null : c.candidate_id)} />)}</div>
-        {a.secondary && <p className="muted small">New encounters were looked for among {a.secondary.description ?? `${a.secondary.objects} objects`}. {a.secondary.note}</p>}</section>}
+        {a.secondary && <p className="muted small">Preliminary check for new encounters, only among {a.secondary.description ?? `${a.secondary.objects} objects`}. This does not clear the orbit: objects VYOMA does not have were not checked. {a.secondary.note}</p>}</section>}
       {review && <ReviewBox a={a} picked={picked} onDone={onChange} />}
       <Engineering a={a} />
       <p className="muted small">{a.disclaimer}</p>

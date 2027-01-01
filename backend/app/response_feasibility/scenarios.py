@@ -64,4 +64,4 @@ def plant(e: Encounter, path, t_s: float, offset_rtn_km, crossing_deg: float = 8
     rs, vs = crossing_state(y[:3], y[3:6], offset_rtn_km, crossing_deg)
     s = advance(np.array([[*rs, *vs]]), -t_s, steps_for(t_s))[0]
     o = e.other_objects or {"kind": "states_at_tca", "names": [], "states": np.zeros((0, 6)), "description": "planted objects only"}
-    e.other_objects = {**o, "names": [*o["names"], name], "states": np.vstack((o["states"], s))}
+    e.other_objects = {**{k: v for k, v in o.items() if k != "_flown"}, "names": [*o["names"], name], "states": np.vstack((o["states"], s))}

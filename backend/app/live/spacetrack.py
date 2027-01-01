@@ -180,33 +180,44 @@ async def fetch_gp(norad_ids: list[int], path: Path = GP_CACHE) -> list[dict]:
 HISTORY_FIELDS = ("EPOCH", "MEAN_MOTION", "INCLINATION", "ECCENTRICITY", "OBJECT_NAME")
 
 
+HISTORY_DAYS = 730  # always asked for at once, so that a longer window never needs a second query
+
+
+def _stored_history(folder: Path, norad_id: int) -> dict | None:
+    """The one record of an object. Older files named <id>_<days>.json are merged into it."""
+    one = _read_cache(folder / f"{norad_id}.json")
+    old = [d for p in folder.glob(f"{norad_id}_*.json") if p.stem.split("_")[-1].isdigit() and (d := _read_cache(p))]
+    if not old:
+        return one
+    parts = ([one] if one else []) + old
+    rows = {str(r.get("EPOCH")): r for d in parts for r in d["rows"]}
+    first = min(d["fetched_utc_epoch"] - d["days"] * 86400 for d in parts)
+    newest = max(d["fetched_utc_epoch"] for d in parts)
+    return {"fetched_utc_epoch": newest, "norad_id": norad_id, "days": int((newest - first) // 86400), "rows": [rows[k] for k in sorted(rows)]}
+
+
 async def fetch_history(norad_id: int, days: int = 365, folder: Path = HISTORY_DIR, gp_path: Path = GP_CACHE) -> dict:
-    """Every element set Space-Track published for one object over the last `days` (class gp_history).
-    Downloaded once per object and then kept for good; newer element sets are added from VYOMA's stored GP copy."""
-    path = folder / f"{int(norad_id)}_{int(days)}.json"
-    cached = _read_cache(path)
-    if cached is None:
-        longer = sorted((int(p.stem.split("_")[1]), p) for p in folder.glob(f"{int(norad_id)}_*.json")
-                        if p.stem.count("_") == 1 and p.stem.split("_")[1].isdigit() and int(p.stem.split("_")[1]) > days)
-        if longer and (c := _read_cache(longer[0][1])):  # a longer stored window already holds these days
-            since = datetime.fromtimestamp(c["fetched_utc_epoch"] - days * 86400, timezone.utc).strftime("%Y-%m-%dT%H:%M:%S")
-            cached = {**c, "days": int(days), "rows": [r for r in c["rows"] if str(r.get("EPOCH", "")) >= since]}
-    if cached is not None:
-        last = max((str(r.get("EPOCH", "")) for r in cached["rows"]), default="")
-        newer = [{k: r.get(k) for k in HISTORY_FIELDS} for r in (_read_cache(gp_path) or {}).get("rows", [])
-                 if r.get("NORAD_CAT_ID") == int(norad_id) and str(r.get("EPOCH", "")) > last]
-        if newer:
-            cached = {**cached, "rows": cached["rows"] + sorted(newer, key=lambda r: str(r["EPOCH"]))}
-            _write(path, cached)
-        return cached
-    if not get_settings().spacetrack_configured:
-        raise SpaceTrackError("Space-Track is not configured (SPACETRACK_IDENTITY / SPACETRACK_PASSWORD in .env)")
-    rows = await _query(f"/basicspacedata/query/class/gp_history/NORAD_CAT_ID/{int(norad_id)}/EPOCH/%3Enow-{int(days)}"
-                        "/orderby/EPOCH%20asc/format/json", path)
-    out = {"fetched_utc_epoch": time.time(), "norad_id": int(norad_id), "days": int(days),
-           "rows": [{k: x.get(k) for k in HISTORY_FIELDS} for x in rows]}
-    _write(path, out)
-    return out
+    """Element sets Space-Track published for one object over the last `days` (class gp_history), from ONE stored record.
+    Space-Track allows one such query per object and lifetime: the longest window is asked for once and kept for good. Newer
+    element sets are added from VYOMA's stored GP copy. `covers_days` says how far back the stored record really reaches."""
+    norad_id, path = int(norad_id), folder / f"{int(norad_id)}.json"
+    d = _stored_history(folder, norad_id)
+    if d is None:
+        if not get_settings().spacetrack_configured:
+            raise SpaceTrackError("Space-Track is not configured (SPACETRACK_IDENTITY / SPACETRACK_PASSWORD in .env)")
+        rows = await _query(f"/basicspacedata/query/class/gp_history/NORAD_CAT_ID/{norad_id}/EPOCH/%3Enow-{HISTORY_DAYS}/orderby/EPOCH%20asc/format/json", path)
+        d = {"fetched_utc_epoch": time.time(), "norad_id": norad_id, "days": HISTORY_DAYS, "rows": [{k: x.get(k) for k in HISTORY_FIELDS} for x in rows]}
+        _write(path, d)
+    last = max((str(r.get("EPOCH", "")) for r in d["rows"]), default="")
+    newer = [{k: r.get(k) for k in HISTORY_FIELDS} for r in (_read_cache(gp_path) or {}).get("rows", [])
+             if r.get("NORAD_CAT_ID") == norad_id and str(r.get("EPOCH", "")) > last]
+    if newer:
+        d = {**d, "rows": d["rows"] + sorted(newer, key=lambda r: str(r["EPOCH"]))}
+    if newer or not path.exists():
+        _write(path, d)
+    since = datetime.fromtimestamp(time.time() - days * 86400, timezone.utc).strftime("%Y-%m-%dT%H:%M:%S")
+    return {**d, "days": int(days), "covers_days": min(int(days), int((time.time() - d["fetched_utc_epoch"]) // 86400) + d["days"]),
+            "rows": [r for r in d["rows"] if str(r.get("EPOCH", "")) >= since]}
 
 
 def _num(v):

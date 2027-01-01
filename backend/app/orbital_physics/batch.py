@@ -75,6 +75,19 @@ def path(r, v, t0: float, t1: float):
     return lambda t: sol.sol(np.asarray(t, float)).T
 
 
+def burn_path(y0, mass_kg: float, t0: float, t1: float, thrust_n: float, isp_s: float, u):
+    """One finite burn as a function of time: t -> rows of [r, v], continuous from the first second of thrust to the last."""
+    flow, u = thrust_n / (isp_s * G0), np.asarray(u, float)[None]
+
+    def f(t, s):
+        a = gravity(s[None, :3])[0] + rtn(s[None, :3], s[None, 3:6], u)[0] * thrust_n / (mass_kg - flow * (t - t0)) / 1000.0
+        return np.concatenate((s[3:6], a))
+    sol = solve_ivp(f, (t0, t1), np.asarray(y0, float), method="DOP853", rtol=1e-11, atol=1e-10, dense_output=True, max_step=300.0)
+    if not sol.success:
+        raise ArithmeticError(f"integration failed: {sol.message}")
+    return lambda t: sol.sol(np.asarray(t, float)).T
+
+
 def burn_time_s(dv_m_s, mass_kg: float, thrust_n: float, isp_s: float):
     """Rocket equation: how long the engine must run for this velocity change."""
     return mass_kg * isp_s * G0 / thrust_n * (1 - np.exp(-np.asarray(dv_m_s, float) / (isp_s * G0)))

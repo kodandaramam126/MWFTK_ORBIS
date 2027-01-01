@@ -17,6 +17,7 @@ import numpy as np
 
 from app.conjunction.cdm import CdmError, parse_cdm
 from app.live.elements import jd_of
+from app.orbital_physics.frames import to_j2000
 from app.orbital_physics.sgp4_prop import precession_mod_to_j2000
 from app.response_feasibility import scenarios
 from app.response_feasibility.contracts import PROFILES, Encounter, ExecutionError, Latency, Policy, Spacecraft
@@ -75,7 +76,7 @@ def from_cdm(text: str, primary: int, radius_m: float | None, radius_source: str
     a, b = m["objects"][primary - 1], m["objects"][2 - primary]
     now = now or datetime.now(timezone.utc)
     left = (datetime.fromisoformat(m["tca_utc"]) - now).total_seconds()
-    notes = list(m["warnings"])
+    notes = ["The source of this message was not verified: VYOMA can check its form, not who wrote it.", *m["warnings"]]
     if replay_hours is not None:
         if not 0.5 <= replay_hours <= MAX_HOURS:
             raise BadRequest(f"replay must start 0.5 to {MAX_HOURS:g} hours before the encounter")
@@ -85,9 +86,12 @@ def from_cdm(text: str, primary: int, radius_m: float | None, radius_source: str
         raise BadRequest("this encounter is in the past or less than 30 minutes away; give replay_hours to study it as an exercise")
     elif left > MAX_HOURS * 3600:
         raise BadRequest(f"this encounter is more than {MAX_HOURS:g} hours away; the force model is not good enough that far ahead")
-    if a["frame"] == "ITRF":
-        raise BadRequest("states in the rotating ITRF frame are not supported yet; ask for EME2000 or GCRF")
-    strip = lambda o: {k: v for k, v in o.items() if k != "fields"}  # noqa: E731
+    def strip(o):
+        try:
+            r, v = to_j2000(o["frame"], o["r_km"], o["v_km_s"])
+        except ValueError as exc:
+            raise BadRequest(str(exc)) from None
+        return {**{k: x for k, x in o.items() if k != "fields"}, "r_km": r, "v_km_s": v, "frame": "J2000", "frame_given": o["frame"]}
     e = Encounter(source_id=f"{m['provider']}:{m['provider_event_id']}", provenance=m["provenance"], primary=strip(a), secondary=strip(b), tca_utc=m["tca_utc"],
                   seconds_to_tca=left, radius_km=None if radius_m is None else radius_m / 1000, radius_source=radius_source, provider_pc=m["provider_pc"],
                   data_age_h=(now - datetime.fromisoformat(m["created_utc"])).total_seconds() / 3600, notes=notes)
@@ -143,7 +147,7 @@ def from_live_pair(monitor, a: int, b: int, now: datetime | None = None) -> Enco
                                             "so no collision probability can be calculated and no response can be called robust.",
                                             *([f"{len(joined)} objects that stay within 5 km of {objs[0]['name']} (docked or flying together) are treated as part of it."] if joined else [])],
                      other_objects={"kind": "catalogue", "names": [f"{monitor.entries[i]['name']} ({monitor.entries[i]['norad_id']})" for i in idx], "states_at": others, "primary_at": primary_at,
-                                    "description": f"{len(idx)} objects in VYOMA's live catalogue (not the full public catalogue)"})
+                                    "description": f"{len(idx)} objects in VYOMA's live catalogue (a small part of the public catalogue; the rest was not checked)"})
 
 
 def run(body: dict, monitor=None, now: datetime | None = None) -> dict:
@@ -229,8 +233,11 @@ def report(d: dict) -> str:
             "## Encounter", "", f"- Source: {e['source_id']} ({e['provenance'].replace('_', ' ')})", f"- {e['primary']['name']} and {e['secondary']['name']}, closest at {e['tca_utc']}",
             f"- Distance without a response: {d['no_action']['miss_km']:.3f} km", f"- Collision probability calculated by VYOMA: {num(d['no_action']['pc'], '{:.2e}')} ({d['no_action']['risk'].get('method') or d['no_action']['risk'].get('reason')})",
             f"- Collision probability stated by the provider: {num(e['provider_pc'], '{:.2e}')}", *[f"- Note: {n}" for n in e["notes"]], *[f"- Missing: {m}" for m in d["missing"]], "", "## Time", ""]
+    if w.get("robust"):
+        r = w["robust"]
+        out += [f"- Last listed burn that also passes with errors: {r['last_burn_utc']}; decide by {r['decision_by_utc']}", f"- {r['meaning']}"]
     if w["found"]:
-        out += [f"- Last burn that works under this model: {w['last_burn_utc']} (found to within {w['resolution_s']:.0f} s)", f"- Operator must decide by: {w['decision_by_utc']}", f"- {w['meaning']}"]
+        out += [f"- Last burn that works as calculated, without errors: {w['last_burn_utc']} (found to within {w['resolution_s']:.0f} s)", f"- Decision time for that burn: {w['decision_by_utc']}", f"- {w['meaning']}"]
     else:
         out.append("- No burn time works.")
     out += ["", "## Responses", ""]

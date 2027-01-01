@@ -51,17 +51,26 @@ def test_all_conjunctions_are_asked_for_every_eight_hours_not_every_hour(provide
 
 def test_orbit_history_is_downloaded_once_and_then_only_extended_locally(provider, tmp_path):
     gp = tmp_path / "gp.json"
-    provider.answer = httpx.Response(200, json=[{"EPOCH": "2026-12-01T00:00:00", "MEAN_MOTION": "15.1"}])
-    asyncio.run(ST.fetch_history(7, 365, tmp_path, gp))
-    f = tmp_path / "7_365.json"
+    day = lambda n: (datetime.now(timezone.utc) - timedelta(days=n)).strftime("%Y-%m-%dT%H:%M:%S")  # noqa: E731
+    provider.answer = httpx.Response(200, json=[{"EPOCH": day(600), "MEAN_MOTION": "15.0"}, {"EPOCH": day(60), "MEAN_MOTION": "15.1"}])
+    assert len(asyncio.run(ST.fetch_history(7, 365, tmp_path, gp))["rows"]) == 1
+    f = tmp_path / "7.json"
     d = json.loads(f.read_text())
     f.write_text(json.dumps({**d, "fetched_utc_epoch": time.time() - 400 * 86400}))  # a year later: still not asked again
-    _stored(gp, 0, rows=[{"NORAD_CAT_ID": 7, "EPOCH": "2026-12-30T00:00:00", "MEAN_MOTION": "15.2"}])
+    _stored(gp, 0, rows=[{"NORAD_CAT_ID": 7, "EPOCH": day(1), "MEAN_MOTION": "15.2"}])
     for _ in range(2):
-        rows = asyncio.run(ST.fetch_history(7, 365, tmp_path, gp))["rows"]
-        assert [r["EPOCH"][:10] for r in rows] == ["2026-12-01", "2026-12-30"]
-    asyncio.run(ST.fetch_history(7, 100, tmp_path, gp))  # a shorter window comes from the stored longer one
+        assert [r["MEAN_MOTION"] for r in asyncio.run(ST.fetch_history(7, 365, tmp_path, gp))["rows"]] == ["15.1", "15.2"]
+    assert len(asyncio.run(ST.fetch_history(7, 30, tmp_path, gp))["rows"]) == 1  # shorter and longer windows come from the same record
+    assert len(asyncio.run(ST.fetch_history(7, 730, tmp_path, gp))["rows"]) == 3
     assert len(_queries(provider)) == 1
+
+
+def test_history_files_of_the_earlier_version_are_merged_not_downloaded_again(provider, tmp_path):
+    day = lambda n: (datetime.now(timezone.utc) - timedelta(days=n)).strftime("%Y-%m-%dT%H:%M:%S")  # noqa: E731
+    for n, rows in ((365, [day(300), day(20)]), (100, [day(20), day(2)])):
+        (tmp_path / f"9_{n}.json").write_text(json.dumps({"fetched_utc_epoch": time.time() - 86400, "norad_id": 9, "days": n, "rows": [{"EPOCH": r} for r in rows]}))
+    d = asyncio.run(ST.fetch_history(9, 730, tmp_path, tmp_path / "gp.json"))
+    assert len(d["rows"]) == 3 and 360 <= d["covers_days"] <= 367 and _queries(provider) == []  # it says what it covers instead of asking
 
 
 @pytest.mark.parametrize("answer,least_wait", [

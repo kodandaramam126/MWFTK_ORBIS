@@ -40,18 +40,18 @@ export function Protect() {
   return (
     <div className="pred orfe">
       <section className="gs-panel"><header className="panel-head"><div><h1>Protect</h1><p className="muted">What can this spacecraft do about a close approach, and until when?</p></div></header>
-        <div className="seg" role="group" aria-label="Where the encounter comes from"><button className={kind === "cdm" ? "on" : ""} onClick={() => setKind("cdm")}>Official message (CDM)</button><button className={kind === "live_pair" ? "on" : ""} onClick={() => setKind("live_pair")}>Two satellites from the live catalogue</button></div>
+        <div className="seg" role="group" aria-label="Where the encounter comes from"><button className={kind === "cdm" ? "on" : ""} onClick={() => setKind("cdm")}>Conjunction message (CDM)</button><button className={kind === "live_pair" ? "on" : ""} onClick={() => setKind("live_pair")}>Two satellites from the live catalogue</button></div>
         {kind === "live_pair" ? <>
           <p className="small">Finds their next closest approach within 48 hours. Public orbits carry no uncertainty, so the chance of a hit cannot be calculated here; only distances can.</p>
           <div className="rv-form"><label>Your satellite (catalogue number)<input inputMode="numeric" value={a} onChange={(e) => setA(e.target.value.trim())} placeholder="25544" /><small>{a && (name(a) ?? "not in the live catalogue")}</small></label>
             <label>Other object (catalogue number)<input inputMode="numeric" value={b} onChange={(e) => setB(e.target.value.trim())} /><small>{b && (name(b) ?? "not in the live catalogue")}</small></label><CraftSelect o={o} value={craft} onChange={setCraft} /></div></> : <>
-          <p className="small">Paste a Conjunction Data Message (the standard warning format, KVN or XML), or open the file. It is checked against the standard; nothing missing is filled in.</p>
+          <p className="small">Paste a Conjunction Data Message (the standard warning format, KVN or XML), or open the file. It is checked against the standard; nothing missing is filled in. VYOMA cannot check who wrote it.</p>
           <textarea className="rv-cdm mono" value={text} onChange={(e) => setText(e.target.value)} placeholder="CCSDS_CDM_VERS = 1.0 …" aria-label="Conjunction Data Message" />
           <div className="rv-form"><label>Open a file<input type="file" accept=".cdm,.kvn,.xml,.txt" onChange={async (e) => { const f = e.target.files?.[0]; if (f) setText(await f.text()); }} /></label>
             <label>Your satellite is<select value={mine} onChange={(e) => setMine(e.target.value)}><option value="1">Object 1</option><option value="2">Object 2</option></select></label><CraftSelect o={o} value={craft} onChange={setCraft} />
             <label>Combined size, both objects (m)<input inputMode="decimal" value={radius} onChange={(e) => setRadius(e.target.value)} placeholder="not in the message" /><small>Needed for a probability</small></label><label>Where that size comes from<input value={origin} onChange={(e) => setOrigin(e.target.value)} /></label>
             <label>Replay from (hours before)<input inputMode="decimal" value={replay} onChange={(e) => setReplay(e.target.value)} placeholder="only for past messages" /></label></div></>}
-        <div className="panel-tools"><button className="btn primary" disabled={!ready || busy} onClick={run}>{busy ? "Trying about 3,000 burns…" : "Find responses"}</button>{busy && <span className="muted small">This takes 5 to 30 seconds.</span>}</div>
+        <div className="panel-tools"><button className="btn primary" disabled={!ready || busy} onClick={run}>{busy ? "Trying about 3,000 burns…" : "Find responses"}</button>{busy && <span className="muted small">This takes 10 to 60 seconds.</span>}</div>
         {err && <p className="warn-text" role="alert">{err}</p>}
         {!res && <p className="small">No message at hand? <Link to="/ground-station/explore">Try a made-up example in Explore</Link>.</p>}
       </section>

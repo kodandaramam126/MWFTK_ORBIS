@@ -8,10 +8,11 @@ export interface Candidate {
   execution: { samples: number; passed: number; fraction: number; fraction_low_95: number; fraction_first_half: number; miss_km_5_50_95: number[]; seed: number } | null; new_encounters: Meeting[] | null }
 export type CandidateStatus = "ROBUSTLY_FEASIBLE" | "NOMINALLY_FEASIBLE" | "NOT_FEASIBLE" | "INDETERMINATE";
 export interface Cell { t_s: number; dv_m_s: number; ok: boolean; reason: string | null; direction: string; miss_km: number; pc: number | null }
+export interface Deadline { last_burn_s: number; last_burn_utc: string; decision_by_s: number; decision_by_utc: string; time_left_to_decide_s: number; resolution_s: number | null; meaning: string; steps: { step: string; latest_start_s: number; latest_start_utc: string; minutes: number }[] }
 export interface Review { at_utc: string; decision: string; candidate_id: string | null; note: string; effect: string }
 interface Body { name: string; catalogue_id: string; covariance_rtn_km: number[][] | null; covariance_method: string | null; frame: string; r_km: number[]; v_km_s: number[] }
 export interface Assessment {
-  assessment_id: string; created_utc: string; model_version: string; outcome: string; summary: string; sha256: string; stale: boolean; reviews: Review[]; level: string; goal: string; response_needed: boolean; suggested: string | null;
+  assessment_id: string; created_utc: string; model_version: string; outcome: string; summary: string; sha256: string; stale: boolean; reviews: Review[]; level: string; goal: string; response_risk: string; response_needed: boolean; suggested: string | null;
   encounter: { source_id: string; provenance: string; tca_utc: string; seconds_to_tca: number; primary: Body; secondary: Body; provider_pc: number | null; hard_body_radius_km: number | null;
     hard_body_radius_source: string | null; data_age_h: number | null; notes: string[] };
   no_action: { miss_km: number; pc: number | null; risk: { status: string; method?: string | null; reason?: string; checks?: Check[]; warnings?: string[]; assumptions?: string[] } };
@@ -19,7 +20,7 @@ export interface Assessment {
   envelope: { times_s: number[]; sizes_m_s: number[]; cells: Cell[]; directions: string[]; note: string };
   counts: { tried: number; worked: number; failed_by: Record<string, number> };
   window: { found: boolean; last_burn_s?: number; last_burn_utc?: string; resolution_s?: number; decision_by_s?: number; decision_by_utc?: string; earliest_burn_s?: number; time_left_to_decide_s?: number;
-    last_robust_s?: number | null; meaning?: string; steps?: { step: string; latest_start_s: number; latest_start_utc: string; minutes: number }[] };
+    last_robust_s?: number | null; robust?: Deadline | null; meaning?: string; steps?: { step: string; latest_start_s: number; latest_start_utc: string; minutes: number }[] };
   candidates: Candidate[]; secondary: { available: boolean; objects: number; note: string; description?: string } | null; missing: string[];
   spacecraft: { name: string; wet_mass_kg: number; usable_propellant_kg: number; thrust_n: number; isp_s: number; provenance: string } | null; latency: Record<string, number | string>;
   execution_error: Record<string, number | string>; policy: Record<string, { value: number; source: string; purpose: string }>;
@@ -30,20 +31,20 @@ export interface Options {
 export interface ListRow { assessment_id: string; created_utc: string; outcome: string; provenance: string; primary: string; secondary: string; tca_utc: string; stale: boolean; reviewed: boolean }
 
 export const OUTCOME: Record<string, { title: string; tone: "ok" | "warn" | "bad" | "info"; next: string }> = {
-  ROBUSTLY_FEASIBLE: { title: "Yes, a safe response is possible", tone: "ok", next: "Compare the responses below, then record your decision." },
-  NOMINALLY_FEASIBLE: { title: "Possibly: a response works on paper", tone: "warn", next: "Get the missing information, or look for a larger burn with more margin." },
+  ROBUSTLY_FEASIBLE: { title: "A response passed the tested model", tone: "ok", next: "Compare the responses below, then record your decision. This is a model result, not a flight clearance." },
+  NOMINALLY_FEASIBLE: { title: "A response passed as calculated, but not with errors", tone: "warn", next: "Get the missing information, or look for a larger burn with more margin." },
   INDETERMINATE: { title: "Not enough information to say", tone: "warn", next: "Add the missing information listed here." },
-  INSUFFICIENT_INFORMATION: { title: "Not enough information to judge the risk", tone: "warn", next: "Ask for an official message with uncertainty data (a CDM)." },
-  NO_FEASIBLE_RESPONSE: { title: "No response works", tone: "bad", next: "See why below. More time, fewer delays or another spacecraft setting may change it." },
-  NO_RESPONSE_NEEDED: { title: "No response is needed", tone: "ok", next: "Keep watching. New data can change this." },
+  INSUFFICIENT_INFORMATION: { title: "Not enough information to judge the risk", tone: "warn", next: "Ask for a conjunction message with uncertainty data (a CDM)." },
+  NO_FEASIBLE_RESPONSE: { title: "No feasible response found in this search", tone: "bad", next: "See why below. The search is limited, so this does not prove that none exists." },
+  NO_RESPONSE_NEEDED: { title: "The risk is below the level that calls for a response", tone: "ok", next: "Keep watching. New data can change this." },
 };
 export const STATUS: Record<CandidateStatus, { text: string; chip: string }> = {
-  ROBUSTLY_FEASIBLE: { text: "Works, with margin", chip: "pass" }, NOMINALLY_FEASIBLE: { text: "Works on paper only", chip: "warn" }, NOT_FEASIBLE: { text: "Does not work", chip: "fail" }, INDETERMINATE: { text: "Cannot be decided", chip: "info" },
+  ROBUSTLY_FEASIBLE: { text: "Robust in the tested model", chip: "pass" }, NOMINALLY_FEASIBLE: { text: "Passes as calculated only", chip: "warn" }, NOT_FEASIBLE: { text: "Fails a check", chip: "fail" }, INDETERMINATE: { text: "Cannot be decided", chip: "info" },
 };
 export const LEVEL: Record<string, string> = { ACT: "High: calls for a response", WATCH: "Raised: keep watching", LOW: "Low", UNKNOWN: "Cannot be calculated" };
 export const SOURCE: Record<string, { tag: string; text: string }> = {
   synthetic_scenario: { tag: "MADE-UP EXAMPLE", text: "A practice encounter. Not a real satellite or warning." },
-  provider_conjunction_message: { tag: "OFFICIAL MESSAGE", text: "States and uncertainty from the conjunction message you provided." },
+  provider_conjunction_message: { tag: "CDM PROVIDED · SOURCE NOT VERIFIED", text: "From the message you provided. VYOMA checked its form, not who wrote it." },
   propagated_estimate: { tag: "ESTIMATE FROM PUBLIC ORBITS", text: "Positions calculated from published orbits, not measured." },
 };
 export const WHY_NOT: Record<string, { group: "late" | "craft" | "goal"; text: string }> = {

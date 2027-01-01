@@ -15,7 +15,7 @@ const at = (p: string) => render(<MemoryRouter initialEntries={[p]}><MissionProv
 const cand = (id: string, over: Partial<Candidate> = {}): Candidate => ({ candidate_id: id, label: `Option ${id}`, status: "ROBUSTLY_FEASIBLE", why: "Passes every check", burn_start_s: -36000, burn_start_utc: "", hours_before: 10, direction: "+T", direction_text: "forward",
   dv_rtn_m_s: [0, 0.02, 0], dv_m_s: 0.02, burn_model: "finite", burn_length_s: 1, propellant_g: 4.6, miss_km: 1.8, tca_shift_s: 0, pc: 1e-12, pc_method: "m", pc_if_sigma_half_double: [0, 1e-7], orbit_change_km: 0.01,
   checks: [{ check: "Enough time", passed: true, detail: "ok" }, { check: "No new encounter", passed: null, detail: "not checked" }], independent: { ok: true, difference_m: 0.001, passed: true }, execution: null, new_encounters: [], ...over } as Candidate);
-const make = (over: Partial<Assessment> = {}): Assessment => ({ assessment_id: "ORFE-1", created_utc: "", model_version: "1", outcome: "ROBUSTLY_FEASIBLE", summary: "S.", sha256: "a".repeat(64), stale: false, reviews: [], level: "ACT", goal: "collision probability", response_needed: true, suggested: "R1",
+const make = (over: Partial<Assessment> = {}): Assessment => ({ assessment_id: "ORFE-1", created_utc: "", model_version: "1", outcome: "ROBUSTLY_FEASIBLE", summary: "S.", sha256: "a".repeat(64), stale: false, reviews: [], level: "ACT", goal: "collision probability", response_risk: "SUPPORTED", response_needed: true, suggested: "R1",
   encounter: { source_id: "X", provenance: "synthetic_scenario", tca_utc: "2027-01-15T12:00:00+00:00", seconds_to_tca: 86400, primary: { name: "A", catalogue_id: "1", covariance_rtn_km: null, covariance_method: null, frame: "J2000", r_km: [], v_km_s: [] },
     secondary: { name: "B", catalogue_id: "2", covariance_rtn_km: null, covariance_method: null, frame: "J2000", r_km: [], v_km_s: [] }, provider_pc: null, hard_body_radius_km: null, hard_body_radius_source: null, data_age_h: null, notes: [] },
   no_action: { miss_km: 0.05, pc: 2.5e-3, risk: { status: "COMPUTED", method: "m" } }, wait: null,
@@ -41,9 +41,26 @@ describe("one assessment", () => {
   const show = (a: Assessment, review = true) => render(<ResponseView a={a} onChange={() => undefined} review={review} />);
   it("leads with the answer, the time left and the source", () => {
     show(make());
-    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Yes, a safe response is possible");
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("A response passed the tested model");
     expect(screen.getByText("MADE-UP EXAMPLE")).toBeTruthy(); expect(screen.getByText("1 in 400")).toBeTruthy(); expect(document.querySelector(".rv-deadline b")?.textContent).toBe("21 h");
   });
+  it("headlines the deadline that also holds with errors, and keeps the other one apart", () => {
+    const robust = { last_burn_s: -7200, last_burn_utc: "2027-01-15T10:00:00+00:00", decision_by_s: -14400, decision_by_utc: "2027-01-15T08:00:00+00:00", time_left_to_decide_s: 72000, resolution_s: 60, meaning: "m", steps: [] };
+    show(make({ window: { ...make().window, robust } }));
+    expect(document.querySelector(".rv-deadline b")?.textContent).toBe("20 h");
+    expect(screen.getByText("Decide by 2027-01-15 08:00 UTC")).toBeTruthy(); expect(screen.getByText("Decide by 2027-01-15 09:00 UTC")).toBeTruthy();
+    cleanup(); show(make());
+    expect(screen.getByText("None found")).toBeTruthy(); expect(screen.getByText(/treat this time with caution/)).toBeTruthy();
+  });
+  it("never claims safety, authority or completeness", () => {
+    for (const outcome of ["ROBUSTLY_FEASIBLE", "NOMINALLY_FEASIBLE", "NO_FEASIBLE_RESPONSE", "NO_RESPONSE_NEEDED", "INDETERMINATE"]) {
+      show(make({ outcome, encounter: { ...make().encounter, provenance: "provider_conjunction_message" }, secondary: { available: true, objects: 1500, note: "n", description: "1,500 objects" } }));
+      expect(document.body.textContent).not.toMatch(/\bsafe\b|official|guarantee|optimal|flight.?ready|no response works/i);
+      expect(screen.getByText("CDM PROVIDED · SOURCE NOT VERIFIED")).toBeTruthy(); expect(document.body.textContent).toContain("This does not clear the orbit");
+      cleanup();
+    }
+  });
+  it("says when the risk after a burn is not supported", () => { show(make({ response_risk: "RESPONSE_RISK_UNSUPPORTED", outcome: "INDETERMINATE", goal: "distance" })); expect(screen.getByText(/but not after a burn/)).toBeTruthy(); });
   it("never shows an invented probability", () => {
     show(make({ outcome: "INSUFFICIENT_INFORMATION", response_needed: false, candidates: [], suggested: null, level: "UNKNOWN", goal: "distance", no_action: { miss_km: 8, pc: null, risk: { status: "UNAVAILABLE", reason: "no covariance" } }, missing: ["no covariance"] }));
     expect(document.querySelectorAll(".rv-four dd")[1].textContent).toBe("not known"); expect(screen.queryByText(/1 in/)).toBeNull(); expect(screen.getByText(/no burn to compare/)).toBeTruthy();

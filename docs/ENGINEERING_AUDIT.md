@@ -31,6 +31,23 @@ Also found: an error answer from Space-Track could overwrite stored orbits with 
 | ESA's test set over-represents high-risk events | True | [ESA Kelvins](https://kelvins.esa.int/collision-avoidance-challenge/data/) |
 | The NASA handbook was updated in August 2026 | True that it exists; **its text was not read** | [NASA CARA](https://www.nasa.gov/cara/) |
 
+## Second review, same day
+
+An outside review of commit `89a676b` was checked in the same way.
+
+| Finding | Verdict | Measured | Result |
+|---|---|---|---|
+| The covariance is not carried through a burn | **True** | The state part changes by 1 %; burn errors raise sigma from 100 to 537 m (0.5 m/s, 10 h early) | Fixed |
+| Slow encounters fall back to a distance goal | **True** | | Fixed: undecided, and it says why |
+| Random tries skip some limits and all other objects | **True** | In one test 18 % of the tries met an object that the planned burn missed | Fixed: every limit, every try |
+| Other objects are compared with the old path during a burn | **True** | 3.3 km off at the end of a 5,333 s burn | Fixed |
+| The deadline shown is not a robust one | **True** | About a minute earlier in the 12 h electric example; no robust burn at all can be found in other cases | Fixed: both are shown, the robust one leads |
+| Wording suggests safety, authority or completeness | **True** | | Fixed, and a test forbids such words |
+| A longer orbit history starts a second query | **True** | | Fixed: one record per object |
+| GCRF is treated as J2000 | **True**, tiny effect | 0.8 m, equal for both objects | Fixed |
+| No automatic tests on GitHub | **True** | | Added |
+| `main` is not protected | Not changed | A GitHub setting for the repository owner | Open |
+
 ## Where the brief was not followed
 
 - **Name.** The brief says ORBIS. The team renamed the product VYOMA, so VYOMA stays.
