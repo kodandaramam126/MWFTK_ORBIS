@@ -66,7 +66,6 @@ export function Home() {
             <button className={panel === "about" ? "active" : ""} onClick={() => setPanel(panel === "about" ? null : "about")}>About</button>
             <button onClick={() => enter("/simulator")}>Simulation</button>
             <button onClick={() => enter("/ground-station")}>Workspace</button>
-            <button onClick={() => enter("/simulation-lab")}>Laboratory</button>
           </nav>
           <button className="menu" type="button" aria-expanded={panel === "menu"} onClick={() => setPanel(panel === "menu" ? null : "menu")}>
             Menu

@@ -339,17 +339,3 @@ read its Close approaches list). Everything starts from real public data; nothin
 - **Avoidance planner finds no path**: the warning time is too short for the burn limit (1 m/s). Start the practice
   copy earlier (more minutes before the meeting).
 - **Digital Twin or Decision Center are empty**: no practice copy is loaded. Use **Plan avoidance** in the Simulator.
-
-## AEGIS debris laboratory
-
-Open **Laboratory** in the Home menu, or the link in the Simulator (`/simulation-lab`). It is separate from the live mission, and everything in it is hypothetical.
-
-The menu tells one story: **Start here**, **The satellite** (Manta, inside and out), **The dodge** (pick a situation and press Start), **Is it true?** (three hard questions, tested on real close approaches) and **The launch**. Everything else is under **More experiments**. In **The satellite**: turn it with the mouse or the 360° slider, click a dot to learn what a part does, press **See inside** or **Take apart**, and run its engines. **How the plasma engine works** shows a cutaway you can control. **The launch** flies it from the pad to orbit in real time or faster; click an event to jump there. **The slingshot launch**, inside it, spins a 10-tonne projectile for an hour and throws it out of a 100 m chamber; **Guided** picks the speed and the camera, and **Load AEGIS-01** shows which part of our satellite breaks first. **The Xenon Veil** is our own idea: press **Start the flyby** and watch AEGIS-01 keep two dead objects apart with a breath of gas; the sliders show when it works and when it does not. In all 3D views, scroll, pinch or use − and + to zoom the whole picture. **Proof** compares our numbers with real data.
-
-Further workspaces: **Mission AEGIS-01** guides you through one threatened spacecraft in seven chapters; you decide when and how to act, and must approve the manoeuvre. **When to act** compares decision rules over a whole mission. **Debris Dynamics** breaks satellites apart, lets debris fall, and shows chain reactions. **Mitigation Arena** works like this:
-
-1. Pick a scenario, A to I. Every strategy (plasma, chemical, drag, ducking, shield, and concepts) is simulated at once.
-2. The banner shows the recommended answer, or says that nothing works.
-3. Compare two strategies side by side: choose them above the two pictures, press play, and switch between **Encounter** (close up) and **Orbit**.
-4. Move the sliders and press **Run experiment**. **What matters most** changes the ranking, not the physics.
-5. Record your review and save the experiment as a file. LLUVIA can explain the latest result.

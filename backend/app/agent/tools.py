@@ -72,9 +72,6 @@ DECLARATIONS = [
      "parameters": _obj({"query": {"type": "string", "description": "object name or NORAD number to filter by; empty for all"},
                          "debris_only": {"type": "boolean", "description": "only conjunctions involving debris (default true)"},
                          "limit": {"type": "integer", "description": "1-20, default 8"}})},
-    {"name": "get_aegis_experiment", "kind": "read",
-     "description": "The latest experiment of the AEGIS debris-mitigation laboratory (/simulation-lab): a HYPOTHETICAL encounter answered by plasma, chemical, drag, ducking, shield and concept strategies, which one was selected and why. Use it to explain laboratory results.",
-     "parameters": _obj({})},
     {"name": "get_website_guide", "kind": "read",
      "description": "The VYOMA user guide: how to use every page, panel, button and feature of both screens (Simulator and Ground Station), pairing, the assistant, close approaches, the avoidance planner, fuel used, a glossary of terms and troubleshooting. Call it for ANY question about the website. Empty topic returns the overview, the getting-started steps and the list of topics.",
      "parameters": _obj({"topic": {"type": "string", "description": "a few words, e.g. 'pairing', 'run a prediction', 'digital twin', 'what is TCA', 'disconnected'"}})},
@@ -218,9 +215,6 @@ def _read(name, a, monitor, session=None, link=None):
                 "not_available": ["covariance for current CDMs", "collision probability computed by VYOMA for catalogue objects"]}
     if name == "get_current_conjunctions":
         return _current_conjunctions(a)
-    if name == "get_aegis_experiment":
-        from app.aegis import lab
-        return lab.briefing(lab.LAST)
     if name == "get_website_guide":
         from app.agent.guide import lookup
         return lookup(str(a.get("topic", "")))

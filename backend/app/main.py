@@ -20,7 +20,6 @@ from app.websocket.mission import Hub, link_watchdog, router as ws_router, simul
 from app.api.link import router as link_router
 from app.api.reports import router as reports_router
 from app.api.environment import router as environment_router
-from app.api.aegis import router as aegis_router
 
 settings = get_settings()
 configure_logging(settings.orbis_log_level)
@@ -91,7 +90,6 @@ app.include_router(live_router)
 app.include_router(link_router)
 app.include_router(reports_router)
 app.include_router(environment_router)
-app.include_router(aegis_router)
 app.include_router(ws_router)
 
 # Production/LAN mode: serve the built frontend from the same origin.
